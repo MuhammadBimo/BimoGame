@@ -106,6 +106,30 @@ const SOUNDS = {
     tone(sfxBus, { freq: 400, to: 1500, at: t, length: 0.22, gain: 0.1 })
     noise(t + 0.22, 0.45, 0.55, 1400)
   },
+  // sedotan: derau berlendir yang naik, bergelegak, diakhiri "plop"
+  vortex: (t) => {
+    slurp(t, 2.6)
+    // nada naik panjang yang menegangkan
+    tone(sfxBus, { freq: 110, to: 880, at: t, length: 2.6, type: 'sawtooth', gain: 0.06 })
+    for (let i = 0; i < 18; i++) tone(sfxBus, { freq: 600 + i * 90, at: t + i * 0.14, length: 0.09, gain: 0.07 })
+  },
+  // kartu langka: dentuman lalu kilau
+  rare: (t) => {
+    tone(sfxBus, { freq: 150, to: 34, at: t, length: 0.9, gain: 0.7 })
+    noise(t, 0.5, 0.5, 220)
+    arp(t + 0.12, [72, 79, 84, 91, 96, 103], 0.065, 'sine', 0.2, 0.55)
+  },
+  // semua tersedot ke satu titik
+  implode: (t) => {
+    tone(sfxBus, { freq: 1400, to: 45, at: t, length: 0.45, type: 'sawtooth', gain: 0.14 })
+    noise(t + 0.3, 0.16, 0.5, 3000)
+  },
+  swap: (t) => {
+    tone(sfxBus, { freq: 180, to: 30, at: t, length: 0.7, gain: 0.75 })
+    noise(t, 0.35, 0.6, 1100)
+    tone(sfxBus, { freq: 700, to: 90, at: t, length: 0.22, gain: 0.35 })
+    arp(t + 0.18, [67, 74, 79, 86, 91], 0.055, 'triangle', 0.22, 0.3)
+  },
   select: (t) => tone(sfxBus, { freq: 520, to: 700, at: t, length: 0.06, type: 'triangle', gain: 0.2 }),
   draw: (t) => noise(t, 0.16, 0.7, 1800),
   play: (t) => {
@@ -127,6 +151,39 @@ const SOUNDS = {
   error: (t) => arp(t, [52, 50], 0.1, 'square', 0.1),
   win: (t) => arp(t, [72, 76, 79, 84, 79, 84, 88], 0.12, 'triangle', 0.25, 0.28),
   lose: (t) => arp(t, [67, 63, 60, 55], 0.2, 'sine', 0.22, 0.35),
+}
+
+function slurp(at, length) {
+  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * length), ctx.sampleRate)
+  const data = buffer.getChannelData(0)
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+  const source = ctx.createBufferSource()
+  const filter = ctx.createBiquadFilter()
+  const gurgle = ctx.createGain()
+  const env = ctx.createGain()
+  const wobble = ctx.createOscillator()
+  const depth = ctx.createGain()
+  source.buffer = buffer
+  filter.type = 'bandpass'
+  filter.Q.value = 5
+  filter.frequency.setValueAtTime(220, at)
+  filter.frequency.exponentialRampToValueAtTime(2600, at + length)
+  // gelegak: volume bergetar makin cepat
+  gurgle.gain.value = 0.6
+  depth.gain.value = 0.55
+  wobble.type = 'square'
+  wobble.frequency.setValueAtTime(11, at)
+  wobble.frequency.linearRampToValueAtTime(34, at + length)
+  wobble.connect(depth).connect(gurgle.gain)
+  env.gain.setValueAtTime(0.0001, at)
+  env.gain.exponentialRampToValueAtTime(2.4, at + length * 0.85)
+  env.gain.exponentialRampToValueAtTime(0.0001, at + length)
+  source.connect(filter).connect(gurgle).connect(env).connect(sfxBus)
+  source.start(at)
+  wobble.start(at)
+  wobble.stop(at + length)
+  tone(sfxBus, { freq: 80, to: 420, at, length, type: 'sine', gain: 0.35 })
+  tone(sfxBus, { freq: 520, to: 70, at: at + length, length: 0.16, gain: 0.45 })
 }
 
 const currentList = () => playlists[state.context] ?? []
@@ -191,6 +248,21 @@ export const audioManager = {
     SOUNDS[name](ensureContext().currentTime)
   },
 
+  // jalur untuk suara karakter: tetap mengikuti volume efek dan tombol bisu
+  voiceOutput() {
+    if (!state.sfx || state.muted) return null
+    return { ctx: ensureContext(), bus: sfxBus }
+  },
+  duck(seconds) {
+    if (!ctx || state.muted) return
+    const level = state.musicVolume * 0.5
+    const now = ctx.currentTime
+    musicBus.gain.cancelScheduledValues(now)
+    musicBus.gain.setValueAtTime(level, now)
+    musicBus.gain.linearRampToValueAtTime(level * 0.15, now + 0.15)
+    musicBus.gain.setValueAtTime(level * 0.15, now + seconds)
+    musicBus.gain.linearRampToValueAtTime(level, now + seconds + 0.6)
+  },
   play() {
     startLoop()
     setState({ playing: true, muted: false, musicOn: true })

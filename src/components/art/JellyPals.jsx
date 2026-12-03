@@ -2,6 +2,8 @@
 // Posisi digerakkan langsung lewat DOM supaya tidak ada render ulang tiap frame.
 import { useEffect, useRef, useState } from 'react'
 import { audioManager } from '@/audio/audioManager'
+import { JellyVillain } from '@/characters/jellyswap/JellyVillain'
+import { useLaugh } from '@/characters/jellyswap/useLaugh'
 import { Avatar } from './Avatar'
 import './jellypals.css'
 
@@ -17,11 +19,54 @@ const POKES = [
   { mood: 'cry', text: 'Huaaa, aku kabur!', sound: 'lose', flee: true },
 ]
 
-function Pal({ name, variant, index, size }) {
+const EVIL_POKES = [
+  { text: 'Hehehe~', face: 'smirk' },
+  { text: 'Mau diusilin?', face: 'wink' },
+  { text: 'Kartumu lucu juga~', face: 'scheming' },
+  { text: 'O-ho-ho-ho!', face: 'laugh' },
+]
+
+// daftar jelly yang sedang tampil, supaya si jahat bisa menakuti yang dekat
+const crowd = new Set()
+
+function Pal({ name, variant, index, size, villain = false }) {
   const ref = useRef(null)
   const body = useRef(null)
   const clear = useRef(null)
   const [look, setLook] = useState({ mood: 'idle', text: '' })
+  const { level, laughing, laugh } = useLaugh()
+  const [face, setFace] = useState('smirk')
+  const holdUntil = useRef(0)
+  const show = (expression, ms = 2200) => {
+    holdUntil.current = performance.now() + ms
+    setFace(expression)
+  }
+  // si jahat: ekspresinya berganti sendiri, dan tersenyum licik bila kursor mendekat
+  useEffect(() => {
+    if (!villain) return
+    let timer
+    const change = () => {
+      if (performance.now() > holdUntil.current) {
+        const faces = ['smirk', 'scheming', 'suspicious', 'wink', 'grin', 'laugh']
+        setFace(faces[Math.floor(Math.random() * faces.length)])
+      }
+      timer = setTimeout(change, 2000 + Math.random() * 2600)
+    }
+    timer = setTimeout(change, 1800)
+    const near = (event) => {
+      if (performance.now() < holdUntil.current) return
+      const box = ref.current.getBoundingClientRect()
+      if (Math.hypot(event.clientX - box.left - box.width / 2, event.clientY - box.top - box.height / 2) < 150) {
+        holdUntil.current = performance.now() + 2600
+        setFace('smirk')
+      }
+    }
+    window.addEventListener('pointermove', near, { passive: true })
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('pointermove', near)
+    }
+  }, [villain])
 
   const react = (mood, text, sound, ms = 1800) => {
     clearTimeout(clear.current)
@@ -53,6 +98,18 @@ function Pal({ name, variant, index, size }) {
     }
     body.current = state
     let frame
+    const self = {
+      state,
+      villain,
+      scare: (direction) => {
+        reactRef.current('shock', 'Kyaaa!', null, 1500)
+        state.vy = -9
+        state.vx = direction * 2.2
+        state.flee = 35
+      },
+    }
+    crowd.add(self)
+    let nextScare = performance.now() + 2500
 
     const tick = () => {
       if (!state.held) {
@@ -66,7 +123,7 @@ function Pal({ name, variant, index, size }) {
           state.vx = -state.vx * 0.85
         }
         if (state.y >= ground) {
-          if (state.vy > 13) reactRef.current('cry', 'Aduh!', 'error')
+          if (state.vy > 13) reactRef.current('cry', villain ? 'Ih, awas ya~' : 'Aduh!', villain ? null : 'error')
           state.y = ground
           state.vy = state.vy > 6 ? -state.vy * 0.45 : 0
           // sehabis dilempar, melambat lalu jalan santai lagi
@@ -75,15 +132,26 @@ function Pal({ name, variant, index, size }) {
           if (!still && Math.random() < 0.003) state.vx = -state.vx
         }
       }
+      if (villain && !state.held && performance.now() > nextScare) {
+        for (const other of crowd) {
+          const dx = other.state.x - state.x
+          if (other.villain || other.state.held || Math.abs(dx) > size + 14 || Math.abs(other.state.y - state.y) > size) continue
+          other.scare(dx >= 0 ? 1 : -1)
+          reactRef.current('idle', 'Hehehe~', null, 1500)
+          nextScare = performance.now() + 4000
+          break
+        }
+      }
       element.style.transform = `translate3d(${state.x}px, ${state.y}px, 0)`
       frame = requestAnimationFrame(tick)
     }
     tick()
     return () => {
+      crowd.delete(self)
       cancelAnimationFrame(frame)
       clearTimeout(clear.current)
     }
-  }, [index, size])
+  }, [index, size, villain])
 
   const down = (event) => {
     const state = body.current
@@ -108,7 +176,8 @@ function Pal({ name, variant, index, size }) {
     state.vy = dy
     const before = state.moved
     state.moved += Math.abs(dx) + Math.abs(dy)
-    if (before <= 8 && state.moved > 8) react('cry', 'Turunin aku!', 'select', 6000)
+    if (before <= 8 && state.moved > 8) react('cry', villain ? 'Eh, turunin!' : 'Turunin aku!', 'select', 6000)
+    if (villain && before <= 8 && state.moved > 8) show('suspicious', 4000)
   }
 
   const up = () => {
@@ -118,17 +187,24 @@ function Pal({ name, variant, index, size }) {
     if (state.moved > 8) {
       state.vx = Math.max(-26, Math.min(26, state.vx))
       state.vy = Math.max(-30, Math.min(30, state.vy))
-      react('angry', 'Aku dilempar?!', 'draw')
+      react('angry', villain ? 'Kubalas nanti~' : 'Aku dilempar?!', 'draw')
+      if (villain) show('scheming')
       return
     }
     // colekan
     const now = performance.now()
     state.pokes = now - state.pokedAt < 3500 ? state.pokes + 1 : 0
     state.pokedAt = now
-    const poke = POKES[Math.min(state.pokes, POKES.length - 1)]
+    const list = villain ? EVIL_POKES : POKES
+    const poke = list[Math.min(state.pokes, list.length - 1)]
     react(poke.mood, poke.text, poke.sound)
+    if (villain) {
+      show(poke.face)
+      laugh()
+    }
     state.vy = -8
     state.vx = state.vx >= 0 ? 0.6 : -0.6
+    if (villain && state.pokes >= list.length - 1) state.pokes = -1
     if (poke.flee) {
       state.flee = 90
       state.vx = state.x > window.innerWidth / 2 ? -1.4 : 1.4
@@ -137,9 +213,9 @@ function Pal({ name, variant, index, size }) {
   }
 
   return (
-    <span ref={ref} className="jelly-pal" data-pal={name} style={{ width: size, height: size }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+    <span ref={ref} className={`jelly-pal ${villain ? 'jelly-villain' : ''}`} data-pal={name} style={{ width: size, height: size }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       {look.text && <span key={look.text} className="reaction-bubble">{look.text}</span>}
-      <Avatar name={name} variant={variant} mood={look.mood} />
+      {villain ? <JellyVillain expression={laughing && face !== 'wink' ? 'laugh' : face} mouthLevel={level} bouncing={laughing} followCursor className="w-full" /> : <Avatar name={name} variant={variant} mood={look.mood} />}
     </span>
   )
 }
@@ -165,6 +241,7 @@ export function JellyPals() {
       {PALS.slice(0, small ? 4 : 6).map(([name, variant], index) => (
         <Pal key={name} name={name} variant={variant} index={index} size={small ? 56 : 76} />
       ))}
+      <Pal name="Si Jahat" index={2.5} size={small ? 66 : 92} villain />
     </div>
   )
 }

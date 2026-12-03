@@ -19,12 +19,18 @@ export function useMoods({ players, game, opening }) {
     if (!before || opening) return
 
     const next = {}
+    const swapped = before.top !== game.top && parseCard(game.top).kind === 'swap' && game.swap
+    if (swapped) {
+      next[game.swap.from] = { mood: 'happy', text: 'Hehehe!' }
+      next[game.swap.to] = { mood: 'shock', text: 'KARTUKU!!' }
+    }
     players.forEach((p, i) => {
+      if (swapped) return
       const gained = p.cardCount - before.counts[p.id]
       if (gained >= 2) next[p.id] = { mood: i % 2 ? 'angry' : 'cry', text: '+' + gained + ' kartu!' }
       else if (gained === 1) next[p.id] = { mood: 'think', text: '+1' }
     })
-    if (before.top !== game.top && before.turn) {
+    if (!swapped && before.top !== game.top && before.turn) {
       const { kind, isNumber } = parseCard(game.top)
       if (kind === 'skip') {
         const from = players.findIndex((p) => p.id === before.turn)
@@ -37,9 +43,9 @@ export function useMoods({ players, game, opening }) {
     const ids = Object.keys(next)
     if (!ids.length) return
     const apply = setTimeout(() => setReactions((r) => ({ ...r, ...next })), 0)
-    const clear = setTimeout(() => setReactions((r) => Object.fromEntries(Object.entries(r).filter(([id]) => !ids.includes(id)))), 2600)
+    const clear = setTimeout(() => setReactions((r) => Object.fromEntries(Object.entries(r).filter(([id]) => !ids.includes(id)))), swapped ? 5200 : 2600)
     timers.current.add(apply).add(clear)
-  }, [players, game.top, game.turn, game.direction, opening])
+  }, [players, game.swap, game.top, game.turn, game.direction, opening])
 
   const moodOf = (player) => {
     if (reactions[player.id]) return reactions[player.id].mood

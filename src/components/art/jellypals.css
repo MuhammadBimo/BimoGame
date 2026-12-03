@@ -39,3 +39,6 @@ body:has(.game-window) .jelly-pals {
   left: 50%;
   translate: -50% 0;
 }
+
+.jelly-villain { z-index: 1; }
+.jelly-villain .villain { height: auto; }

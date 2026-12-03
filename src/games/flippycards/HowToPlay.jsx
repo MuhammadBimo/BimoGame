@@ -72,6 +72,10 @@ export function HowToPlay() {
           <Special code="x:burst:1" name="Color Burst">
             Pilih warna, lalu lawan yang kartunya <strong>paling sedikit</strong> mengambil 2. Kalau seri, semuanya kena. Giliran tetap pindah biasa.
           </Special>
+          <Special code="x:swap:1" name="Jelly Swap">
+            Pilih satu lawan, lalu <strong>tukar seluruh kartu</strong> kalian. Setelah itu kalian berdua mengambil 1 kartu.
+            Bisa dimainkan kapan saja pada giliranmu, dan warna yang berlaku tidak berubah. Kalau Jelly Swap adalah kartu terakhirmu, kamu langsung menang tanpa menukar.
+          </Special>
         </ul>
       </Section>
 

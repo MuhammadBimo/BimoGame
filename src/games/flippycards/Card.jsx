@@ -2,6 +2,7 @@
 // Ikon di sudut selalu sama dengan di tengah.
 import { useId } from 'react'
 import { cardLabel, COLORS, parseCard } from './rules'
+import { SwapCardFace } from '@/characters/jellyswap/SwapCardFace'
 
 const RAINBOW = ['#f4746b', '#f7a23e', '#f7c444', '#86b861', '#58ace4', '#9b7be0', '#ee7bb8', '#4fc8c0']
 const WAVE = 'M112 12C52 14 24 46 22 94c-1 34-2 54-14 70 60-2 88-34 90-82 1-34 2-54 14-70Z'
@@ -83,7 +84,11 @@ function Extruded({ x, y, size, text, fill, edge }) {
   )
 }
 
-export function Card({ code, width = 90, className = '' }) {
+export function Card(props) {
+  return parseCard(props.code).kind === 'swap' ? <SwapCardFace {...props} /> : <PlainCard {...props} />
+}
+
+function PlainCard({ code, width = 90, className = '' }) {
   const id = useId()
   const { color, kind, isNumber, isWild } = parseCard(code)
   const tone = isWild ? { main: '#523478', deep: '#2b1842' } : COLORS[color]

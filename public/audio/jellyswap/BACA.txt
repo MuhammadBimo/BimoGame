@@ -1,0 +1,1 @@
+laugh1.mp3 dan laugh2.mp3 dipakai bergantian. Lihat docs/KREDIT_AUDIO.md.

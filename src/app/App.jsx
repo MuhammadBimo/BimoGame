@@ -4,6 +4,7 @@ import PlayPage from '@/pages/PlayPage'
 import EntryPage from '@/pages/EntryPage'
 import GamesPage from '@/pages/GamesPage'
 import HomePage from '@/pages/HomePage'
+import JellyPreviewPage from '@/pages/JellyPreviewPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import RoomPage from '@/pages/RoomPage'
 import RulesPage from '@/pages/RulesPage'
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="/room/:code" element={<RoomPage />} />
           <Route path="/solo" element={<PlayPage />} />
           <Route path="/cara-main" element={<RulesPage />} />
+          <Route path="/pratinjau/jelly-swap" element={<JellyPreviewPage />} />
           <Route path="/status" element={<StatusPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

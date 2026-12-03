@@ -25,3 +25,4 @@
 
 .shadow-hop { transform-origin: 32px 58px; animation: shadow-hop 0.62s cubic-bezier(0.3, 0.7, 0.4, 1) infinite; }
 @keyframes shadow-hop { 50% { transform: scale(0.65); opacity: 0.6; } }
+.mood-shock { animation: rage 0.16s linear infinite; }

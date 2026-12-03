@@ -68,3 +68,21 @@ Radio: play/pause, next/previous, volume, mute, playlist, minimize/expand, linta
 
 Sudah ada di `src/audio/`: SFX dan musik loop yang disintesis lewat Web Audio (original), radio di header,
 pengaturan tersimpan. Belum: SFX timer (timer belum ada).
+
+## Jelly Swap (diimplementasikan 2026-12-04, mode lawan komputer)
+
+Referensi: `referensi/jelly-swap-design.jpg`. Aturan dari teks kartu: tukar seluruh tangan dengan satu lawan,
+lalu keduanya ambil 1. Asumsi yang belum dikonfirmasi: boleh dimainkan kapan saja pada gilirannya; target tidak
+bisa menolak; warna yang berlaku tidak berubah; bila kartu terakhir, langsung menang tanpa menukar.
+
+Kelangkaan (diseimbangkan atas permintaan): `JELLY_SWAP_COPIES = 2`, `JELLY_SWAP_STARTER = false` di
+`src/games/flippycards/rules.js`. Desain kartu disamakan dengan keluarga kartu FlippyCards.
+
+## Karakter Jelly Swap (diterapkan 2026-12-04)
+
+Satu sistem di `src/characters/jellyswap/`, dipakai di kartu, beranda, jelly keliaran, dan animasi tukar.
+Pratinjau semua ekspresi: `/pratinjau/jelly-swap`. Tawa memakai rekaman di `public/audio/jellyswap/`
+`laugh1.mp3` dan `laugh2.mp3`, bergantian (lihat `KREDIT_AUDIO.md`). `src/games/flippycards/EvilJelly.jsx` tidak dipakai lagi.
+Mode tes masih aktif di `rules.js` (normal: 2 kartu, tanpa jaminan).
+
+Belum: input nama dan karakter bot, perbaikan animasi patah-patah, efek suara dan musik, main online.

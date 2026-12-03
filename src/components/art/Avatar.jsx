@@ -45,6 +45,20 @@ function shade(hex, amount) {
 }
 
 function Face({ mood, seed }) {
+  if (mood === 'shock') {
+    return (
+      <>
+        <g fill="#fff" stroke={INK} strokeWidth="2">
+          <circle cx="23" cy="36" r="6.500" />
+          <circle cx="41" cy="36" r="6.500" />
+        </g>
+        <circle cx="23" cy="36" r="2" fill={INK} />
+        <circle cx="41" cy="36" r="2" fill={INK} />
+        <ellipse cx="32" cy="50" rx="4.500" ry="5.500" fill={INK} />
+        <path className="tear" d="M52 24q-4 7 0 9t0-9Z" fill="#9fe0ff" />
+      </>
+    )
+  }
   if (mood === 'happy') {
     return (
       <>

@@ -1,10 +1,12 @@
 import { Bot, KeyRound, Plus } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { audioManager } from '@/audio/audioManager'
 import { Avatar } from '@/components/art/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/games/flippycards/Card'
+import { JellyVillain } from '@/characters/jellyswap/JellyVillain'
+import { useLaugh } from '@/characters/jellyswap/useLaugh'
 import { CardBack, CardFan } from '@/games/flippycards/CardBack'
 import { HeroCards } from '@/games/flippycards/HeroCards'
 import './home.css'
@@ -50,20 +52,84 @@ function Cast() {
   )
 }
 
-function FlipCard({ code, width }) {
+// peluang jebakan 25%, dan pasti keluar paling lambat pada balikan ketiga
+let flipsSinceTwist = 0
+function rollTwist() {
+  flipsSinceTwist += 1
+  const twist = flipsSinceTwist >= 3 || Math.random() < 0.25
+  if (twist) flipsSinceTwist = 0
+  return twist
+}
+
+function FlipCard({ code, width, onTwist }) {
   const [flipped, setFlipped] = useState(false)
+  const [trap, setTrap] = useState(false)
+  const { laugh } = useLaugh()
+  const flip = (event) => {
+    audioManager.sfx('draw')
+    if (!flipped) {
+      const twist = rollTwist()
+      setTrap(twist)
+      if (twist) {
+        const box = event.currentTarget.getBoundingClientRect()
+        onTwist({ x: box.left + box.width / 2 - window.innerWidth / 2, y: box.top + box.height / 2 - window.innerHeight / 2 })
+      }
+    } else if (trap) laugh() // cekikikan saat kartu jebakan ditutup
+    setFlipped(!flipped)
+  }
   return (
-    <button type="button" data-silent aria-pressed={flipped} aria-label="Balik kartu" className="flip-card" onClick={() => { audioManager.sfx('draw'); setFlipped(!flipped) }}>
+    <button type="button" data-silent aria-pressed={flipped} aria-label="Balik kartu" className="flip-card" onClick={flip}>
       <span className="flip-inner" style={{ width, height: width * 1.5, transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}>
         <span className="flip-face"><Card code={code} width={width} /></span>
-        <span className="flip-face flip-back"><CardBack style={{ width }} /></span>
+        <span className="flip-face flip-back">{trap ? <Card code="x:swap:1" width={width} alive={flipped} /> : <CardBack style={{ width }} />}</span>
       </span>
     </button>
   )
 }
 
+// Jelly Swap "menyerang": muncul besar, tertawa, lalu menukar kartu-kartu beranda.
+function Twist({ origin, onDone }) {
+  const { level, laughing, laugh } = useLaugh()
+  const [face, setFace] = useState('smirk')
+  useEffect(() => {
+    const timers = [
+      setTimeout(() => setFace('grin'), 600),
+      setTimeout(() => {
+        setFace('laugh')
+        laugh()
+      }, 1200),
+      setTimeout(() => {
+        setFace('victory')
+        audioManager.sfx('swap')
+      }, 3200),
+      setTimeout(onDone, 4300),
+    ]
+    return () => timers.forEach(clearTimeout)
+  }, [laugh, onDone])
+  return (
+    <div role="alert" className="twist" onClick={onDone}>
+      {/* melompat dari posisi kartu yang dibuka */}
+      <div className="twist-jump" style={{ '--from-x': `${origin.x}px`, '--from-y': `${origin.y}px` }}>
+        <JellyVillain expression={face} mouthLevel={level} bouncing={laughing} followCursor={face !== 'laugh'} className="twist-jelly" />
+      </div>
+      <p className="flippy-text">KETIPU!</p>
+      <p className="font-display text-xl">Kartu-kartumu kutukar, hehehe~</p>
+    </div>
+  )
+}
+
 export default function HomePage() {
   const hero = useRef(null)
+  const [twist, setTwist] = useState(null)
+  const [shift, setShift] = useState(0)
+  const startTwist = useCallback((origin) => {
+    // beri waktu kartunya terbalik dulu
+    setTimeout(() => setTwist(origin), 700)
+  }, [])
+  const endTwist = useCallback(() => {
+    setTwist(null)
+    setShift((n) => n + 1)
+  }, [])
   // tanpa state: kartu mengikuti penunjuk lewat variabel CSS, tidak memicu render
   const follow = (event) => {
     const box = hero.current.getBoundingClientRect()
@@ -76,13 +142,18 @@ export default function HomePage() {
       <section ref={hero} onPointerMove={follow} className="stage-hero">
         <div aria-hidden="true" className="stars" />
         <div aria-hidden="true" className="beams" />
-        {FLOATING.map(([code, left, top, width, tilt, depth, far], i) => (
-          <div key={code} className={`float-card ${far ? 'far' : ''}`} style={{ left: `${left}%`, top: `${top}%`, '--depth': depth }}>
+        {FLOATING.map(([, left, top, width, tilt, depth, far], i) => {
+          // setelah jebakan, isi kartu bertukar tempat
+          const code = FLOATING[(i + shift) % FLOATING.length][0]
+          return (
+          <div key={`${i}-${shift}`} className={`float-card ${far ? 'far' : ''}`} style={{ left: `${left}%`, top: `${top}%`, '--depth': depth }}>
             <div style={{ '--tilt': `${tilt}deg`, animationDelay: `${-i * 0.8}s` }}>
-              <FlipCard code={code} width={width} />
+              <FlipCard code={code} width={width} onTwist={startTwist} />
             </div>
           </div>
-        ))}
+          )
+        })}
+        {twist && <Twist origin={twist} onDone={endTwist} />}
 
         <div className="relative z-[1] flex flex-col items-center gap-4 sm:gap-6">
           <h1 className="title-3d" aria-label="BimoGame">

@@ -179,3 +179,42 @@
 .flip-back {
   transform: rotateY(180deg);
 }
+
+.twist {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  overflow: clip;
+  cursor: pointer;
+  color: #ffd3f6;
+  text-align: center;
+  background: radial-gradient(circle, #5a1a8f 0%, #16022b 70%);
+  animation: twist-in 220ms ease-out;
+}
+
+@keyframes twist-in { from { opacity: 0; } }
+
+.twist-jelly {
+  width: min(80vw, 56vh, 30rem);
+  height: auto;
+}
+
+@keyframes pounce { from { transform: scale(0.15) rotate(-30deg); } }
+@keyframes cackle { 50% { transform: translateY(-14px) scale(1.07, 0.93) rotate(-2deg); } }
+
+.flippy-text {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 14vw, 8rem);
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 4px 0 #c93d7a, 0 8px 0 #46234f, 0 0 40px #ff5cf0;
+}
+
+.twist-jump { animation: leap 750ms var(--ease-spring); }
+@keyframes leap { from { transform: translate(var(--from-x), var(--from-y)) scale(0.12) rotate(-30deg); } }

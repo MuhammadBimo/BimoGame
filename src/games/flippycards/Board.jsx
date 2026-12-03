@@ -8,6 +8,7 @@ import { Card } from './Card'
 import { CardBack } from './CardBack'
 import { Burst, Flights } from './effects'
 import { Flippy } from './Flippy'
+import { JellySwap, SWAP_MS } from './JellySwap'
 import { Opening } from './Opening'
 import { cardLabel, COLORS, comboFor, HAND_SIZE, isPlayable, parseCard, sortHand, tiltOf } from './rules'
 import { finalMood, rankPlayers } from './standings'
@@ -49,7 +50,7 @@ function seatPosition(i, total, width) {
   return { left: `${50 + ((i % columns) - (inRow - 1) / 2) * (100 / columns)}%`, top: `${94 + row * 74}px` }
 }
 
-export default function Board({ snapshot, run, onExit, onOpened }) {
+export default function Board({ snapshot, run, onExit, onOpened, onBusy }) {
   const { you, players, game, canCall, stats } = snapshot
   const [choice, setChoice] = useState(null) // { code, step: 'combo' | 'color', cards }
   const stage = useRef(null)
@@ -67,6 +68,34 @@ export default function Board({ snapshot, run, onExit, onOpened }) {
   )
 
   const finished = Boolean(game.winner)
+
+  // Jelly Swap: mulai setelah kartunya mendarat; selama berlangsung komputer menunggu
+  const [swapping, setSwapping] = useState(null)
+  const swapId = game.swap?.id
+  const swapSeen = useRef(swapId)
+  const swapTimers = useRef([])
+  useEffect(() => () => swapTimers.current.forEach(clearTimeout), [])
+  useEffect(() => {
+    if (swapId === undefined || swapSeen.current === swapId) return
+    swapSeen.current = swapId
+    onBusy(true)
+    const spot = (id) => {
+      const origin = stage.current.getBoundingClientRect()
+      const box = anchors.current.get(id).getBoundingClientRect()
+      return { id, name: players.find((p) => p.id === id).nickname, x: box.left + box.width / 2 - origin.left - origin.width / 2, y: box.top + box.height / 2 - origin.top - origin.height * 0.48 }
+    }
+    const pair = { from: game.swap.from, to: game.swap.to }
+    // tandai dulu, supaya kartu baru tidak terlihat sebelum animasinya
+    swapTimers.current = [
+      setTimeout(() => setSwapping(pair), 0),
+      setTimeout(() => setSwapping({ ...pair, from: pair.from, spots: [spot(pair.from), spot(pair.to)] }), 600),
+      setTimeout(() => {
+        setSwapping(null)
+        onBusy(false)
+      }, 600 + SWAP_MS),
+    ]
+  }, [swapId, game.swap, players, onBusy])
+  const inSwap = (id) => swapping && (swapping.from === id || swapping.to === id)
 
   // pembukaan: posisi tujuan diukur sekali setelah arena tampil
   const [deal, setDeal] = useState(null) // { targets, counts }
@@ -139,7 +168,7 @@ export default function Board({ snapshot, run, onExit, onOpened }) {
     return ok
   }
 
-  const throwCards = (cards, chosen) => {
+  const throwCards = (cards, chosen, target) => {
     setChoice(null)
     const origin = stage.current.getBoundingClientRect()
     thrownRef.current = {}
@@ -147,11 +176,12 @@ export default function Board({ snapshot, run, onExit, onOpened }) {
       const box = stage.current.querySelector(`[data-card="${card}"]`)?.getBoundingClientRect()
       if (box) thrownRef.current[card] = { x: box.left + box.width / 2 - origin.left, y: box.top + box.height / 2 - origin.top }
     }
-    command('play', { cards, color: chosen })
+    command('play', { cards, color: chosen, target })
   }
 
   const pick = (code) => {
     audioManager.sfx('select')
+    if (parseCard(code).kind === 'swap') return setChoice({ step: 'target', cards: [code] })
     if (parseCard(code).isWild) return setChoice({ step: 'color', cards: [code] })
     const combo = game.drawnCard ? [code] : comboFor(code, game.hand)
     if (combo.length > 1) return setChoice({ step: 'combo', cards: combo })
@@ -162,7 +192,7 @@ export default function Board({ snapshot, run, onExit, onOpened }) {
   const opponents = [...players.slice(myIndex + 1), ...players.slice(0, myIndex)]
   const pending = choice && myTurn && choice.cards.every((c) => game.hand.includes(c)) ? choice : null
 
-  const hand = opening ? [] : sortHand(game.hand)
+  const hand = opening || inSwap(you) ? [] : sortHand(game.hand)
   const cardWidth = narrow ? 68 : 94
   // sisakan ruang di kiri-kanan untuk karakter dan tombol
   const sideRoom = narrow ? 50 : 330
@@ -191,7 +221,7 @@ export default function Board({ snapshot, run, onExit, onOpened }) {
           return (
             <li key={player.id} className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={seatPosition(i, opponents.length, width)}>
               <span className={`relative rounded-full ${active ? 'bg-matcha-300 shadow-[0_0_18px_5px_rgb(182_216_138/0.8)]' : ''}`}>
-                <Avatar name={player.nickname} variant={player.variant} mood={moodOf(player)} className={compact ? 'size-12' : narrow ? 'size-14' : 'size-[68px]'} />
+                <Avatar name={player.nickname} variant={player.variant} mood={inSwap(player.id) ? (swapping.from === player.id ? 'happy' : 'shock') : moodOf(player)} className={compact ? 'size-12' : narrow ? 'size-14' : 'size-[68px]'} />
                 {compact && (
                   <span ref={anchor(player.id)} className="absolute -right-1.5 bottom-0 grid h-6 w-5 place-items-center rounded-[5px] border-2 border-cream-50 bg-plum-800 text-[11px] font-extrabold">{count}</span>
                 )}
@@ -261,7 +291,7 @@ export default function Board({ snapshot, run, onExit, onOpened }) {
       {myReaction?.text.startsWith('+') && myReaction.mood !== 'think' && <div aria-hidden="true" className="hurt-flash" />}
       <div className={`my-jelly ${narrow ? 'is-small' : ''}`}>
         {myReaction && <span key={myReaction.text} className="reaction-bubble my-bubble">{myReaction.text}</span>}
-        <Avatar name={me.nickname} variant={me.variant} mood={opening ? 'idle' : finished ? (game.winner === you ? 'happy' : 'cry') : moodOf(me)} className="my-jelly-art" />
+        <Avatar name={me.nickname} variant={me.variant} mood={inSwap(you) ? (swapping.from === you ? 'happy' : 'shock') : opening ? 'idle' : finished ? (game.winner === you ? 'happy' : 'cry') : moodOf(me)} className="my-jelly-art" />
         <span className="arena-chip !bg-sakura-300 !text-plum-900">{me.nickname} · {opening ? (deal?.counts[you] ?? 0) : me.cardCount}</span>
       </div>
 
@@ -304,13 +334,28 @@ export default function Board({ snapshot, run, onExit, onOpened }) {
 
       <Flights flights={flights} width={cardWidth} />
       <Burst burst={burst} />
+      {swapping?.spots && <JellySwap from={swapping.spots[0]} to={swapping.spots[1]} />}
       {opening && deal && <Opening targets={deal.targets} handSize={HAND_SIZE} cardWidth={cardWidth} onDealt={onDealt} onDone={finishOpening} />}
       {flippy && !finished && <Flippy key={flippy.key} name={flippy.name} you={flippy.id === you} />}
 
       {pending && (
         <div className="absolute inset-0 z-40 grid place-items-center bg-black/50 p-4">
           <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex flex-col items-center gap-3 rounded-jelly bg-cream-50 p-5 text-plum-900">
-            {pending.step === 'color' ? (
+            {pending.step === 'target' ? (
+              <>
+                <p className="font-display">Tukar kartu dengan siapa?</p>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {opponents.map((p) => (
+                    <button key={p.id} type="button" onClick={() => throwCards(pending.cards, null, p.id)} aria-label={`Tukar dengan ${p.nickname}, ${p.cardCount} kartu`} className="press flex w-[84px] flex-col items-center rounded-2xl border-2 border-plum-800 bg-peri-100 p-1 sm:w-24 sm:p-2">
+                      <Avatar name={p.nickname} variant={p.variant} className="size-10 sm:size-12" />
+                      <span className="w-full truncate text-sm font-extrabold">{p.nickname}</span>
+                      <span className="text-xs font-extrabold">{p.cardCount} kartu</span>
+                    </button>
+                  ))}
+                </div>
+                <p className="max-w-56 text-center text-xs">Setelah bertukar, kalian berdua ambil 1 kartu.</p>
+              </>
+            ) : pending.step === 'color' ? (
               <>
                 <p className="font-display">Pilih warna</p>
                 <div className="grid grid-cols-2 gap-3">

@@ -35,6 +35,7 @@ const toSnapshot = (state) => ({
     log: state.log,
     hand: state.hands[YOU],
     lastPlay: state.lastPlay,
+    swap: state.swap,
   },
 })
 
@@ -44,11 +45,13 @@ export default function PlayPage() {
   const latest = useRef(null)
   const [openedRound, setOpenedRound] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [animating, setAnimating] = useState(false)
 
   const update = useCallback((next) => {
     if (!next) {
       setOpenedRound(0)
       setPaused(false)
+      setAnimating(false)
     }
     latest.current = next
     setState(next)
@@ -56,7 +59,7 @@ export default function PlayPage() {
 
   useEffect(() => {
     // komputer menunggu pembukaan selesai, dan berhenti saat tampilan disembunyikan
-    if (!state || state.winner || state.turn === YOU || openedRound !== state.round || paused) return
+    if (!state || state.winner || state.turn === YOU || openedRound !== state.round || paused || animating) return
     // beri waktu teriak FLIP sebelum komputer bisa menangkap
     const catchable = state.hands[YOU].length === 1 && !state.called.includes(YOU)
     const timer = setTimeout(() => {
@@ -66,7 +69,7 @@ export default function PlayPage() {
       } else update(botMove(state, state.turn))
     }, catchable ? 2800 : 1300)
     return () => clearTimeout(timer)
-  }, [state, update, openedRound, paused])
+  }, [state, update, openedRound, paused, animating])
 
   const run = useCallback(
     (name, args = {}) => {
@@ -85,7 +88,7 @@ export default function PlayPage() {
     return (
       <div className="mx-auto flex max-w-[104rem] flex-col gap-3 px-3 py-4">
         <GameWindow onClose={() => update(null)} onHiddenChange={setPaused}>
-          <Board key={state.round} snapshot={toSnapshot(state)} run={run} onExit={() => update(null)} onOpened={() => setOpenedRound(state.round)} />
+          <Board key={state.round} snapshot={toSnapshot(state)} run={run} onExit={() => update(null)} onOpened={() => setOpenedRound(state.round)} onBusy={setAnimating} />
         </GameWindow>
         <Link to="/cara-main" target="_blank" className="inline-flex min-h-11 items-center self-center px-3 font-extrabold underline">Baca semua aturan (tab baru)</Link>
       </div>
