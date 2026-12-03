@@ -1,0 +1,7 @@
+.env
+.env.*
+.claude
+.cache
+.npmrc
+node_modules
+dist

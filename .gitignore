@@ -1,0 +1,23 @@
+# Rahasia: jangan pernah di-commit
+.env
+.env.*
+!.env.example
+
+node_modules
+dist
+.vercel
+
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+.cache/
+
+# lokal per komputer
+.npmrc
+.claude/skills/
+.claude/settings.local.json
+*.pem
+*.key

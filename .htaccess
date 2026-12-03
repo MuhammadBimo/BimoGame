@@ -1,0 +1,9 @@
+# Hanya berlaku di Apache/Laragon (Vercel mengabaikan file ini).
+# Tutup semua file dan folder berawalan titik: .env, .git, .claude, .cache, dst.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_alias.c>
+    RedirectMatch 404 "/\.(?!well-known/)"
+</IfModule>

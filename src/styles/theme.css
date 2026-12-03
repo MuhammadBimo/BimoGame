@@ -1,0 +1,42 @@
+/* Token desain BimoGame: Japanese arcade + jelly + anime atmosphere.
+   Otomatis menjadi utility Tailwind (bg-sakura-300, rounded-jelly, dst). */
+@theme {
+  --color-cream-50: #fffbf3;
+  --color-cream-100: #fff4e0;
+  --color-cream-200: #fbe6c4;
+
+  --color-sakura-100: #ffe3ec;
+  --color-sakura-300: #ffa9c3;
+  --color-sakura-500: #ee6f98;
+
+  --color-peri-100: #e4e6ff;
+  --color-peri-300: #b2b8ff;
+  --color-peri-600: #5a61c9;
+
+  --color-matcha-100: #e5f1d4;
+  --color-matcha-300: #b6d88a;
+  --color-matcha-600: #55782f;
+
+  --color-grape-300: #d3a6e0;
+
+  --color-plum-500: #7d5a86;
+  --color-plum-800: #46234f;
+  --color-plum-900: #2c1234;
+
+  --font-display: 'Mochiy Pop One', 'Nunito Variable', sans-serif;
+  --font-body: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+
+  --radius-jelly: 1.75rem;
+  --radius-blob: 46% 54% 52% 48% / 55% 50% 50% 45%;
+
+  /* "bibir" solid ala tombol arcade, bukan blur berlebihan */
+  --shadow-lip: 0 5px 0 0 var(--color-plum-800);
+  --shadow-lip-sm: 0 3px 0 0 var(--color-plum-800);
+
+  --animate-bob: bob 4s ease-in-out infinite;
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    50% { transform: translateY(-10px) scale(0.98, 1.02); }
+  }
+}
