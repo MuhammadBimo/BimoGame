@@ -34,5 +34,5 @@ Punggung kartu: versi ungu gelap (dievaluasi sebelum Stage 3).
 ## Dikerjakan lebih awal atas permintaan (di luar urutan stage)
 
 Mode lawan komputer dengan aturan **sementara yang belum disepakati**, audio dasar dan radio,
-muka kartu versi pertama. Keputusan: lawan komputer dipertahankan **sebagai prototipe** untuk development dan uji animasi, bukan fitur final.
+muka kartu versi pertama. Keputusan terbaru (2026-12-04): lawan komputer adalah **fitur resmi**, bukan prototipe, memakai aturan di `engine.js`.
 Stage 2 belum disetujui; kodenya belum di-commit.

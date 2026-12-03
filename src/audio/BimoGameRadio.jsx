@@ -8,12 +8,13 @@ const contextFor = (path) => (path.startsWith('/solo') ? 'cards' : 'lobby')
 const iconButton = 'press grid size-11 place-items-center rounded-full border-2 border-plum-800 bg-cream-50'
 
 export function BimoGameRadio() {
-  const { manager, playing, muted, sfx, musicVolume, sfxVolume, context, trackIndex } = useAudio()
+  const { manager, playing, musicOn, muted, sfx, musicVolume, sfxVolume, context, trackIndex } = useAudio()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   const title = playlists[context]?.[trackIndex]?.title
 
   useEffect(() => manager.setContext(contextFor(pathname)), [manager, pathname])
+  useEffect(() => manager.autoStart(), [manager])
 
   // satu pendengar untuk suara semua tombol dan tautan
   useEffect(() => {
@@ -27,9 +28,9 @@ export function BimoGameRadio() {
 
   return (
     <div className="relative ml-auto">
-      <button type="button" onClick={() => { setOpen(!open); if (!open && !playing) manager.play() }} className="press flex min-h-11 items-center gap-2 rounded-full border-[3px] border-plum-800 bg-sakura-300 px-3 text-sm font-extrabold" aria-expanded={open} aria-label="BimoGame Radio">
+      <button type="button" onClick={() => setOpen(!open)} className="press flex min-h-11 items-center gap-2 rounded-full border-[3px] border-plum-800 bg-sakura-300 px-3 text-sm font-extrabold" aria-expanded={open} aria-label="BimoGame Radio">
         <Music className={`size-5 ${playing ? 'animate-bounce' : ''}`} />
-        <span className="max-w-36 truncate max-md:sr-only">{playing ? title : 'Nyalakan musik'}</span>
+        <span className="max-w-36 truncate max-lg:sr-only">{playing ? title : musicOn ? 'Musik siap' : 'Musik mati'}</span>
       </button>
       {open && (
         <section aria-label="BimoGame Radio" className="page-enter absolute right-0 top-1/2 z-50 mt-6 w-72 rounded-3xl border-[3px] border-plum-800 bg-cream-50 p-4 shadow-lip max-sm:fixed max-sm:inset-x-3 max-sm:top-[4.5rem] max-sm:mt-0 max-sm:w-auto">

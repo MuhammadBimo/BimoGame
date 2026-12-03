@@ -1,4 +1,4 @@
-// Mesin aturan lawan komputer (berjalan di browser). Mode online belum memakai aturan ini.
+// Mesin aturan mode lawan komputer (berjalan di browser). Mode online belum memakai aturan ini.
 import { comboFor, HAND_SIZE, isPlayable, parseCard } from './rules.js'
 
 const COLOR_KEYS = ['r', 'y', 'g', 'b']
@@ -100,6 +100,7 @@ const actions = {
 
     s.hands[id] = hand.filter((card) => !cards.includes(card))
     s.discard.push(...cards)
+    s.lastPlay = cards
     s.color = isWild ? color : cardColor
     s.drawnCard = null
     s.thrown += cards.length

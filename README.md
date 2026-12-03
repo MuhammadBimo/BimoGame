@@ -45,7 +45,7 @@ Pakai jendela biasa + jendela incognito, dua browser, atau dua perangkat.
 ## FlippyCards
 
 Game kartu utama BimoGame (2-10 pemain). Lihat `docs/FLIPPYCARDS.md` dan `docs/AUDIT_FLIPPYCARDS.md`.
-Aturannya belum disepakati. `/solo` adalah **prototipe** lawan komputer untuk uji animasi; main online belum aktif.
+Aturannya belum disepakati. `/solo` adalah mode lawan komputer (2-10 pemain); main online belum aktif.
 Folder `src/games/kartu-jeli/` dan `src/pages/SoloPage.jsx` adalah prototipe lama yang sudah tidak dipakai aplikasi.
 
 ## Deploy ke Vercel

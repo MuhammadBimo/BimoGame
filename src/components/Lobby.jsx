@@ -63,7 +63,7 @@ export function Lobby({ snapshot, game, run, busy, onLeave }) {
             const host = player.id === room.hostId
             return (
               <li key={player.id} className={`page-enter relative flex min-w-0 flex-col items-center gap-1 rounded-3xl border-[3px] border-plum-800 p-3 ${host || player.ready ? 'bg-matcha-100' : 'bg-cream-50'}`}>
-                <Avatar name={player.nickname} className={`size-14 ${player.online ? '' : 'opacity-40 grayscale'}`} />
+                <Avatar name={player.nickname} variant={player.seat} className={`size-14 ${player.online ? '' : 'opacity-40 grayscale'}`} />
                 <p className="w-full truncate text-center font-extrabold" title={player.nickname}>{player.nickname}</p>
                 <p className="flex items-center gap-1 text-xs font-extrabold">
                   {!player.online ? <><WifiOff className="size-3.5" aria-hidden="true" />Terputus</>
@@ -90,7 +90,7 @@ export function Lobby({ snapshot, game, run, busy, onLeave }) {
           {isHost ? (
             <>
               <Button size="lg" variant="matcha" icon={Play} disabled>Mulai permainan</Button>
-              <p className="text-center text-sm font-extrabold">Main online menyusul setelah aturannya kamu setujui.</p>
+              <p className="text-center text-sm font-extrabold">Main online segera hadir. Sementara itu bisa lawan komputer.</p>
             </>
           ) : (
             <Button size="lg" variant={me.ready ? 'cream' : 'matcha'} icon={Check} disabled={busy} aria-pressed={me.ready} onClick={() => run('set_ready', { p_ready: !me.ready })}>
@@ -98,7 +98,8 @@ export function Lobby({ snapshot, game, run, busy, onLeave }) {
             </Button>
           )}
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-            <Link to="/solo" className="inline-flex min-h-11 items-center gap-2 font-extrabold underline"><Bot className="size-4" aria-hidden="true" />Coba prototipe</Link>
+            <Link to="/cara-main" target="_blank" className="inline-flex min-h-11 items-center font-extrabold underline">Cara main</Link>
+            <Link to="/solo" className="inline-flex min-h-11 items-center gap-2 font-extrabold underline"><Bot className="size-4" aria-hidden="true" />Lawan komputer</Link>
             <button type="button" disabled={busy} onClick={() => setConfirm({ type: 'leave' })} className="press inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-extrabold hover:bg-sakura-100">
               <LogOut className="size-4" aria-hidden="true" />Keluar room
             </button>

@@ -6,6 +6,7 @@ import GamesPage from '@/pages/GamesPage'
 import HomePage from '@/pages/HomePage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import RoomPage from '@/pages/RoomPage'
+import RulesPage from '@/pages/RulesPage'
 import StatusPage from '@/pages/StatusPage'
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="/join" element={<EntryPage mode="join" />} />
           <Route path="/room/:code" element={<RoomPage />} />
           <Route path="/solo" element={<PlayPage />} />
+          <Route path="/cara-main" element={<RulesPage />} />
           <Route path="/status" element={<StatusPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

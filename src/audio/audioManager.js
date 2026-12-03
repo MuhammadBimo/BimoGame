@@ -4,7 +4,7 @@
 import { playlists } from './playlists'
 
 const KEY = 'bimogame:audio'
-const DEFAULTS = { musicVolume: 0.25, sfxVolume: 0.6, sfx: true, muted: false }
+const DEFAULTS = { musicVolume: 0.25, sfxVolume: 0.6, sfx: true, muted: false, musicOn: true }
 
 function load() {
   try {
@@ -32,8 +32,8 @@ function applyVolumes() {
 
 function setState(patch) {
   state = { ...state, ...patch }
-  const { musicVolume, sfxVolume, sfx, muted } = state
-  localStorage.setItem(KEY, JSON.stringify({ musicVolume, sfxVolume, sfx, muted }))
+  const { musicVolume, sfxVolume, sfx, muted, musicOn } = state
+  localStorage.setItem(KEY, JSON.stringify({ musicVolume, sfxVolume, sfx, muted, musicOn }))
   applyVolumes()
   listeners.forEach((listener) => listener())
 }
@@ -89,6 +89,23 @@ const arp = (t, notes, gap, type = 'triangle', gain = 0.22, length = 0.14) =>
 const SOUNDS = {
   click: (t) => tone(sfxBus, { freq: 660, to: 880, at: t, length: 0.07, gain: 0.18 }),
   open: (t) => arp(t, [72, 79], 0.05, 'sine'),
+  shuffle: (t) => {
+    for (let i = 0; i < 18; i++) noise(t + i * 0.032, 0.045, 0.42, 2400 + (i % 3) * 500)
+    tone(sfxBus, { freq: 160, to: 90, at: t + 0.6, length: 0.12, gain: 0.3 })
+  },
+  dealOne: (t) => {
+    noise(t, 0.055, 0.5, 2600)
+    tone(sfxBus, { freq: 900, to: 620, at: t, length: 0.05, gain: 0.08 })
+  },
+  gather: (t) => arp(t, [60, 64, 67, 72], 0.05, 'sine', 0.18),
+  flippy: (t) => {
+    arp(t, [76, 83, 88, 83, 88, 95], 0.085, 'square', 0.14)
+    noise(t, 0.25, 0.35, 3200)
+  },
+  firework: (t) => {
+    tone(sfxBus, { freq: 400, to: 1500, at: t, length: 0.22, gain: 0.1 })
+    noise(t + 0.22, 0.45, 0.55, 1400)
+  },
   select: (t) => tone(sfxBus, { freq: 520, to: 700, at: t, length: 0.06, type: 'triangle', gain: 0.2 }),
   draw: (t) => noise(t, 0.16, 0.7, 1800),
   play: (t) => {
@@ -145,6 +162,20 @@ function startLoop() {
 }
 
 export const audioManager = {
+  // Browser baru mengizinkan suara setelah ada klik/tombol; mulai pada kesempatan pertama.
+  autoStart() {
+    const events = ['pointerdown', 'keydown']
+    const begin = () => {
+      events.forEach((type) => window.removeEventListener(type, begin, true))
+      if (!state.musicOn || state.playing) return
+      startLoop()
+      setState({ playing: true })
+    }
+    events.forEach((type) => window.addEventListener(type, begin, true))
+    // bila browser sudah mengizinkan (pernah dikunjungi), langsung bunyi
+    if (state.musicOn && navigator.userActivation?.hasBeenActive) begin()
+    return () => events.forEach((type) => window.removeEventListener(type, begin, true))
+  },
   subscribe(listener) {
     listeners.add(listener)
     return () => listeners.delete(listener)
@@ -162,11 +193,11 @@ export const audioManager = {
 
   play() {
     startLoop()
-    setState({ playing: true, muted: false })
+    setState({ playing: true, muted: false, musicOn: true })
   },
   pause() {
     clearInterval(timer)
-    setState({ playing: false })
+    setState({ playing: false, musicOn: false })
   },
   skip(direction) {
     const length = currentList().length

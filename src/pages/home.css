@@ -1,0 +1,181 @@
+/* Beranda: festival arcade senja. */
+.stage-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: min(860px, calc(100dvh - 64px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 3rem 1rem 0;
+  color: #fff;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 108%, #ffd98a 0 12%, #ff8fb0 30%, transparent 58%),
+    linear-gradient(180deg, #1c0b38 0%, #3d1d6b 40%, #8a3f93 72%, #e8679a 100%);
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(2px 2px at 8% 12%, #fff 60%, transparent),
+    radial-gradient(1.5px 1.5px at 19% 34%, #ffe9a8 60%, transparent),
+    radial-gradient(2.5px 2.5px at 31% 8%, #fff 60%, transparent),
+    radial-gradient(1.5px 1.5px at 46% 22%, #fff 60%, transparent),
+    radial-gradient(2px 2px at 63% 10%, #ffe9a8 60%, transparent),
+    radial-gradient(1.5px 1.5px at 72% 30%, #fff 60%, transparent),
+    radial-gradient(2.5px 2.5px at 86% 16%, #fff 60%, transparent),
+    radial-gradient(1.5px 1.5px at 94% 38%, #ffe9a8 60%, transparent),
+    radial-gradient(1.5px 1.5px at 55% 45%, #fff 60%, transparent);
+  animation: glimmer 3.5s ease-in-out infinite alternate;
+}
+
+@keyframes glimmer { to { opacity: 0.45; } }
+
+/* sorot lampu panggung */
+.beams {
+  position: absolute;
+  left: 50%;
+  bottom: -20%;
+  z-index: -1;
+  width: 180vmax;
+  height: 180vmax;
+  translate: -50% 50%;
+  background: repeating-conic-gradient(#ffffff10 0 6deg, transparent 6deg 20deg);
+  animation: turn 90s linear infinite;
+}
+
+@keyframes turn { to { rotate: 360deg; } }
+
+.title-3d {
+  font-family: var(--font-display);
+  font-size: clamp(3.2rem, 13vw, 9rem);
+  line-height: 0.95;
+  color: #fff6e8;
+  text-shadow:
+    0 2px 0 #ffc7da, 0 4px 0 #ff9dbd, 0 6px 0 #f0699a, 0 8px 0 #d14b86,
+    0 10px 0 #a8367a, 0 12px 0 #6c2468, 0 22px 28px #14041fcc;
+  rotate: -3deg;
+}
+
+.title-3d span { display: inline-block; animation: letter 2.8s ease-in-out infinite; }
+
+@keyframes letter {
+  0%, 70%, 100% { transform: translateY(0) rotate(0); }
+  80% { transform: translateY(-0.14em) rotate(-6deg); }
+  90% { transform: translateY(0.02em) rotate(3deg); }
+}
+
+/* kartu melayang yang mengikuti gerak penunjuk */
+.float-card {
+  position: absolute;
+  z-index: 0;
+  transform: perspective(700px) translate3d(calc(var(--mx, 0) * var(--depth) * 1px), calc(var(--my, 0) * var(--depth) * 1px), 0) rotateY(calc(var(--mx, 0) * 22deg)) rotateX(calc(var(--my, 0) * -18deg));
+  transition: transform 200ms ease-out;
+}
+
+.float-card > div { animation: hover-card 5s ease-in-out infinite; }
+
+@keyframes hover-card {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt)); }
+  50% { transform: translateY(-18px) rotate(calc(var(--tilt) + 7deg)); }
+}
+
+@media (max-width: 767px) {
+  .float-card { scale: 0.6; opacity: 0.85; }
+  .float-card.far { display: none; }
+}
+
+.cast {
+  display: flex;
+  width: 100%;
+  max-width: 64rem;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.cast button {
+  flex: 1 1 0;
+  max-width: 9.5rem;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.cast button:nth-child(odd) { margin-bottom: 1.25rem; }
+.cast button svg { width: 100%; height: auto; transition: transform 220ms var(--ease-spring); }
+@media (hover: hover) { .cast button:hover svg { transform: translateY(-12px) scale(1.12); } }
+
+.stage-floor {
+  position: relative;
+  width: 100vw;
+  margin-top: -2.5rem;
+  padding: 2.6rem 1rem 1.25rem;
+  background: linear-gradient(180deg, #7b3a86, #2c1234);
+  border-radius: 50% 50% 0 0 / 3rem 3rem 0 0;
+  box-shadow: 0 -6px 0 #ffd3e2, 0 -14px 40px #14041f66;
+  z-index: -0;
+  font-weight: 800;
+}
+
+.shelf-tile {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--color-plum-800);
+  border-radius: var(--radius-jelly);
+  box-shadow: 0 8px 0 var(--color-plum-800);
+  transition: transform 260ms var(--ease-spring);
+}
+
+@media (hover: hover) {
+  .shelf-tile:hover { transform: translateY(-6px) rotate(-0.6deg); }
+}
+
+/* jelly berdiri di depan lantai, bukan tertutup */
+.cast {
+  position: relative;
+  z-index: 1;
+}
+
+.cast button:nth-child(odd) { margin-bottom: 0.9rem; }
+
+@media (max-width: 767px) {
+  .stage-floor { margin-top: -1.25rem; padding-top: 1.75rem; }
+}
+
+@media (max-width: 767px) {
+  .stage-hero {
+    min-height: calc(100dvh - 128px);
+    gap: 0.5rem;
+    padding-top: 1.5rem;
+  }
+
+  .float-card { opacity: 0.55; }
+  .stage-floor { font-size: 0.75rem; padding-bottom: 0.6rem; }
+}
+
+.flip-card {
+  display: block;
+  cursor: pointer;
+  perspective: 700px;
+}
+
+.flip-inner {
+  position: relative;
+  display: block;
+  transform-style: preserve-3d;
+  transition: transform 600ms var(--ease-spring);
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.flip-back {
+  transform: rotateY(180deg);
+}

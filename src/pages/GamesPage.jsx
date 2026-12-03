@@ -32,10 +32,11 @@ export default function GamesPage() {
           <h2 className="text-4xl sm:text-5xl">{featured.name}</h2>
           <p className="max-w-md text-lg">{featured.tagline}</p>
           <p className="inline-flex items-center gap-2 font-extrabold"><Users className="size-5" aria-hidden="true" />{playerLabel(featured)}</p>
-          <p className="text-sm">Prototipe lawan komputer untuk uji coba. Aturan belum final; main online menyusul.</p>
+          <Link to="/cara-main" className="inline-flex min-h-11 items-center font-extrabold underline">Cara main</Link>
+          <p className="text-sm">Lawan 1 sampai 9 komputer. Main online dengan teman menyusul.</p>
           <div className="flex flex-wrap gap-4 pt-2">
             <Button as={Link} to="/create" icon={Plus}>Buat room</Button>
-            <Button as={Link} to="/solo" variant="matcha" icon={Bot}>Coba prototipe</Button>
+            <Button as={Link} to="/solo" variant="matcha" icon={Bot}>Lawan komputer</Button>
           </div>
         </div>
         <div className="flex h-56 items-center justify-center">
