@@ -12,6 +12,7 @@ export const playlists = {
     { title: 'Flippy Rush', bpm: 132, root: 57, chords: MINOR, lead: 'square', melody: [12, 12, null, 15, 19, null, 17, 15, null, 12, 15, null, 17, null, 19, 22] },
     { title: 'Lempar Kartu', bpm: 124, root: 62, chords: MAJOR, lead: 'triangle', melody: [16, null, 19, 16, 24, null, 21, null, 19, 16, null, 14, 16, 19, null, 12] },
   ],
+  victory: [{ title: 'Panggung Juara', bpm: 138, root: 62, chords: MAJOR, lead: 'square', melody: [19, 19, 19, 24, null, 19, 24, 28, null, 26, 24, 23, 24, null, 19, null] }],
   chess: [{ title: 'Papan Tenang', bpm: 72, root: 58, chords: MAJOR, lead: 'sine', melody: [12, null, null, 16, null, null, 19, null, null, 14, null, null, 16, null, null, null] }],
   undercover: [{ title: 'Jejak Rahasia', bpm: 86, root: 52, chords: MINOR, lead: 'triangle', melody: [12, null, 15, null, null, 18, null, 19, null, null, 15, null, 11, null, null, null] }],
 }

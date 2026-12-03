@@ -41,6 +41,7 @@ export function newGame(players, round = 1) {
   const top = deck.find((card) => parseCard(card).isNumber)
   return {
     players, hands, round,
+    themeSeed: Math.floor(Math.random() * 4),
     drawPile: deck.filter((card) => card !== top),
     discard: [top],
     color: parseCard(top).color,

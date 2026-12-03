@@ -36,6 +36,7 @@ const toSnapshot = (state) => ({
     hand: state.hands[YOU],
     lastPlay: state.lastPlay,
     swap: state.swap,
+    themeSeed: state.themeSeed,
   },
 })
 

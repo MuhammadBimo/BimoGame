@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from './Card'
 import { CardBack } from './CardBack'
 import { Burst, Flights } from './effects'
+import { Finale, FINALE_MS } from './Finale'
 import { Flippy } from './Flippy'
 import { JellySwap, SWAP_MS } from './JellySwap'
 import { Opening } from './Opening'
@@ -108,7 +109,9 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy }) {
         const box = anchors.current.get(p.id).getBoundingClientRect()
         return { id: p.id, x: box.left + box.width / 2 - origin.left - origin.width / 2, y: box.top + box.height / 2 - origin.top - origin.height * 0.48 }
       })
-      setDeal({ targets, counts: {} })
+      const pileBox = anchors.current.get('discard').getBoundingClientRect()
+      const discard = { x: pileBox.left + pileBox.width / 2 - origin.left - origin.width / 2, y: pileBox.top + pileBox.height / 2 - origin.top - origin.height * 0.48 }
+      setDeal({ targets, discard, counts: {} })
     })
     return () => cancelAnimationFrame(frame)
     // hanya saat arena pertama tampil (komponen di-remount tiap ronde)
@@ -142,12 +145,23 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy }) {
   }, [flippy])
 
   // beri jeda agar lemparan terakhir terlihat sebelum perayaan
+  // menang: sorot pemenang dulu, baru layar perayaan
   const [celebrate, setCelebrate] = useState(false)
+  const [finale, setFinale] = useState(null)
   useEffect(() => {
     if (!finished) return
-    const timer = setTimeout(() => setCelebrate(true), 900)
-    return () => clearTimeout(timer)
-  }, [finished])
+    const winnerId = game.winner
+    const spotlight = setTimeout(() => {
+      const origin = stage.current.getBoundingClientRect()
+      const box = anchors.current.get(winnerId)?.getBoundingClientRect()
+      setFinale(box ? { x: box.left + box.width / 2 - origin.left - origin.width / 2, y: box.top + box.height / 2 - origin.top - origin.height * 0.48 } : { x: 0, y: 0 })
+    }, 750)
+    const show = setTimeout(() => setCelebrate(true), 750 + FINALE_MS)
+    return () => {
+      clearTimeout(spotlight)
+      clearTimeout(show)
+    }
+  }, [finished, game.winner])
   const myTurn = game.turn === you
   const turnName = players.find((p) => p.id === game.turn)?.nickname
   const color = COLORS[game.color]
@@ -202,7 +216,7 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy }) {
   return (
     <>
     <div className="arena-row">
-    <div ref={stage} className={`arena ${flippy ? 'shake' : ''}`}>
+    <div ref={stage} className={`arena ${flippy ? 'shake' : ''} ${opening || finale ? 'cinematic' : ''}`}>
       <div aria-hidden="true" className="arena-table" />
 
       <p className="arena-chip absolute left-3 top-3 z-10 flex items-center gap-1.5">
@@ -335,7 +349,8 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy }) {
       <Flights flights={flights} width={cardWidth} />
       <Burst burst={burst} />
       {swapping?.spots && <JellySwap from={swapping.spots[0]} to={swapping.spots[1]} />}
-      {opening && deal && <Opening targets={deal.targets} handSize={HAND_SIZE} cardWidth={cardWidth} onDealt={onDealt} onDone={finishOpening} />}
+      {opening && deal && <Opening targets={deal.targets} discard={deal.discard} topCard={game.top} firstName={turnName === me.nickname ? 'Kamu' : turnName} handSize={HAND_SIZE} cardWidth={cardWidth} onDealt={onDealt} onDone={finishOpening} />}
+      {finale && !celebrate && <Finale name={players.find((p) => p.id === game.winner)?.nickname} variant={players.find((p) => p.id === game.winner)?.variant} at={finale} />}
       {flippy && !finished && <Flippy key={flippy.key} name={flippy.name} you={flippy.id === you} />}
 
       {pending && (
@@ -388,7 +403,7 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy }) {
         variant={players.find((p) => p.id === game.winner)?.variant}
         ranking={<Ranking ranked={ranked} you={you} winner={game.winner} moodOf={(p) => finalMood(p, ranked, game.winner)} title="Peringkat akhir" className="ranking-final" />}
         isYou={game.winner === you}
-        seed={stats.thrown + game.round}
+        seed={game.themeSeed}
         stats={stats}
         onAgain={() => command('restart')}
         onExit={onExit}

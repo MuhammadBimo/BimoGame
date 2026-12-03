@@ -1,101 +1,167 @@
-// Pembukaan: kartu muncul di tengah, berkumpul jadi deck, dikocok 3D, dibagi satu per satu.
-// Hanya menampilkan: isi tangan sudah ditentukan sebelumnya (nanti oleh server).
+// Ritual pembukaan: deck turun, dikocok berkelompok, dibagi, lalu kartu pertama dibuka.
+// Hanya menampilkan data permainan; hasil bagi dan kartu pertama sudah ditentukan sebelumnya.
+// Hanya transform dan opacity, dan punggung kartunya versi CSS ringan.
 import { motion, useReducedMotion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { audioManager } from '@/audio/audioManager'
-import { CardBack } from './CardBack'
+import { Card } from './Card'
+import { COLORS, parseCard } from './rules'
+import './opening.css'
 
 const GHOSTS = 24
-const STEPS = [
-  ['burst', 0],
-  ['gather', 800],
-  ['split', 1400],
-  ['riffle', 1850],
-  ['split', 2350],
-  ['riffle', 2750],
-  ['deal', 3350],
+// [fase, mulai (ms), suara]
+const SHUFFLE = [
+  ['intro', 0, 'gameStart'],
+  ['lift', 650, 'whoosh'],
+  ['groups', 1150, 'shuffle'],
+  ['cross', 1650, 'whoosh'],
+  ['split', 2150, null],
+  ['riffle', 2550, 'shuffle'],
+  ['stack', 3150, 'impact'],
 ]
-const LABELS = { burst: 'Kartu keluar!', gather: 'Menyusun deck…', split: 'Mengocok…', riffle: 'Mengocok…', deal: 'Membagi kartu…' }
+const DEAL_AT = 3750
+const LABELS = { intro: 'Bersiap…', lift: 'Mengocok…', groups: 'Mengocok…', cross: 'Mengocok…', split: 'Mengocok…', riffle: 'Mengocok…', stack: 'Siap dibagikan', deal: 'Membagi kartu…' }
 
-function ghostPose(phase, i) {
-  const angle = (i / GHOSTS) * Math.PI * 2
-  const side = i % 2 ? 1 : -1
-  const stack = { x: 0, y: -i * 0.9, rotate: 0, rotateY: 0, rotateX: 28, scale: 1, opacity: 1 }
-  if (phase === 'burst') {
-    return { x: Math.cos(angle) * (110 + (i % 3) * 38), y: Math.sin(angle) * (70 + (i % 3) * 22), rotate: (i * 47) % 360, rotateY: 360, rotateX: 0, scale: 0.85, opacity: 1 }
+function pose(phase, i) {
+  const group = i % 3 // 0 kiri, 1 tengah, 2 kanan
+  const row = Math.floor(i / 3)
+  const half = i % 2 ? 1 : -1
+  const stacked = { x: 0, y: -i * 0.9, z: 0, rotate: 0, rotateX: 34, rotateY: 0, scale: 1.2, opacity: 1 }
+  switch (phase) {
+    case 'intro':
+      return stacked
+    case 'lift':
+      return { ...stacked, x: Math.sin(i) * 26, y: -40 - i * 5, rotate: (i - GHOSTS / 2) * 5, rotateX: 10, rotateY: 360 }
+    case 'groups':
+      return { ...stacked, x: (group - 1) * 118, y: -row * 3 - (group === 1 ? 46 : 0), rotate: (group - 1) * 16, rotateX: 22, rotateY: (group - 1) * -42, scale: 1.1 }
+    case 'cross': // kiri dan kanan bertukar tempat lewat jalur atas-bawah, tengah turun
+      return { ...stacked, x: [(group - 1) * 118, 0, (1 - group) * 118], y: [-row * 3, (group - 1) * 62 - row * 3, -row * 3], rotate: (1 - group) * 22, rotateX: [22, 50, 22], rotateY: [0, 180 * (group - 1), 360 * (group - 1)], scale: 1.1 }
+    case 'split':
+      return { ...stacked, x: half * 78, y: -row * 4, rotate: half * 12, rotateX: 18, rotateY: half * -46 }
+    case 'riffle':
+      return { ...stacked, x: [half * 78, half * 16, 0], y: [-row * 4, -34 - i, -i * 0.9], rotate: [half * 12, half * 5, 0] }
+    default:
+      return stacked
   }
-  if (phase === 'split') return { ...stack, x: side * 66, y: -Math.floor(i / 2) * 1.8, rotate: side * 9, rotateY: side * -38 }
-  if (phase === 'deal') return { ...stack, scale: 0.96 }
-  return stack
 }
 
-/** targets: [{ id, x, y }] relatif ke tengah arena, urut giliran pembagian. */
-export function Opening({ targets, handSize, cardWidth, onDealt, onDone }) {
+/** targets: [{ id, x, y }] relatif ke tengah arena, urut giliran. discard: { x, y } posisi buangan. */
+export function Opening({ targets, handSize, cardWidth, discard, topCard, firstName, onDealt, onDone }) {
   const reduced = useReducedMotion()
-  const [phase, setPhase] = useState('burst')
+  const [phase, setPhase] = useState('intro')
   const total = targets.length * handSize
-  const stagger = Math.max(34, Math.min(110, 2400 / Math.max(total, 1)))
+  const stagger = Math.max(34, Math.min(120, 2300 / Math.max(total, 1)))
   const deals = Array.from({ length: total }, (_, i) => ({ i, ...targets[i % targets.length] }))
+  const revealAt = DEAL_AT + total * stagger + 520
+  const finished = useRef(false)
 
+  const finish = () => {
+    if (finished.current) return
+    finished.current = true
+    onDone()
+  }
+
+  const timers = useRef([])
   useEffect(() => {
-    const timers = []
-    const later = (ms, action) => timers.push(setTimeout(action, ms))
+    const later = (ms, action) => timers.current.push(setTimeout(action, ms))
     if (reduced) {
-      later(500, onDone)
-      return () => timers.forEach(clearTimeout)
-    }
-    audioManager.sfx('burst')
-    for (const [name, at] of STEPS.slice(1)) {
-      later(at, () => {
-        setPhase(name)
-        if (name === 'gather') audioManager.sfx('gather')
-        if (name === 'split') audioManager.sfx('shuffle')
+      later(500, finish)
+    } else {
+      for (const [name, at, sound] of SHUFFLE) {
+        later(at, () => {
+          setPhase(name)
+          if (sound) audioManager.sfx(sound)
+        })
+      }
+      later(DEAL_AT, () => setPhase('deal'))
+      for (let i = 0; i < total; i++) {
+        later(DEAL_AT + i * stagger, () => audioManager.sfx(i === total - 1 ? 'lastDeal' : 'dealOne'))
+        later(DEAL_AT + i * stagger + 330, () => onDealt(targets[i % targets.length].id))
+      }
+      later(revealAt, () => {
+        setPhase('reveal')
+        audioManager.sfx('reveal')
       })
+      later(revealAt + 1850, finish)
     }
-    const dealAt = STEPS.at(-1)[1]
-    for (let i = 0; i < total; i++) {
-      later(dealAt + i * stagger, () => audioManager.sfx('dealOne'))
-      later(dealAt + i * stagger + 330, () => onDealt(targets[i % targets.length].id))
+    const pending = timers.current
+    return () => {
+      pending.forEach(clearTimeout)
+      pending.length = 0
     }
-    later(dealAt + total * stagger + 520, onDone)
-    return () => timers.forEach(clearTimeout)
     // sengaja hanya sekali: posisi dan jumlah kartu tetap selama pembukaan
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   if (reduced) return null
-  const half = { marginLeft: -cardWidth / 2, marginTop: -cardWidth * 0.74 }
+
+  const size = { width: cardWidth, height: cardWidth * 1.47, marginLeft: -cardWidth / 2, marginTop: -cardWidth * 0.73 }
+  const top = parseCard(topCard)
+  const glow = top.isWild ? '#c78bff' : COLORS[top.color].main
+  const shuffling = ['lift', 'groups', 'cross', 'split', 'riffle'].includes(phase)
 
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[35] overflow-hidden" style={{ perspective: 900 }}>
-      <div className="absolute left-1/2 top-[48%]">
-        {Array.from({ length: GHOSTS }, (_, i) => (
-          <motion.div
-            key={i}
-            className="absolute"
-            style={{ ...half, zIndex: i }}
-            initial={{ x: 0, y: 0, scale: 0.3, opacity: 0, rotate: 0, rotateY: 0 }}
-            animate={ghostPose(phase, i)}
-            transition={{ type: 'spring', stiffness: 190, damping: 19, delay: phase === 'riffle' ? i * 0.016 : phase === 'burst' ? i * 0.012 : 0 }}
-          >
-            <CardBack title={i === GHOSTS - 1} style={{ width: cardWidth }} />
-          </motion.div>
-        ))}
-        {phase === 'deal' &&
-          deals.map(({ i, x, y }) => (
+    <div className="opening">
+      <motion.div aria-hidden="true" className="opening-dim" initial={{ opacity: 0 }} animate={{ opacity: phase === 'reveal' ? 0.55 : 1 }} transition={{ duration: 0.6 }} />
+      <div aria-hidden="true" className="absolute left-1/2 top-[48%]">
+        {phase === 'stack' && <span className="opening-shock" />}
+        {shuffling && Array.from({ length: 14 }, (_, i) => <span key={i} className="opening-mote" style={{ '--a': `${i * 26}deg`, animationDelay: `${(i % 7) * 0.12}s` }} />)}
+
+        {phase !== 'reveal' &&
+          Array.from({ length: GHOSTS }, (_, i) => (
             <motion.div
-              key={`deal-${i}`}
-              className="absolute"
-              style={{ ...half, zIndex: GHOSTS + i }}
-              initial={{ x: 0, y: -22, rotate: 0, rotateY: 0, scale: 1, opacity: 0 }}
-              animate={{ x, y: [-22, Math.min(-22, y) - 55, y], rotate: 360 + ((i % 5) - 2) * 7, rotateY: [0, 55, 0], rotateX: [28, 40, 0], scale: [1, 1.15, 0.6], opacity: [1, 1, 0] }}
-              transition={{ duration: 0.4, delay: (i * stagger) / 1000, ease: 'easeOut', opacity: { duration: 0.4, delay: (i * stagger) / 1000, times: [0, 0.88, 1] } }}
+              key={i}
+              className={`absolute ${shuffling ? 'opening-trail' : ''}`}
+              style={{ ...size, zIndex: phase === 'cross' && i % 3 === 0 ? GHOSTS * 2 : i, transformPerspective: 900 }}
+              initial={{ x: 0, y: -260, scale: 0.4, opacity: 0, rotate: -40, rotateX: 0, rotateY: 0 }}
+              animate={phase === 'deal' ? { ...pose('stack', i), scale: 1 } : pose(phase, i)}
+              transition={
+                phase === 'stack' || phase === 'intro'
+                  ? { type: 'spring', stiffness: 320, damping: 15, delay: i * 0.008 }
+                  : { type: 'tween', duration: 0.46, ease: [0.45, 0, 0.2, 1], delay: phase === 'riffle' ? i * 0.012 : i * 0.004 }
+              }
             >
-              <CardBack title={false} style={{ width: cardWidth }} />
+              <span className="back-lite" />
             </motion.div>
           ))}
+
+        {phase === 'deal' &&
+          deals.map(({ i, x, y }) => {
+            const last = i === total - 1
+            return (
+              <motion.div
+                key={`deal-${i}`}
+                className="absolute"
+                style={{ ...size, zIndex: GHOSTS + i, transformPerspective: 900 }}
+                initial={{ x: 0, y: -22, rotate: 0, rotateY: 0, rotateX: 34, scale: 1, opacity: 0 }}
+                animate={{ x, y: [-22, Math.min(-22, y) - (last ? 130 : 55), y], rotate: (last ? 720 : 360) + ((i % 5) - 2) * 7, rotateY: [0, 55, 0], rotateX: [34, 40, 0], scale: [1, last ? 1.7 : 1.15, 0.6], opacity: [1, 1, 0] }}
+                transition={{ duration: last ? 0.6 : 0.4, delay: (i * stagger) / 1000, ease: 'easeOut', opacity: { duration: last ? 0.6 : 0.4, delay: (i * stagger) / 1000, times: [0, 0.88, 1] } }}
+              >
+                <span className={`back-lite ${last ? 'back-last' : ''}`} />
+              </motion.div>
+            )
+          })}
+
+        {phase === 'reveal' && (
+          <motion.div className="absolute" style={{ ...size, zIndex: 80 }} initial={{ x: 0, y: 0, scale: 1 }} animate={{ x: [0, 0, discard.x], y: [0, -30, discard.y], scale: [1, 1.9, 1] }} transition={{ duration: 1.75, times: [0, 0.45, 1], ease: 'easeInOut' }}>
+            <span className="opening-glow" style={{ background: `radial-gradient(closest-side, ${glow}, transparent)` }} />
+            <motion.div className="flip3d" initial={{ rotateY: 180 }} animate={{ rotateY: 0 }} transition={{ duration: 0.65, delay: 0.18, ease: [0.3, 1.4, 0.5, 1] }}>
+              <span className="flip3d-face"><Card code={topCard} width={cardWidth} /></span>
+              <span className="flip3d-face flip3d-back"><span className="back-lite" /></span>
+            </motion.div>
+          </motion.div>
+        )}
       </div>
-      <p className="arena-chip absolute left-1/2 top-[68%] -translate-x-1/2 font-display">{LABELS[phase]}</p>
+
+      {phase === 'reveal' ? (
+        <motion.div role="status" className="absolute inset-x-0 top-[17%] flex flex-col items-center gap-2 px-3 text-center" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 15, delay: 0.35 }}>
+          <p className="flippy-word text-3xl sm:text-6xl">LET THE GAME BEGIN!</p>
+          <p className="arena-chip !text-sm">{firstName} jalan duluan</p>
+        </motion.div>
+      ) : (
+        <p className="arena-chip absolute left-1/2 top-[70%] -translate-x-1/2 font-display">{LABELS[phase]}</p>
+      )}
+      <button type="button" className="opening-skip press" onClick={finish}>Lewati</button>
     </div>
   )
 }

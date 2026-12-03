@@ -278,3 +278,30 @@
   .victory-title { font-size: min(12vw, 7.5vh); }
   .victory .victory-body { gap: 0.4rem; }
 }
+
+.victory-theme {
+  position: absolute;
+  inset: 10px 0 auto;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  text-shadow: 0 2px 0 #46234f;
+}
+
+.decor { position: absolute; display: block; }
+
+/* kelopak sakura gugur */
+.decor-sakura { top: -8%; border-radius: 80% 0 80% 0; background: #ffc4d9; animation: decor-fall linear infinite; }
+@keyframes decor-fall { to { transform: translate3d(60px, 116vh, 0) rotate(520deg); } }
+
+/* lampu arcade berkedip */
+.decor-arcade { top: 3%; border-radius: 4px; background: currentColor; box-shadow: 0 0 14px 4px currentColor; scale: 0.6; animation: decor-blink 0.9s steps(2) infinite !important; }
+.decor-arcade:nth-of-type(even) { top: auto; bottom: 3%; }
+@keyframes decor-blink { 50% { opacity: 0.15; } }
+
+/* cincin holografik */
+.decor-neon { bottom: -8%; border: 3px solid currentColor; border-radius: 50%; box-shadow: 0 0 16px currentColor; animation: decor-rise ease-in infinite; }
+
+/* balon karnaval */
+.decor-colorful { bottom: -10%; border-radius: 50% 50% 48% 48%; background: radial-gradient(circle at 32% 28%, #fff 0 10%, currentColor 45%); scale: 1.4; animation: decor-rise ease-in infinite; }
+@keyframes decor-rise { to { transform: translate3d(-30px, -118vh, 0) rotate(30deg); } }

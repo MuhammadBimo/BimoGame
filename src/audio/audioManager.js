@@ -20,6 +20,7 @@ let ctx = null
 let musicBus = null
 let sfxBus = null
 let timer = null
+let before = null
 let step = 0
 let nextTime = 0
 const lastPlayed = new Map()
@@ -129,6 +130,35 @@ const SOUNDS = {
     noise(t, 0.35, 0.6, 1100)
     tone(sfxBus, { freq: 700, to: 90, at: t, length: 0.22, gain: 0.35 })
     arp(t + 0.18, [67, 74, 79, 86, 91], 0.055, 'triangle', 0.22, 0.3)
+  },
+  gameStart: (t) => {
+    tone(sfxBus, { freq: 90, to: 45, at: t, length: 0.6, gain: 0.5 })
+    arp(t + 0.05, [60, 67, 72, 79], 0.1, 'triangle', 0.18, 0.3)
+  },
+  whoosh: (t) => {
+    for (let i = 0; i < 6; i++) noise(t + i * 0.03, 0.09, 0.1 + i * 0.04, 500 + i * 420)
+  },
+  impact: (t) => {
+    tone(sfxBus, { freq: 170, to: 48, at: t + 0.12, length: 0.28, gain: 0.6 })
+    noise(t + 0.12, 0.12, 0.6, 700)
+  },
+  lastDeal: (t) => {
+    noise(t, 0.2, 0.7, 2200)
+    arp(t + 0.2, [79, 86], 0.08, 'triangle', 0.25, 0.3)
+    tone(sfxBus, { freq: 150, to: 60, at: t + 0.22, length: 0.25, gain: 0.45 })
+  },
+  reveal: (t) => {
+    noise(t + 0.15, 0.09, 0.6, 1600)
+    arp(t + 0.4, [72, 76, 79, 84, 88], 0.06, 'sine', 0.22, 0.5)
+  },
+  drumroll: (t) => {
+    for (let i = 0; i < 26; i++) noise(t + i * 0.052, 0.05, 0.1 + i * 0.018, 260)
+    tone(sfxBus, { freq: 130, to: 42, at: t + 1.4, length: 0.45, gain: 0.7 })
+  },
+  fanfare: (t) => {
+    ;[[0, 67], [0.14, 67], [0.28, 67], [0.46, 72], [0.8, 76], [1.0, 79]].forEach(([at, midi], i) =>
+      [0, -12].forEach((shift) => tone(sfxBus, { freq: hz(midi + shift), at: t + at, length: i === 5 ? 0.8 : 0.18, type: 'sawtooth', gain: 0.1 })),
+    )
   },
   select: (t) => tone(sfxBus, { freq: 520, to: 700, at: t, length: 0.06, type: 'triangle', gain: 0.2 }),
   draw: (t) => noise(t, 0.16, 0.7, 1800),
@@ -252,6 +282,17 @@ export const audioManager = {
   voiceOutput() {
     if (!state.sfx || state.muted) return null
     return { ctx: ensureContext(), bus: sfxBus }
+  },
+  // musik kemenangan sementara; kembali ke lagu semula sesudahnya
+  celebrate(on) {
+    if (on && state.context !== 'victory') {
+      before = { context: state.context, trackIndex: state.trackIndex }
+      setState({ context: 'victory', trackIndex: 0 })
+    } else if (!on && before) {
+      setState(before)
+      before = null
+    } else return
+    if (state.playing) startLoop()
   },
   duck(seconds) {
     if (!ctx || state.muted) return

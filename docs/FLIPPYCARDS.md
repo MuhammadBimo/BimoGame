@@ -86,3 +86,12 @@ Pratinjau semua ekspresi: `/pratinjau/jelly-swap`. Tawa memakai rekaman di `publ
 Mode tes masih aktif di `rules.js` (normal: 2 kartu, tanpa jaminan).
 
 Belum: input nama dan karakter bot, perbaikan animasi patah-patah, efek suara dan musik, main online.
+
+## Presentasi sinematik (2026-12-04, mode lawan komputer)
+
+Pembukaan (`Opening.jsx`): deck turun, kocok berkelompok, hentakan, jeda, bagi, buka kartu pertama,
+"LET THE GAME BEGIN!". Ada tombol Lewati. Menang: sorotan pemenang (`Finale.jsx`), lalu layar perayaan
+empat tema; tema dari `themeSeed` pertandingan; musik kemenangan sementara. Suara disintesis (original).
+
+Belum: sinkron antar pemain. Main online belum menjalankan aturan FlippyCards; saat itu dibuat, hasil bagi,
+kartu pertama, pemenang, dan `themeSeed` harus datang dari server.

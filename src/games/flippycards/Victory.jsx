@@ -8,7 +8,9 @@ import { Avatar } from '@/components/art/Avatar'
 import { Button } from '@/components/ui/Button'
 import { COLORS } from './rules'
 
-const VARIANTS = ['arcade', 'sakura', 'neon', 'colorful']
+const VARIANTS = ['sakura', 'arcade', 'neon', 'colorful']
+const THEMES = { sakura: 'Sakura Festival', arcade: 'Japanese Arcade', neon: 'Neon Celebration', colorful: 'Colorful Carnival' }
+const DECOR = Array.from({ length: 22 }, (_, i) => ({ id: i, left: (i * 41 + 7) % 100, delay: ((i * 17) % 30) / 10, duration: 4 + ((i * 7) % 30) / 10, size: 16 + ((i * 11) % 20) }))
 const PALETTE = [...Object.values(COLORS).map((c) => c.main), '#ff9ccb', '#fff']
 // angka "acak" yang tetap
 const spread = (i, salt, max) => ((i * salt + salt * 7) % 997) % max
@@ -28,9 +30,13 @@ const TWINKLES = Array.from({ length: 26 }, (_, i) => ({ id: i, left: spread(i, 
 export function Victory({ winner, variant: look, isYou, seed, stats, ranking, onAgain, onExit }) {
   const variant = VARIANTS[seed % VARIANTS.length]
   useEffect(() => {
-    audioManager.sfx(isYou ? 'win' : 'lose')
+    audioManager.sfx(isYou ? 'fanfare' : 'lose')
+    audioManager.celebrate(true) // musik perayaan menggantikan musik meja
     const timers = [700, 1500, 2400, 3300].map((ms) => setTimeout(() => audioManager.sfx('firework'), ms))
-    return () => timers.forEach(clearTimeout)
+    return () => {
+      timers.forEach(clearTimeout)
+      audioManager.celebrate(false)
+    }
   }, [isYou])
 
   return (
@@ -40,6 +46,10 @@ export function Victory({ winner, variant: look, isYou, seed, stats, ranking, on
           <svg key={t.id} viewBox="0 0 10 10" className="twinkle" style={{ left: `${t.left}%`, top: `${t.top}%`, width: t.size, animationDelay: `${t.delay}s` }}>
             <path d="M5 0 6.300 3.700 10 5 6.300 6.300 5 10 3.700 6.300 0 5 3.700 3.700Z" fill="#fff" />
           </svg>
+        ))}
+        {/* hiasan khas tiap tema */}
+        {DECOR.map((d) => (
+          <i key={`decor-${d.id}`} className={`decor decor-${variant}`} style={{ left: `${d.left}%`, width: d.size, height: d.size, animationDelay: `${d.delay}s`, animationDuration: `${d.duration}s`, color: PALETTE[d.id % PALETTE.length] }} />
         ))}
         {FIREWORKS.map(([x, y, delay, color]) => (
           <span key={`${x}-${y}`} className="absolute" style={{ left: `${x}%`, top: `${y}%`, color }}>
@@ -51,6 +61,7 @@ export function Victory({ winner, variant: look, isYou, seed, stats, ranking, on
         ))}
       </div>
 
+      <p className="victory-theme">{THEMES[variant]}</p>
       <div className="victory-body relative flex w-full flex-col items-center justify-center gap-3 md:flex-row md:gap-10">
       <div className="flex flex-col items-center gap-2 sm:gap-4">
         <h2 aria-label="FLIPPY WINNER!" className="flippy-word victory-title flex flex-col items-center">
