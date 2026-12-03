@@ -24,3 +24,15 @@ Keduanya baru lulus di database lokal tiruan. Jangan dianggap lulus sepenuhnya.
 - Game kartu: **FlippyCards** (lihat FLIPPYCARDS.md). Konsep Ludes dan Mau-Mau dibatalkan.
 - Aturan FlippyCards belum disepakati.
 - Admin (nanti): mengelola pengguna, laporan, room bermasalah, dan ketersediaan game.
+
+## Stage 2 (menunggu review)
+
+Landing, pilih game, buat/gabung room, lobby, pratinjau arena. Diuji di browser dengan backend tiruan lokal,
+lebar 1280 dan 360 px. Belum diuji di HP asli. Muka kartu, gameplay, dan audio belum dibuat.
+Punggung kartu: versi ungu gelap (dievaluasi sebelum Stage 3).
+
+## Dikerjakan lebih awal atas permintaan (di luar urutan stage)
+
+Mode lawan komputer dengan aturan **sementara yang belum disepakati**, audio dasar dan radio,
+muka kartu versi pertama. Keputusan: lawan komputer dipertahankan **sebagai prototipe** untuk development dan uji animasi, bukan fitur final.
+Stage 2 belum disetujui; kodenya belum di-commit.

@@ -6,7 +6,10 @@ Nama, logo, desain kartu, ilustrasi, animasi, dan suara harus original.
 
 ## Status aturan
 
-**Belum disepakati.** Dibahas di Stage 4. Aturan prototipe lama tidak diwarisi.
+**Belum disepakati final.** Mode lawan komputer memakai usulan sementara (`src/games/flippycards/engine.js`):
+7 kartu; 0-9 dan Skip/Reverse/Draw Two dua salinan per warna; Color Shift dan Color Burst masing-masing 4.
+Combo: semua angka yang sama dilempar sekaligus. Color Burst: ganti warna, lawan dengan kartu paling sedikit ambil 2.
+Tinggal 1 kartu: FLIP!, lupa dan ditangkap ambil 2. Mode online belum memakai aturan ini.
 Catatan batas dari Claude: FlippyCards boleh memakai mekanisme umum genre ini,
 tetapi tidak akan dibuat sebagai salinan utuh paket aturan UNO.
 
@@ -33,14 +36,16 @@ Usulan: sudut selalu sama dengan tengah, satu ikon per jenis.
 
 ## Roadmap
 
+Rincian fitur: `FITUR_FLIPPYCARDS.md`.
+
 | Stage | Isi |
 |---|---|
 | 2 | UI foundation: design system, landing, pilih game, create/join, lobby, layout arena |
-| 3 | Sistem kartu dari design sheet, tangan, tumpukan, animasi |
-| 4 | Sepakati aturan, lalu implementasi game logic di server |
-| 5 | Multiplayer Supabase Realtime |
-| 6 | Audio dan polish |
-| 7 | Testing |
+| 3 | Kartu 3D, tangan, tumpukan, animasi lempar, visual shuffle/deal, efek FLIPPY!, Victory Screen dan variasinya, kontrol tampilan |
+| 4 | Sepakati aturan: jumlah kartu awal, aksi, FLIPPY!, durasi timer, tindakan saat waktu habis; lalu logikanya |
+| 5 | Multiplayer: shuffle/deal di server, timer server, sinkron FLIPPY! dan kemenangan, reconnect |
+| 6 | Audio lengkap dan polish, performa |
+| 7 | Testing: 2-10 pemain, HP asli (termasuk iPhone), split-screen, performa |
 | 8 | Deployment |
 
 ## Kebutuhan audio
@@ -61,5 +66,5 @@ umumkan satu kartu, menang, kalah, selesai, rematch.
 FlippyCards (upbeat funky), Chess (piano lofi), Undercover (suspense).
 Radio: play/pause, next/previous, volume, mute, playlist, minimize/expand, lintas halaman.
 
-Catatan: SFX bisa dibuat sendiri lewat Web Audio API. Kerangka audio lama ada di `src/audio/`
-(belum tersambung ke antarmuka, belum punya SFX dan penyimpanan pengaturan).
+Sudah ada di `src/audio/`: SFX dan musik loop yang disintesis lewat Web Audio (original), radio di header,
+pengaturan tersimpan. Belum: SFX timer (timer belum ada).
