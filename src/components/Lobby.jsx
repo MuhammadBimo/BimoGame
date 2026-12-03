@@ -1,78 +1,118 @@
-import { Check, Copy, Crown, Play, UserX, WifiOff } from 'lucide-react'
-import { useState } from 'react'
+import { Bot, Check, Copy, Crown, LogOut, Play, UserX, WifiOff } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import { Avatar } from '@/components/art/Avatar'
 import { Button } from '@/components/ui/Button'
+import { Modal } from '@/components/ui/Modal'
 
-export function Lobby({ snapshot, game, run, busy }) {
+function useCopy() {
+  const [message, setMessage] = useState('')
+  useEffect(() => {
+    if (!message) return
+    const timer = setTimeout(() => setMessage(''), 2200)
+    return () => clearTimeout(timer)
+  }, [message])
+  const copy = async (text, done) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setMessage(done)
+    } catch {
+      setMessage('Tidak bisa menyalin otomatis. Salin manual dari layar.')
+    }
+  }
+  return [message, copy]
+}
+
+export function Lobby({ snapshot, game, run, busy, onLeave }) {
   const { room, players, you } = snapshot
-  const [copied, setCopied] = useState(false)
+  const [message, copy] = useCopy()
+  const [confirm, setConfirm] = useState(null) // { type: 'leave' } | { type: 'kick', player }
   const me = players.find((p) => p.id === you)
   const isHost = room.hostId === you
-  const everyoneReady = players.every((p) => p.id === room.hostId || p.ready)
-  const enough = players.length >= game.minPlayers
+  const guests = players.filter((p) => p.id !== room.hostId)
+  const readyCount = guests.filter((p) => p.ready).length
+  const emptySeats = Math.max(0, room.maxPlayers - players.length)
 
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(`${location.origin}/room/${room.code}`)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setCopied(false)
-    }
+  const proceed = () => {
+    const action = confirm
+    setConfirm(null)
+    if (action.type === 'leave') onLeave()
+    else run('kick_player', { p_target: action.player.id })
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <section className="flex flex-col items-center gap-3 rounded-jelly border-[3px] border-plum-800 bg-peri-100 p-6 text-center shadow-lip">
-        <p className="text-sm font-extrabold">Kode room {game.name}</p>
-        <p data-testid="room-code" className="font-display text-4xl tracking-[0.25em] sm:text-5xl">{room.code}</p>
-        <Button size="sm" variant="cream" icon={copied ? Check : Copy} onClick={copyLink}>
-          {copied ? 'Tersalin' : 'Salin tautan'}
-        </Button>
+    <div className="grid gap-6 lg:grid-cols-[20rem_1fr] lg:items-start">
+      <section aria-labelledby="kode" className="flex flex-col items-center gap-3 rounded-jelly border-[3px] border-plum-800 bg-peri-100 p-6 text-center shadow-lip">
+        <h2 id="kode" className="text-base">Kode room {game.name}</h2>
+        <p data-testid="room-code" className="font-display text-4xl tracking-[0.18em]">{room.code}</p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button size="sm" variant="cream" icon={Copy} onClick={() => copy(room.code, 'Kode tersalin')}>Salin kode</Button>
+          <Button size="sm" variant="cream" icon={Copy} onClick={() => copy(`${location.origin}/room/${room.code}`, 'Tautan tersalin')}>Salin tautan</Button>
+        </div>
+        <p role="status" className="min-h-6 font-extrabold">{message}</p>
       </section>
 
-      <section aria-labelledby="players-title">
-        <h2 id="players-title" className="text-xl">Pemain {players.length}/{room.maxPlayers}</h2>
-        <ul className="mt-3 flex flex-col gap-2">
-          {players.map((player) => (
-            <li key={player.id} className="flex items-center gap-3 rounded-full border-2 border-plum-800 bg-cream-50 py-2 pl-5 pr-3">
-              <span className="min-w-0 flex-1 truncate font-extrabold">
-                {player.nickname}
-                {player.id === you && <span className="text-plum-500"> (kamu)</span>}
-              </span>
-              {!player.online && <WifiOff className="size-4 text-plum-500" aria-label="terputus" />}
-              {player.id === room.hostId ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-cream-200 px-3 py-1 text-xs font-extrabold"><Crown className="size-3.5" aria-hidden="true" />Host</span>
-              ) : (
-                <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${player.ready ? 'bg-matcha-300' : 'bg-cream-200'}`}>
-                  {player.ready ? 'Siap' : 'Belum siap'}
-                </span>
-              )}
-              {isHost && player.id !== you && (
-                <button type="button" disabled={busy} onClick={() => run('kick_player', { p_target: player.id })} aria-label={`Keluarkan ${player.nickname}`} className="grid size-9 cursor-pointer place-items-center rounded-full hover:bg-sakura-100">
-                  <UserX className="size-4" aria-hidden="true" />
-                </button>
-              )}
+      <section aria-labelledby="pemain" className="flex flex-col gap-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="pemain" className="text-2xl">Pemain {players.length}/{room.maxPlayers}</h2>
+          <p className="font-extrabold">{guests.length ? `${readyCount}/${guests.length} siap` : 'Menunggu teman'}</p>
+        </div>
+
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+          {players.map((player) => {
+            const host = player.id === room.hostId
+            return (
+              <li key={player.id} className={`page-enter relative flex min-w-0 flex-col items-center gap-1 rounded-3xl border-[3px] border-plum-800 p-3 ${host || player.ready ? 'bg-matcha-100' : 'bg-cream-50'}`}>
+                <Avatar name={player.nickname} className={`size-14 ${player.online ? '' : 'opacity-40 grayscale'}`} />
+                <p className="w-full truncate text-center font-extrabold" title={player.nickname}>{player.nickname}</p>
+                <p className="flex items-center gap-1 text-xs font-extrabold">
+                  {!player.online ? <><WifiOff className="size-3.5" aria-hidden="true" />Terputus</>
+                    : host ? <><Crown className="size-3.5" aria-hidden="true" />Host</>
+                    : player.ready ? <><Check className="size-3.5" aria-hidden="true" />Siap</> : 'Belum siap'}
+                </p>
+                {player.id === you && <span className="absolute -top-2.5 left-3 rounded-full bg-sakura-300 px-2 text-xs font-extrabold">Kamu</span>}
+                {isHost && player.id !== you && (
+                  <button type="button" disabled={busy} onClick={() => setConfirm({ type: 'kick', player })} aria-label={`Keluarkan ${player.nickname}`} className="press absolute right-1 top-1 grid size-9 place-items-center rounded-full hover:bg-sakura-100">
+                    <UserX className="size-4" aria-hidden="true" />
+                  </button>
+                )}
+              </li>
+            )
+          })}
+          {Array.from({ length: emptySeats }, (_, i) => (
+            <li key={`empty-${i}`} aria-hidden="true" className="grid min-h-32 place-items-center rounded-3xl border-[3px] border-dashed border-cream-200 text-sm font-extrabold text-plum-500 max-sm:min-h-16 max-sm:[&:nth-last-child(n+3)]:hidden">
+              Kursi kosong
             </li>
           ))}
         </ul>
+
+        <div className="flex flex-col items-center gap-3 pt-2">
+          {isHost ? (
+            <>
+              <Button size="lg" variant="matcha" icon={Play} disabled>Mulai permainan</Button>
+              <p className="text-center text-sm font-extrabold">Main online menyusul setelah aturannya kamu setujui.</p>
+            </>
+          ) : (
+            <Button size="lg" variant={me.ready ? 'cream' : 'matcha'} icon={Check} disabled={busy} aria-pressed={me.ready} onClick={() => run('set_ready', { p_ready: !me.ready })}>
+              {me.ready ? 'Batal siap' : 'Saya siap'}
+            </Button>
+          )}
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+            <Link to="/solo" className="inline-flex min-h-11 items-center gap-2 font-extrabold underline"><Bot className="size-4" aria-hidden="true" />Coba prototipe</Link>
+            <button type="button" disabled={busy} onClick={() => setConfirm({ type: 'leave' })} className="press inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-extrabold hover:bg-sakura-100">
+              <LogOut className="size-4" aria-hidden="true" />Keluar room
+            </button>
+          </div>
+        </div>
       </section>
 
-      <div className="flex flex-col items-center gap-3">
-        {isHost ? (
-          <>
-            <Button size="lg" variant="matcha" icon={Play} disabled={busy || !enough || !everyoneReady} onClick={() => run('start_game')}>
-              Mulai main
-            </Button>
-            <p className="text-sm font-extrabold text-plum-500">
-              {!enough ? `Butuh minimal ${game.minPlayers} pemain.` : !everyoneReady ? 'Menunggu semua pemain siap.' : 'Semua siap!'}
-            </p>
-          </>
-        ) : (
-          <Button size="lg" variant={me.ready ? 'cream' : 'matcha'} icon={Check} disabled={busy} onClick={() => run('set_ready', { p_ready: !me.ready })}>
-            {me.ready ? 'Batal siap' : 'Saya siap'}
-          </Button>
-        )}
-      </div>
+      <Modal open={Boolean(confirm)} title={confirm?.type === 'kick' ? `Keluarkan ${confirm.player.nickname}?` : 'Keluar dari room?'} onClose={() => setConfirm(null)}>
+        <p className="mt-2">{confirm?.type === 'kick' ? 'Pemain ini masih bisa bergabung lagi dengan kode.' : isHost ? 'Peran host berpindah ke pemain lain.' : 'Kamu bisa bergabung lagi dengan kode yang sama.'}</p>
+        <div className="mt-5 flex flex-wrap justify-end gap-3">
+          <Button size="sm" variant="cream" onClick={() => setConfirm(null)}>Batal</Button>
+          <Button size="sm" onClick={proceed}>{confirm?.type === 'kick' ? 'Keluarkan' : 'Keluar'}</Button>
+        </div>
+      </Modal>
     </div>
   )
 }

@@ -1,13 +1,12 @@
 import { useState } from 'react'
+import { Avatar } from '@/components/art/Avatar'
 import { Button } from '@/components/ui/Button'
 import { loadNickname, normalizeCode, rpc, saveNickname } from '@/lib/rooms'
 
-const inputClass = 'mt-1 min-h-12 w-full rounded-2xl border-[3px] border-plum-800 bg-cream-50 px-4 font-extrabold'
-
-// mode 'create' atau 'join'. fixedCode dipakai saat datang dari tautan room.
-export function NameForm({ mode, fixedCode, onDone }) {
+// mode 'create' atau 'join'. fixedCode: datang dari tautan room (kode tidak perlu diisi).
+export function NameForm({ mode, fixedCode, initialCode = '', onDone }) {
   const [nickname, setNickname] = useState(loadNickname)
-  const [code, setCode] = useState(fixedCode ?? '')
+  const [code, setCode] = useState(fixedCode ?? initialCode)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -30,21 +29,24 @@ export function NameForm({ mode, fixedCode, onDone }) {
   }
 
   return (
-    <form onSubmit={submit} className="flex w-full max-w-sm flex-col gap-3 text-left">
-      <label className="text-sm font-extrabold">
-        Nama panggilan
-        <input required maxLength={20} autoComplete="nickname" value={nickname} onChange={(e) => setNickname(e.target.value)} className={inputClass} />
-      </label>
+    <form onSubmit={submit} className="flex w-full max-w-sm flex-col gap-4 text-left">
+      <div className="flex items-end gap-3">
+        <Avatar name={nickname.trim()} className="size-16" />
+        <label className="flex-1 font-extrabold">
+          Nama panggilan
+          <input required maxLength={20} autoComplete="nickname" value={nickname} onChange={(e) => setNickname(e.target.value)} className="field mt-1" />
+        </label>
+      </div>
       {mode === 'join' && !fixedCode && (
-        <label className="text-sm font-extrabold">
-          Kode room
-          <input required minLength={6} autoCapitalize="characters" value={code} onChange={(e) => setCode(normalizeCode(e.target.value))} className={`${inputClass} tracking-[0.35em]`} />
+        <label className="font-extrabold">
+          Kode room (6 karakter)
+          <input required minLength={6} autoCapitalize="characters" autoComplete="off" spellCheck={false} value={code} onChange={(e) => setCode(normalizeCode(e.target.value))} className="field mt-1 text-center font-display !text-2xl tracking-[0.4em]" />
         </label>
       )}
-      <Button type="submit" disabled={busy} variant={mode === 'create' ? 'sakura' : 'peri'}>
-        {busy ? 'Sebentar…' : mode === 'create' ? 'Buat room' : 'Gabung'}
+      <Button type="submit" size="lg" disabled={busy} variant={mode === 'create' ? 'sakura' : 'peri'}>
+        {busy ? 'Menghubungkan…' : mode === 'create' ? 'Buat room' : 'Gabung room'}
       </Button>
-      {error && <p role="alert" className="rounded-2xl bg-sakura-100 p-3 text-sm font-extrabold">{error}</p>}
+      {error && <p role="alert" className="rounded-2xl bg-sakura-100 p-3 font-extrabold">{error}</p>}
     </form>
   )
 }

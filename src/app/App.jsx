@@ -1,23 +1,28 @@
-import { MotionConfig } from 'motion/react'
-import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
+import { AppShell } from '@/components/layout/AppShell'
+import PlayPage from '@/pages/PlayPage'
+import EntryPage from '@/pages/EntryPage'
+import GamesPage from '@/pages/GamesPage'
 import HomePage from '@/pages/HomePage'
-import RoomPage from '@/pages/RoomPage'
 import NotFoundPage from '@/pages/NotFoundPage'
-
-const SoloPage = lazy(() => import('@/pages/SoloPage'))
+import RoomPage from '@/pages/RoomPage'
+import StatusPage from '@/pages/StatusPage'
 
 export default function App() {
   return (
-    <MotionConfig reducedMotion="user">
-      <BrowserRouter>
-        <Routes>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<AppShell />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/games" element={<GamesPage />} />
+          <Route path="/create" element={<EntryPage mode="create" />} />
+          <Route path="/join" element={<EntryPage mode="join" />} />
           <Route path="/room/:code" element={<RoomPage />} />
-          <Route path="/solo" element={<Suspense fallback={null}><SoloPage /></Suspense>} />
+          <Route path="/solo" element={<PlayPage />} />
+          <Route path="/status" element={<StatusPage />} />
           <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </BrowserRouter>
-    </MotionConfig>
+        </Route>
+      </Routes>
+    </BrowserRouter>
   )
 }

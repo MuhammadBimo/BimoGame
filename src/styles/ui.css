@@ -1,0 +1,147 @@
+/* Tombol jelly: tekan terasa gepeng, lepas memantul. */
+.jelly {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: 3px solid var(--color-plum-800);
+  border-radius: 999px;
+  color: var(--color-plum-900);
+  font-family: var(--font-display);
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 5px 0 var(--color-plum-800);
+  transition: transform 220ms var(--ease-spring), box-shadow 120ms var(--ease-out);
+}
+
+.jelly::before {
+  content: '';
+  position: absolute;
+  inset: 3px 20px auto;
+  height: 18%;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.5);
+  pointer-events: none;
+}
+
+.jelly > * {
+  position: relative;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .jelly:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 0 var(--color-plum-800);
+  }
+}
+
+.jelly:active:not(:disabled) {
+  transform: translateY(3px) scale(1.03, 0.93);
+  box-shadow: 0 2px 0 var(--color-plum-800);
+  transition-duration: 90ms;
+}
+
+.jelly:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.press {
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+
+.press:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.field {
+  width: 100%;
+  min-height: 3.25rem;
+  border: 3px solid var(--color-plum-800);
+  border-radius: 1.1rem;
+  background: var(--color-cream-50);
+  padding: 0 1rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+dialog.modal {
+  margin: auto;
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  border: 3px solid var(--color-plum-800);
+  border-radius: var(--radius-jelly);
+  background: var(--color-cream-50);
+  color: var(--color-plum-800);
+  padding: 1.5rem;
+  box-shadow: 0 8px 0 var(--color-plum-800);
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 200ms var(--ease-out), transform 260ms var(--ease-spring);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+dialog.modal::backdrop {
+  background: rgb(44 18 52 / 0.55);
+}
+
+.page-enter {
+  animation: page-in 220ms var(--ease-out);
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+.sky {
+  background: linear-gradient(180deg, #ffe3ec 0%, #f1e2fb 55%, #e4e6ff 100%);
+}
+
+.petal {
+  animation: drift 11s linear infinite;
+}
+
+@keyframes drift {
+  0% { transform: translate(0, -10px) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translate(-60px, 360px) rotate(260deg); opacity: 0; }
+}
+
+.fan > * {
+  transform-origin: 50% 130%;
+  transform: rotate(var(--angle));
+  transition: transform 420ms var(--ease-spring);
+
+  @starting-style {
+    transform: rotate(0deg) translateY(24px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fan:hover > * {
+    transform: rotate(calc(var(--angle) * 1.35)) translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Motif halus: kelopak dan bintang di latar halaman */
+body {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='%23ffa9c3' opacity='.28'%3E%3Cg transform='translate(30 34)'%3E%3Cellipse cy='-7' rx='4' ry='6.5'/%3E%3Cellipse cy='-7' rx='4' ry='6.5' transform='rotate(72)'/%3E%3Cellipse cy='-7' rx='4' ry='6.5' transform='rotate(144)'/%3E%3Cellipse cy='-7' rx='4' ry='6.5' transform='rotate(216)'/%3E%3Cellipse cy='-7' rx='4' ry='6.5' transform='rotate(288)'/%3E%3C/g%3E%3C/g%3E%3Cpath d='M116 96l3 9 9 3-9 3-3 9-3-9-9-3 9-3z' fill='%23b2b8ff' opacity='.4'/%3E%3C/svg%3E");
+}
