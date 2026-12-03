@@ -1,6 +1,7 @@
 # Status BimoGame
 
-Diperbarui: 2026-12-03 (Stage 1).
+Diperbarui: 2026-12-03 (Stage 1 selesai; game kartu diganti menjadi FlippyCards).
+Hasil uji di bawah berasal dari prototipe lama; yang masih berlaku adalah fondasi room.
 
 ## Sudah diuji di project Supabase asli (2 pemain)
 
@@ -20,5 +21,6 @@ Keduanya baru lulus di database lokal tiruan. Jangan dianggap lulus sepenuhnya.
 ## Keputusan
 
 - Nama platform: BimoGame. Nama atau konsep tidak diubah tanpa persetujuan pemilik.
-- Game kartu memakai desain visual orisinal (nama game saat ini: Ludes).
+- Game kartu: **FlippyCards** (lihat FLIPPYCARDS.md). Konsep Ludes dan Mau-Mau dibatalkan.
+- Aturan FlippyCards belum disepakati.
 - Admin (nanti): mengelola pengguna, laporan, room bermasalah, dan ketersediaan game.

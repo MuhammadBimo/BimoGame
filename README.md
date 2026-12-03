@@ -42,16 +42,10 @@ Catatan: saat membuat room, server menghapus room yang tidak aktif lebih dari 24
 Sesi disimpan per browser, jadi dua tab biasa dianggap pemain yang sama.
 Pakai jendela biasa + jendela incognito, dua browser, atau dua perangkat.
 
-## Ludes
+## FlippyCards
 
-Game kartu orisinal, 2-10 pemain, 6 kartu per orang. Tinggal 1 kartu: teriak TIPIS!
-Mode "Lawan Komputer" jalan di browser tanpa Supabase (aturannya di `engine.js`). 96 kartu: empat rasa
-(Sakura, Ombak, Daun, Prem) berisi angka 1-8, Tidur, Putar, Tambah 2 (dua salinan),
-ditambah 4 Pelangi dan 4 Ciprat. Aturan lengkap ada di halaman permainan ("Cara main").
-
-Aturan dijalankan di fungsi PostgreSQL (RPC). Kartu tangan dan tumpukan ada di
-schema `private`; browser hanya menerima kartunya sendiri lewat `get_room`.
-Realtime hanya mengirim sinyal perubahan, dengan polling sebagai cadangan.
+Game kartu utama BimoGame (2-10 pemain). Lihat `docs/FLIPPYCARDS.md` dan `docs/AUDIT_FLIPPYCARDS.md`.
+Aturannya belum disepakati. Kode game saat ini masih prototipe lama yang akan diganti.
 
 ## Deploy ke Vercel
 
