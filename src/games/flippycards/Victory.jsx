@@ -78,7 +78,7 @@ export function Victory({ winner, variant: look, isYou, seed, theme, stats, rank
         </h2>
         <motion.div className="flex flex-col items-center gap-2" initial={{ scale: 0, rotate: 200 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 180, damping: 14, delay: 0.9 }}>
           <span className="rounded-full bg-white/25 p-3 shadow-[0_0_60px_18px_rgb(255_255_255/0.45)]"><Avatar name={winner} variant={look} mood="happy" className="victory-face" /></span>
-          <p className="font-display text-2xl [text-shadow:0_3px_0_#46234f] sm:text-3xl">{winner}</p>
+          <p className="font-heading text-2xl font-extrabold [text-shadow:0_2px_10px_rgb(20_6_30/0.5)] sm:text-3xl">{winner}</p>
         </motion.div>
         <p className="rounded-full bg-black/45 px-4 py-1 font-extrabold">
           {isYou ? 'Kamu menang!' : 'GAME OVER, coba lagi'} · {stats.turns} giliran · {stats.thrown} kartu

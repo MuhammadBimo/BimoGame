@@ -48,9 +48,10 @@
   position: absolute;
   inset: 5% 0 auto;
   text-align: center;
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
+  font-weight: 800;
   font-size: clamp(0.9rem, 3vw, 1.5rem);
   letter-spacing: 0.2em;
   color: #ffe66b;
-  text-shadow: 0 3px 0 #8a4b00, 0 0 18px #ffc93c;
+  text-shadow: 0 2px 0 #8a4b00, 0 0 18px rgb(255 201 60 / 0.6);
 }

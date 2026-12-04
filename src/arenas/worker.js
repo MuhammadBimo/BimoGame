@@ -41,7 +41,7 @@ self.onmessage = async ({ data }) => {
       stage = await build(data)
       stage.resize(data.width, data.height)
       stage.render(0, 0)
-      stop = startLoop(stage, { isVisible: () => visible, raf, caf })
+      stop = startLoop(stage, { isVisible: () => visible, raf, caf, onSlow: () => self.postMessage({ type: 'slow' }) })
       self.postMessage({ type: 'ready' })
     } catch (error) {
       self.postMessage({ type: 'failed', error: String(error) })

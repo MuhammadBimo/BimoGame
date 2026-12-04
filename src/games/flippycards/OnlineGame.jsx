@@ -71,6 +71,7 @@ export default function OnlineGame({ snapshot, run, onLeave }) {
   return (
     <GameWindow onClose={onLeave} closeTitle="Keluar dari permainan?" closeText="Kartumu dikembalikan ke tumpukan dan kamu keluar dari room." closeLabel="Keluar">
       <Board
+        arenaWait={3000}
         key={board.game.round}
         snapshot={board}
         run={send}

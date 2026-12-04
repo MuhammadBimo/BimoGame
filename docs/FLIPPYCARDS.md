@@ -106,6 +106,11 @@ huruf tekstur (Lilita One), dan versi ringan untuk lantai cermin dan air.
 - Panggung: `src/arenas/engine3d.js`. Kamera selalu dari sisi pemain dan diatur otomatis supaya
   meja 3D menempati kotak meja DOM; kursi, kartu, dan tombol tetap DOM. Meja CSS hanya tampil sebagai cadangan.
 - Arena dirender di Web Worker (`src/arenas/worker.js`, OffscreenCanvas). Browser tanpa dukungan memakai thread utama.
-- Kualitas: Penuh = bayangan, bloom, koreksi warna, pantulan; Hemat = tanpa itu, material kaca jadi standar,
-  maksimal 3 lampu titik. Otomatis memilih Hemat di perangkat <= 4 inti. Render melambat sendiri bila GPU kewalahan.
-- Online: host memilih lewat `set_arena` (Acak diundi server), semua pemain membaca `rooms.arena`.
+- Kualitas (`src/arenas/quality.js`): Tinggi = bayangan, bloom, koreksi warna, pantulan; Performa = tanpa itu,
+  material kaca jadi standar, maksimal 3 lampu titik; Efek dikurangi = tanpa 3D dan tanpa partikel hiasan
+  (`html[data-fx=reduced]`). Otomatis memilih Performa di perangkat <= 4 inti dan turun satu tingkat bila
+  render tertahan di laju terendah > 5 dtk. Render melambat sendiri bila GPU kewalahan.
+- Pembukaan menunggu arena siap (maks 9 dtk solo, 3 dtk online karena server hanya memberi 10 dtk tambahan).
+- Color Shift 3D: `createShiftFx` di `engine3d.js`, dibuat dan dikompilasi di awal supaya tanpa jeda shader.
+- Online: host memilih lewat `set_arena` (Acak diundi server, `arena_roll` naik), semua pemain membaca
+  `rooms.arena` dan memutar roulette saat `arenaRoll` berubah.

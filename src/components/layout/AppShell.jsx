@@ -1,5 +1,7 @@
 import { Crown, Home, Layers, Search } from 'lucide-react'
+import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { useReducedFx } from '@/arenas/quality'
 import { BimoGameRadio } from '@/audio/BimoGameRadio'
 import { Avatar } from '@/components/art/Avatar'
 import { JellyPals } from '@/components/art/JellyPals'
@@ -26,6 +28,11 @@ export function Wordmark({ plain = false }) {
 
 export function AppShell() {
   const { pathname } = useLocation()
+  // Efek dikurangi: CSS mematikan animasi hiasan lewat atribut ini
+  const reducedFx = useReducedFx()
+  useEffect(() => {
+    document.documentElement.dataset.fx = reducedFx ? 'reduced' : 'full'
+  }, [reducedFx])
   const world = plainWorld(pathname)
   const navClass = ({ isActive }) => `shell-link press whitespace-nowrap rounded-full px-3 py-2 font-extrabold ${isActive ? 'active bg-sakura-100' : 'hover:bg-cream-200'}`
   return (

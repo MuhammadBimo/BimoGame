@@ -9,25 +9,47 @@ import { FLIGHT_S } from './useTableEffects'
 export function Flights({ flights, width }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
-      {flights.map(({ id, from, to, card, delay }) => (
-        <motion.div
-          key={id}
-          className="absolute left-0 top-0"
-          style={{ marginLeft: -width / 2, marginTop: -width * 0.74 }}
-          initial={{ x: from.x, y: from.y, rotate: 0, rotateX: 0, scale: card ? 1.1 : 0.7, opacity: 0 }}
-          animate={{
-            x: to.x,
-            y: [from.y, Math.min(from.y, to.y) - 70, to.y],
-            rotate: card ? 360 + tiltOf(card) : 200,
-            rotateX: [0, 48, card ? 32 : 0],
-            scale: [card ? 1.1 : 0.7, 1.35, card ? 1 : 0.55],
-            opacity: 1,
-          }}
-          transition={{ duration: FLIGHT_S, delay, ease: 'easeInOut', opacity: { duration: 0.01, delay } }}
-        >
-          {card ? <Card code={card} width={width} /> : <CardBack style={{ width }} title={false} />}
-        </motion.div>
-      ))}
+      {flights.map(({ id, from, to, card, delay }) =>
+        card ? (
+          // lemparan: naik cepat lalu jatuh ke tumpukan (lengkung gravitasi), kartu miring 3D dan berputar sekali
+          <motion.div
+            key={id}
+            className="absolute left-0 top-0 will-change-transform"
+            style={{ marginLeft: -width / 2, marginTop: -width * 0.74, transformPerspective: 800 }}
+            initial={{ x: from.x, y: from.y, rotate: 0, rotateX: 0, rotateY: 0, scale: 1.05, opacity: 0 }}
+            animate={{
+              x: [from.x, from.x + (to.x - from.x) * 0.55, to.x],
+              y: [from.y, Math.min(from.y, to.y) - 90, to.y],
+              rotate: [0, 160, 360 + tiltOf(card)],
+              rotateX: [0, 38, 22],
+              rotateY: [0, -18, 0],
+              scale: [1.05, 1.3, 1],
+              opacity: 1,
+            }}
+            transition={{
+              duration: FLIGHT_S,
+              delay,
+              times: [0, 0.45, 1],
+              ease: [[0.2, 0.75, 0.4, 1], [0.55, 0, 0.85, 0.4]],
+              opacity: { duration: 0.01, delay },
+            }}
+          >
+            <Card code={card} width={width} />
+          </motion.div>
+        ) : (
+          // ambil kartu: punggung kartu meluncur ringan dari tumpukan ke pemain
+          <motion.div
+            key={id}
+            className="absolute left-0 top-0 will-change-transform"
+            style={{ marginLeft: -width / 2, marginTop: -width * 0.74 }}
+            initial={{ x: from.x, y: from.y, rotate: -8, scale: 0.75, opacity: 0 }}
+            animate={{ x: to.x, y: [from.y, Math.min(from.y, to.y) - 30, to.y], rotate: 190, scale: [0.75, 0.85, 0.5], opacity: [1, 1, 0.9] }}
+            transition={{ duration: FLIGHT_S * 0.85, delay, ease: [0.3, 0.7, 0.4, 1], opacity: { duration: 0.01, delay } }}
+          >
+            <CardBack style={{ width }} title={false} />
+          </motion.div>
+        ),
+      )}
     </div>
   )
 }

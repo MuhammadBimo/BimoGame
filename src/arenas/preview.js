@@ -1,5 +1,5 @@
 // Gambar pratinjau arena, dirender satu per satu di Web Worker dan disimpan selama sesi.
-import fontUrl from '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2?url'
+import fontUrl from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url'
 
 const cache = new Map()
 const waiting = new Map()

@@ -48,7 +48,7 @@ Diminta selesai sampai Stage 6 tanpa persetujuan per tahap.
 
 Belum ada: halaman profil dan pengaturan, statistik tersimpan, chat, peran Admin, skor antar ronde.
 
-## Redesign besar (2026-12-04, belum di-commit, menunggu uji pemilik)
+## Redesign besar (2026-12-04, commit 302088c)
 
 Rencana dan tahapan: `RENCANA_REDESIGN.md` (Tahap A-F selesai dikerjakan).
 - Hub `/` mewakili tiga game; Buat/Gabung/Cara main tidak lagi di beranda. Jelly keliaran hanya di beranda.
@@ -63,3 +63,28 @@ Rencana dan tahapan: `RENCANA_REDESIGN.md` (Tahap A-F selesai dikerjakan).
   lencana sisa satu kartu, layar kemenangan mengikuti arena.
 - Musik: tiga lagu baru (Karnaval Hantu, Gambit Senja, Berkas Rahasia), lagu mengikuti arena, daftar lagu di radio.
 - `/chess` dan `/undercover`: pratinjau pengaturan saja; Buat/Gabung nonaktif berlabel "Segera".
+
+## Redesign lanjutan (2026-12-04)
+
+- Tipografi: Bricolage Grotesque (judul), Outfit (heading, nama, tombol, HUD), Plus Jakarta Sans (teks).
+  Outline dan bayangan teks bertumpuk dihapus. Beranda: hero rata kiri, judul satu baris, CTA, daftar tiga game.
+- Setup: tiga kartu mode (Lawan komputer / Buat room / Gabung room), pengaturan hanya untuk mode terpilih,
+  kode room enam kotak. Roulette karakter dan roulette arena (melambat bertahap, berhenti dramatis, suara tik dan
+  konfirmasi, acak memakai crypto).
+- Online: roulette arena sama untuk semua pemain. Host memilih Acak -> server mengundi dan menaikkan
+  `rooms.arena_roll`; semua pemain memutar roulette yang berhenti di `rooms.arena`.
+  Migration **20261206000000_arena_undian.sql belum dijalankan** (jalankan SETELAH 20261205000000).
+- Combo Tray: kartu combo pindah ke baki bernomor di atas tangan; bisa dikeluarkan, Batal mengembalikan ke tangan.
+  Aturan combo tidak berubah.
+- Animasi kartu: lemparan melengkung seperti gravitasi dengan miring 3D, kartu mendarat memantul dengan riak,
+  suara saat mendarat. Ambil kartu lebih ringan.
+- Color Shift/Burst di 3D: pilar energi, genangan cahaya dan dua gelombang kejut di meja, partikel berekor,
+  atmosfer (cahaya + kabut) tetap condong ke warna aktif. Di DOM: inti pekat lalu cincin, partikel berekor.
+- Grafik: Otomatis / Tinggi / Performa / Efek dikurangi. Otomatis turun sendiri bila arena terukur lambat
+  (sesi ini saja). Nilai lama 'off' dibaca sebagai Efek dikurangi.
+- Performa: arena disiapkan dulu ("Menyiapkan arena...", maks 9 dtk solo / 3 dtk online) sebelum kocok kartu;
+  hitungan bagi kartu digabung per putaran; kartu bagi pakai animasi CSS (compositor); punggung kartu pembukaan
+  will-change; Avatar di-memo. CPU thread utama saat pembukaan 6 pemain: ~3.370 ms -> ~2.330 ms,
+  JavaScript ~1.600 ms -> ~710 ms (CDP, rata-rata 3 putaran).
+- Jelly Swap kembali normal di mode lawan komputer: 2 kartu di dek, tanpa jaminan di kartu awal (mode tes dimatikan).
+- Arena: tetap memakai desain pemilik (flippycards-arenas) sesuai permintaan sebelumnya; tidak dirancang ulang.

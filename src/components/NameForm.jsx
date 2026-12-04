@@ -40,7 +40,7 @@ export function NameForm({ mode, fixedCode, initialCode = '', onDone }) {
       {mode === 'join' && !fixedCode && (
         <label className="font-extrabold">
           Kode room (6 karakter)
-          <input required minLength={6} autoCapitalize="characters" autoComplete="off" spellCheck={false} value={code} onChange={(e) => setCode(normalizeCode(e.target.value))} className="field mt-1 text-center font-display !text-2xl tracking-[0.4em]" />
+          <input required minLength={6} autoCapitalize="characters" autoComplete="off" spellCheck={false} value={code} onChange={(e) => setCode(normalizeCode(e.target.value))} className="field mt-1 text-center font-heading !text-2xl tracking-[0.4em]" />
         </label>
       )}
       <Button type="submit" size="lg" disabled={busy} variant={mode === 'create' ? 'sakura' : 'peri'}>

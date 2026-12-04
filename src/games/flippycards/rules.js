@@ -9,12 +9,10 @@ export const KINDS = { skip: 'Skip', reverse: 'Reverse', draw2: 'Draw Two', shif
 export const HAND_SIZE = 7
 export const TURN_CHOICES = [15, 30, 45, 60]
 
-// ---- MODE TES AKTIF (hanya lawan komputer). Normal: JELLY_SWAP_COPIES = 2, JELLY_SWAP_STARTER = false.
-// ---- Mode online selalu memakai angka normal (lihat migration).
-// ---- Jelly Swap: kartu langka. Untuk uji coba, naikkan jumlahnya atau
-// set JELLY_SWAP_STARTER = true supaya kamu selalu mendapat 1 di kartu awal.
-export const JELLY_SWAP_COPIES = 8
-export const JELLY_SWAP_STARTER = true
+// Jelly Swap: kartu langka, 2 di dek (sama dengan mode online di migration).
+// Untuk uji coba: naikkan JELLY_SWAP_COPIES, atau set JELLY_SWAP_STARTER = true supaya kamu selalu mendapat 1 di kartu awal.
+export const JELLY_SWAP_COPIES = 2
+export const JELLY_SWAP_STARTER = false
 
 export function parseCard(code) {
   const [color, kind] = code.split(':')

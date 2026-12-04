@@ -6,4 +6,4 @@ export const COLORS = {
   blue: { main: '#3A7BFF', dark: '#1D4BC4', light: '#94B8FF' },
 };
 // huruf tekstur papan/LED: Lilita One sudah dimuat aplikasi
-export const FONT = '"Lilita One", "Baloo 2", "Arial Rounded MT Bold", system-ui, sans-serif';
+export const FONT = '"Outfit Variable", "Arial Rounded MT Bold", system-ui, sans-serif';

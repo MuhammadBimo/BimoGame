@@ -1,9 +1,10 @@
 // Setup FlippyCards: pemain, mode (komputer / buat room / gabung), arena. Semua dalam satu layar.
-import { BookOpen, Bot, KeyRound, Play, Plus, Shuffle } from 'lucide-react'
-import { useState } from 'react'
+import { BookOpen, Bot, Check, Dices, KeyRound, Play, Plus, Shuffle } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { randomArena } from '@/arenas/index'
-import { QUALITY_LABELS, saveQuality, storedQuality } from '@/arenas/quality'
+import { ARENAS } from '@/arenas/index'
+import { audioManager } from '@/audio/audioManager'
+import { QUALITY_CHOICES, QUALITY_HINTS, QUALITY_LABELS, saveQuality, storedQuality } from '@/arenas/quality'
 import { Avatar } from '@/components/art/Avatar'
 import { LOOKS } from '@/components/art/looks'
 import { Button } from '@/components/ui/Button'
@@ -13,13 +14,43 @@ import { HowToPlay } from '@/games/flippycards/HowToPlay'
 import { TURN_CHOICES } from '@/games/flippycards/rules'
 import { BOT_NAMES, loadSetup, rollBots, saveSetup, saveSolo } from '@/games/flippycards/setup'
 import { normalizeCode, rpc, saveNickname } from '@/lib/rooms'
+import { fairPick, spin } from '@/lib/roulette'
 import '@/games/flippycards/setup.css'
 
 const MODES = [
-  ['solo', 'Lawan komputer', Bot],
-  ['create', 'Buat room', Plus],
-  ['join', 'Gabung', KeyRound],
+  ['solo', 'Lawan komputer', 'Latihan santai melawan jelly komputer.', Bot],
+  ['create', 'Buat room', 'Jadi host, bagikan kode ke teman.', Plus],
+  ['join', 'Gabung room', 'Masukkan kode dari temanmu.', KeyRound],
 ]
+
+/** Enam kotak kode room. Satu input asli (bisa tempel), kotak hanya tampilan. */
+function CodeInput({ value, onChange }) {
+  const [focus, setFocus] = useState(false)
+  return (
+    <label className="code-input">
+      <span className="fc-label">Kode room dari temanmu</span>
+      <span className="code-cells" aria-hidden="true">
+        {Array.from({ length: 6 }, (_, i) => (
+          <span key={i} className={`code-cell ${value[i] ? 'is-filled' : ''} ${focus && i === value.length ? 'is-active' : ''}`}>{value[i] ?? ''}</span>
+        ))}
+      </span>
+      <input
+        required
+        minLength={6}
+        maxLength={6}
+        autoCapitalize="characters"
+        autoComplete="off"
+        spellCheck={false}
+        inputMode="text"
+        value={value}
+        onFocus={() => setFocus(true)}
+        onBlur={() => setFocus(false)}
+        onChange={(e) => onChange(normalizeCode(e.target.value).slice(0, 6))}
+        className="code-real"
+      />
+    </label>
+  )
+}
 
 // fungsi yang belum ada karena migration belum dijalankan: lewati tanpa menggagalkan
 async function optional(name, args) {
@@ -41,9 +72,34 @@ export default function FlippyCardsPage() {
   const [error, setError] = useState('')
   const [rules, setRules] = useState(false)
   const [gfx, setGfx] = useState(storedQuality)
+  const [arenaRoll, setArenaRoll] = useState(0)
+  const [lookSpin, setLookSpin] = useState(null) // indeks karakter yang disorot roulette
+  const [picked, setPicked] = useState(0) // kunci animasi "terpilih"
+  const stopSpin = useRef(null)
+  useEffect(() => () => stopSpin.current?.(), [])
   const patch = (changes) => setSetup((s) => ({ ...s, ...changes }))
   const opponents = setup.bots.filter((bot) => bot.look !== setup.look).slice(0, setup.total - 1)
   const chip = (active) => ({ 'aria-pressed': active, className: 'fc-chip press' })
+  const chooseLook = (look) => {
+    patch({ look, bots: rollBots(look) })
+    setPicked((n) => n + 1)
+  }
+  const rollLook = () => {
+    const target = fairPick(LOOKS.length)
+    stopSpin.current = spin({
+      count: LOOKS.length,
+      target,
+      onStep: setLookSpin,
+      onDone: () => {
+        setLookSpin(null)
+        chooseLook(target)
+      },
+    })
+  }
+  const rollArena = () => {
+    patch({ arena: ARENAS[fairPick(ARENAS.length)].id })
+    setArenaRoll((n) => n + 1)
+  }
 
   const begin = async () => {
     setError('')
@@ -51,7 +107,7 @@ export default function FlippyCardsPage() {
     saveSetup(setup)
     if (mode === 'solo') {
       saveSolo({
-        arena: setup.arena === 'random' ? randomArena() : setup.arena,
+        arena: setup.arena,
         turnSeconds: setup.turnSeconds,
         players: [
           { id: 'you', nickname: setup.nickname.trim() || 'Kamu', look: setup.look },
@@ -103,34 +159,62 @@ export default function FlippyCardsPage() {
               Nama panggilan
               <input maxLength={20} autoComplete="nickname" value={setup.nickname} placeholder="Kamu" onChange={(e) => patch({ nickname: e.target.value })} className="field mt-1" />
             </label>
-            <fieldset>
-              <legend className="fc-label mb-1">Karakter: {LOOKS[setup.look].name} <span className="font-medium">· {LOOKS[setup.look].trait}</span></legend>
+            <fieldset aria-labelledby="look-label" className={lookSpin !== null ? 'is-rolling' : ''}>
+              <div className="look-head">
+                <span id="look-label" className="fc-label">Karakter</span>
+                <button type="button" disabled={lookSpin !== null} onClick={rollLook} className="look-roll press">
+                  <Dices className={`size-4 ${lookSpin !== null ? 'animate-spin' : ''}`} aria-hidden="true" />Acak
+                </button>
+              </div>
+              <div className="look-card" aria-live="polite">
+                <Avatar key={`${picked}-${lookSpin ?? setup.look}`} name={LOOKS[lookSpin ?? setup.look].name} variant={lookSpin ?? setup.look} mood="happy" className={`look-card-art ${lookSpin === null && picked ? 'is-chosen' : ''}`} />
+                <span>
+                  <strong>{LOOKS[lookSpin ?? setup.look].name}</strong>
+                  <small>{lookSpin !== null ? 'Mengundi…' : LOOKS[setup.look].trait}</small>
+                </span>
+              </div>
               <div className="fc-looks">
-                {LOOKS.map((look, i) => (
-                  <button key={look.name} type="button" aria-pressed={i === setup.look} aria-label={`Karakter ${look.name}`} onClick={() => patch({ look: i, bots: rollBots(i) })} className="fc-look press">
-                    <Avatar name={look.name} variant={i} mood={i === setup.look ? 'happy' : undefined} className="mx-auto w-full max-w-14" />
-                  </button>
-                ))}
+                {LOOKS.map((look, i) => {
+                  const lit = lookSpin !== null ? lookSpin === i : i === setup.look
+                  return (
+                    <button
+                      key={look.name}
+                      type="button"
+                      aria-pressed={lookSpin === null && i === setup.look}
+                      aria-label={`Karakter ${look.name}`}
+                      disabled={lookSpin !== null}
+                      onClick={() => { audioManager.sfx('select'); chooseLook(i) }}
+                      className={`fc-look press ${lit ? 'is-lit' : ''} ${lookSpin === null && i === setup.look && picked ? 'is-chosen' : ''}`}
+                    >
+                      <Avatar name={look.name} variant={i} mood={lit ? 'happy' : undefined} className="mx-auto w-full max-w-14" />
+                    </button>
+                  )
+                })}
               </div>
             </fieldset>
           </section>
 
           <section aria-labelledby="fc-mode" className="fc-panel">
             <h2 id="fc-mode">Main</h2>
-            <div className="fc-tabs" role="tablist" aria-label="Mode">
-              {MODES.map(([id, label, Icon]) => (
-                <button key={id} type="button" role="tab" aria-selected={mode === id} onClick={() => setMode(id)} className="fc-tab press inline-flex items-center justify-center gap-1">
-                  <Icon className="size-4" aria-hidden="true" />{label}
+            <div className="mode-list" role="radiogroup" aria-label="Mode">
+              {MODES.map(([id, label, hint, Icon]) => (
+                <button key={id} type="button" role="radio" aria-checked={mode === id} onClick={() => { if (mode !== id) audioManager.sfx('select'); setMode(id) }} className={`mode-card mode-${id}`}>
+                  <span className="mode-icon" aria-hidden="true"><Icon className="size-5" /></span>
+                  <span className="mode-text">
+                    <strong>{label}</strong>
+                    <small>{hint}</small>
+                  </span>
+                  <span className="mode-check" aria-hidden="true"><Check className="size-3.5" strokeWidth={3.5} /></span>
                 </button>
               ))}
             </div>
 
+            <div key={mode} className="mode-settings">
             {mode === 'join' ? (
-              <label className="fc-label">
-                Kode room dari temanmu
-                <input required minLength={6} autoCapitalize="characters" autoComplete="off" spellCheck={false} value={code} onChange={(e) => setCode(normalizeCode(e.target.value))} className="field mt-1 text-center font-display !text-2xl tracking-[0.35em]" />
-                <span className="mt-1 block font-medium">Arena dan waktu giliran diatur oleh host.</span>
-              </label>
+              <>
+                <CodeInput value={code} onChange={setCode} />
+                <p className="text-sm font-medium text-plum-500">Arena dan waktu giliran diatur oleh host.</p>
+              </>
             ) : (
               <>
                 <fieldset>
@@ -164,6 +248,7 @@ export default function FlippyCardsPage() {
                 )}
               </>
             )}
+            </div>
 
             <div className="mt-auto flex flex-col items-stretch gap-2 pt-2">
               <Button size="lg" variant="matcha" icon={action[1]} disabled={busy || (mode === 'join' && code.length < 6)} onClick={begin}>
@@ -178,17 +263,18 @@ export default function FlippyCardsPage() {
             {mode === 'join' ? (
               <p className="font-extrabold">Kamu akan bermain di arena pilihan host.</p>
             ) : (
-              <ArenaPicker value={setup.arena} onChange={(arena) => patch({ arena })} />
+              <ArenaPicker value={setup.arena} rollKey={arenaRoll} onChange={(arena) => patch({ arena })} onRandom={rollArena} />
             )}
             <fieldset>
-              <legend className="fc-label mb-1">Grafik arena 3D</legend>
+              <legend className="fc-label mb-1">Kualitas grafis</legend>
               <div className="fc-chips">
-                {['auto', 'full', 'lite', 'off'].map((value) => (
+                {QUALITY_CHOICES.map((value) => (
                   <button key={value} type="button" {...chip(gfx === value)} onClick={() => { setGfx(value); saveQuality(value) }}>
-                    {value === 'auto' ? 'Otomatis' : QUALITY_LABELS[value]}
+                    {QUALITY_LABELS[value]}
                   </button>
                 ))}
               </div>
+              <p className="mt-1 text-xs font-medium text-plum-500">{QUALITY_HINTS[gfx]}</p>
             </fieldset>
           </section>
         </div>

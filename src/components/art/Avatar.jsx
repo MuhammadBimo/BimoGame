@@ -1,6 +1,6 @@
 // Avatar jelly orisinal. Warna dan wajah dasar ditentukan dari nama,
 // sehingga sama di semua perangkat. `mood` membuatnya bergerak dan berekspresi.
-import { useId } from 'react'
+import { memo, useId } from 'react'
 import './avatar.css'
 
 // 10 warna berbeda jauh; tiap kursi (variant 0-9) juga punya aksesori sendiri
@@ -126,7 +126,8 @@ function Face({ mood, seed }) {
 }
 
 // viewBox sengaja diberi ruang di atas, supaya aksesori dan lompatan tidak terpotong.
-export function Avatar({ name, mood, variant, className = 'size-12' }) {
+// memo: props selalu primitif; meja di-render ulang sering selama animasi, avatar jarang berubah
+export const Avatar = memo(function Avatar({ name, mood, variant, className = 'size-12' }) {
   const id = useId()
   const seed = avatarSeed(name)
   const base = COLORS[(variant ?? seed) % COLORS.length]
@@ -161,4 +162,4 @@ export function Avatar({ name, mood, variant, className = 'size-12' }) {
       </g>
     </svg>
   )
-}
+})

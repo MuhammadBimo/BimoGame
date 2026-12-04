@@ -13,17 +13,39 @@
     background-color: var(--color-cream-100);
     color: var(--color-plum-800);
     font-family: var(--font-body);
+    font-weight: 500;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'ss01', 'cv11';
   }
 
   h1, h2, h3 {
     font-family: var(--font-display);
-    line-height: 1.2;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
+
+  /* utility font-display (Bricolage) perlu bobot tebal; font-heading (Outfit) setengah tebal */
+  .font-display { font-weight: 800; letter-spacing: -0.015em; }
+  .font-heading { font-weight: 700; letter-spacing: -0.005em; }
+  input, button, select, textarea { font: inherit; }
 
   :focus-visible {
     outline: 3px solid var(--color-peri-600);
     outline-offset: 3px;
   }
 }
+
+/* Grafik "Efek dikurangi": hiasan yang terus bergerak berhenti, partikel tidak tampil.
+   Animasi yang memberi informasi (kartu terbang, giliran, timer) tetap ada. */
+[data-fx='reduced'] .burst-bit,
+[data-fx='reduced'] .pile-impact,
+[data-fx='reduced'] .jelly-pals,
+[data-fx='reduced'] .arena-flash { display: none; }
+[data-fx='reduced'] .hub-float > div,
+[data-fx='reduced'] .hub-stars,
+[data-fx='reduced'] .seat-turn::before { animation: none; }
+[data-fx='reduced'] .color-wave::after { display: none; }

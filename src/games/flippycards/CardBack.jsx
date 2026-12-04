@@ -30,7 +30,7 @@ export function CardBack({ className = 'w-24', style, title = true }) {
       <Jelly x={60} y={58} color="#c9b6f2" />
       <Jelly x={60} y={124} color="#a98fd6" />
       {title && (
-      <text x="60" y="97" textAnchor="middle" fontFamily="var(--font-display)" fontSize="15.500" fill="#fff" stroke="#2c1234" strokeWidth="3.500" paintOrder="stroke">FlippyCards</text>
+      <text x="60" y="97" textAnchor="middle" fontFamily="var(--font-card)" fontWeight="800" fontSize="15.500" fill="#fff" stroke="#2c1234" strokeWidth="3.500" paintOrder="stroke">FlippyCards</text>
       )}
       <path d="M13 56V24c0-7 4-11 11-11h72c5 0 9 2 11 5C72 22 34 32 13 56Z" fill="#fff" opacity="0.2" />
     </svg>

@@ -51,7 +51,7 @@ export function Lobby({ snapshot, game, run, busy, onLeave }) {
     <div className="grid gap-6 lg:grid-cols-[20rem_1fr] lg:items-start">
       <section aria-labelledby="kode" className="flex flex-col items-center gap-3 rounded-jelly border-[3px] border-plum-800 bg-peri-100 p-6 text-center shadow-lip">
         <h2 id="kode" className="text-base">Kode room {game.name}</h2>
-        <p data-testid="room-code" className="font-display text-4xl tracking-[0.18em]">{room.code}</p>
+        <p data-testid="room-code" className="font-heading text-4xl font-extrabold tracking-[0.18em]">{room.code}</p>
         <div className="flex flex-wrap justify-center gap-3">
           <Button size="sm" variant="cream" icon={Copy} onClick={() => copy(room.code, 'Kode tersalin')}>Salin kode</Button>
           <Button size="sm" variant="cream" icon={Copy} onClick={() => copy(`${location.origin}/room/${room.code}`, 'Tautan tersalin')}>Salin tautan</Button>
@@ -110,7 +110,7 @@ export function Lobby({ snapshot, game, run, busy, onLeave }) {
           ) : (
             <>
               <p className="mb-2 font-extrabold">Arena{isHost ? '' : ' (dipilih host)'}</p>
-              <ArenaPicker value={room.arena} disabled={!isHost || busy} compact onChange={(arena) => run('set_arena', { p_arena: arena })} />
+              <ArenaPicker value={room.arena} rollKey={room.arenaRoll ?? 0} disabled={!isHost || busy} compact onChange={(arena) => run('set_arena', { p_arena: arena })} onRandom={() => run('set_arena', { p_arena: 'random' })} />
             </>
           )}
         </section>
@@ -118,7 +118,7 @@ export function Lobby({ snapshot, game, run, busy, onLeave }) {
         <fieldset className="flex flex-wrap items-center justify-center gap-2">
           <legend className="mx-auto mb-2 font-extrabold">Waktu tiap giliran{isHost ? '' : ' (diatur host)'}</legend>
           {TURN_CHOICES.map((seconds) => (
-            <button key={seconds} type="button" disabled={!isHost || busy} aria-pressed={room.turnSeconds === seconds} onClick={() => run('set_turn_seconds', { p_seconds: seconds })} className={`press min-h-11 rounded-full border-[3px] border-plum-800 px-4 font-display text-sm disabled:cursor-default ${room.turnSeconds === seconds ? 'bg-sakura-300' : 'bg-cream-50'}`}>
+            <button key={seconds} type="button" disabled={!isHost || busy} aria-pressed={room.turnSeconds === seconds} onClick={() => run('set_turn_seconds', { p_seconds: seconds })} className={`press min-h-11 rounded-full border-[3px] border-plum-800 px-4 font-heading font-bold text-sm disabled:cursor-default ${room.turnSeconds === seconds ? 'bg-sakura-300' : 'bg-cream-50'}`}>
               {seconds} dtk
             </button>
           ))}

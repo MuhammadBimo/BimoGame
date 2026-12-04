@@ -20,7 +20,10 @@ export function loadSetup() {
     saved = {}
   }
   const look = saved.look ?? 0
-  return { nickname: loadNickname(), look, total: 4, turnSeconds: 30, arena: 'sakura', maxPlayers: 10, ...saved, bots: rollBots(look) }
+  const setup = { nickname: loadNickname(), look, total: 4, turnSeconds: 30, arena: 'sakura', maxPlayers: 10, ...saved, bots: rollBots(look) }
+  // versi lama menyimpan 'random'; sekarang acak langsung diundi lewat roulette
+  if (setup.arena === 'random') setup.arena = 'sakura'
+  return setup
 }
 
 export function saveSetup({ bots: _bots, nickname: _nickname, ...rest }) {

@@ -1,9 +1,9 @@
 // Lingkungan 3D di belakang kartu. Tidak menerima klik; kartu, kursi, dan tombol tetap DOM.
 // Dirender di Web Worker (OffscreenCanvas) bila tersedia, supaya halaman tetap mulus saat arena dimuat.
-import fontUrl from '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2?url'
+import fontUrl from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url'
 import { useEffect, useRef, useState } from 'react'
 import { getArena } from './index'
-import { useGfxQuality } from './quality'
+import { reportSlow, useGfxQuality } from './quality'
 import './arena3d.css'
 
 const canWorker = typeof Worker !== 'undefined' && typeof HTMLCanvasElement !== 'undefined' && 'transferControlToOffscreen' in HTMLCanvasElement.prototype
@@ -12,7 +12,10 @@ const canWorker = typeof Worker !== 'undefined' && typeof HTMLCanvasElement !== 
 function workerStage(canvas, init, onReady) {
   const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })
   const offscreen = canvas.transferControlToOffscreen()
-  worker.onmessage = ({ data }) => data.type === 'ready' && onReady()
+  worker.onmessage = ({ data }) => {
+    if (data.type === 'ready') onReady()
+    if (data.type === 'slow') reportSlow()
+  }
   worker.postMessage({ type: 'init', canvas: offscreen, font: fontUrl, ...init }, [offscreen])
   return {
     send: (message) => worker.postMessage(message),
@@ -40,7 +43,7 @@ function mainStage(canvas, init, onReady) {
     stage.resize(init.width, init.height)
     pending.splice(0).forEach(handle)
     stage.render(0, 0)
-    stop = loop.startLoop(stage, { isVisible: () => visible, raf: requestAnimationFrame, caf: cancelAnimationFrame })
+    stop = loop.startLoop(stage, { isVisible: () => visible, raf: requestAnimationFrame, caf: cancelAnimationFrame, onSlow: reportSlow })
     onReady()
   }).catch(() => {}) // WebGL tidak tersedia: latar dan meja CSS tetap tampil
   function handle(message) {
@@ -59,8 +62,12 @@ function mainStage(canvas, init, onReady) {
   }
 }
 
-export function ArenaStage({ arena, tint, colorKey, burst = 0, className = '' }) {
+export function ArenaStage({ arena, tint, colorKey, burst = 0, className = '', onReady }) {
   const box = useRef(null)
+  const readyRef = useRef(onReady)
+  useEffect(() => {
+    readyRef.current = onReady
+  })
   const stage = useRef(null)
   const [ready, setReady] = useState(false)
   const quality = useGfxQuality()
@@ -74,7 +81,10 @@ export function ArenaStage({ arena, tint, colorKey, burst = 0, className = '' })
     const init = { arena, quality, dpr: window.devicePixelRatio || 1, width: host.clientWidth || 1, height: host.clientHeight || 1 }
     let created
     try {
-      created = (canWorker ? workerStage : mainStage)(canvas, init, () => setReady(true))
+      created = (canWorker ? workerStage : mainStage)(canvas, init, () => {
+        setReady(true)
+        readyRef.current?.()
+      })
     } catch {
       return () => canvas.remove()
     }

@@ -8,7 +8,9 @@
   border: 3px solid var(--color-plum-800);
   border-radius: 999px;
   color: var(--color-plum-900);
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
+  font-weight: 750;
+  letter-spacing: -0.005em;
   text-align: center;
   cursor: pointer;
   user-select: none;
@@ -157,7 +159,8 @@ dialog.modal.modal-wide {
   background: #fff;
   padding: 2px 10px;
   color: #46234f;
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
+  font-weight: 700;
   font-size: 0.75rem;
   white-space: nowrap;
   animation: bubble-pop 360ms var(--ease-spring);

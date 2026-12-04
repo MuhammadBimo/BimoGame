@@ -102,8 +102,25 @@
   position: absolute;
   inset: 45% 0 auto;
   text-align: center;
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
+  font-weight: 800;
   font-size: 13.5cqw;
   color: #fff;
-  text-shadow: 0 0 3px #2c1234, 0 2px 0 #2c1234;
+  text-shadow: 0 1px 0 #2c1234;
+}
+
+/* kartu yang dibagikan: naik melengkung, berputar, lalu mengecil masuk ke pemain */
+.deal-card {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation-name: deal-card;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+@keyframes deal-card {
+  0% { opacity: 0; transform: perspective(900px) translate(0, -22px) rotateX(34deg); }
+  3% { opacity: 1; }
+  50% { transform: perspective(900px) translate(calc(var(--x) * 0.5), var(--peak)) rotate(calc(var(--rot) * 0.5)) rotateY(55deg) rotateX(40deg) scale(var(--s)); }
+  88% { opacity: 1; }
+  100% { opacity: 0; transform: perspective(900px) translate(var(--x), var(--y)) rotate(var(--rot)) scale(0.6); }
 }

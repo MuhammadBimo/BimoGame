@@ -1,5 +1,6 @@
 import { Megaphone, SkipForward, WifiOff } from 'lucide-react'
 import { ArenaStage } from '@/arenas/ArenaStage'
+import { useGfxQuality } from '@/arenas/quality'
 import { getArena } from '@/arenas/index'
 import { motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -14,6 +15,7 @@ import { Finale, FINALE_MS } from './Finale'
 import { Flippy } from './Flippy'
 import { JellySwap, SWAP_MS } from './JellySwap'
 import { Opening } from './Opening'
+import { ComboTray } from './ComboTray'
 import { cardLabel, COLORS, comboFor, HAND_SIZE, isPlayable, parseCard, sortHand, tiltOf } from './rules'
 import { finalMood, rankPlayers } from './standings'
 import { Ranking } from './Ranking'
@@ -55,7 +57,7 @@ function seatPosition(i, total, width) {
   return { left: `${50 + ((i % columns) - (inRow - 1) / 2) * (100 / columns)}%`, top: `${94 + row * 74}px` }
 }
 
-export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume = false }) {
+export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume = false, arenaWait = 9000 }) {
   const { you, players, game, canCall, stats } = snapshot
   const arena = getArena(snapshot.arena)
   useEffect(() => audioManager.prefer(arena.track), [arena.track])
@@ -68,12 +70,16 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
     '--table-rim-shadow': arena.table.rimShadow,
   }
   const [choice, setChoice] = useState(null) // { code, step: 'combo' | 'color', cards }
+  const [trayFrom, setTrayFrom] = useState(() => new Map()) // posisi kartu di tangan saat masuk baki
+  const [backFrom, setBackFrom] = useState({}) // posisi awal kartu yang kembali dari baki ke tangan
+  const [hidden, setHidden] = useState({ hand: null, cards: [] }) // kartu yang sedang dilempar
   const stage = useRef(null)
+  const handBox = useRef(null)
   const anchors = useRef(new Map())
   const thrownRef = useRef(null)
   const width = useWidth(stage)
   const narrow = width < 640
-  const { flights, pile, burst } = useTableEffects({ game, players, stage, anchors, thrownRef })
+  const { flights, pile, burst, impact } = useTableEffects({ game, players, stage, anchors, thrownRef })
   const anchor = useCallback(
     (key) => (element) => {
       if (element) anchors.current.set(key, element)
@@ -116,6 +122,19 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
   const [deal, setDeal] = useState(null) // { targets, counts }
   // masuk lagi di tengah permainan: pembukaan tidak diulang
   const [opening, setOpening] = useState(!resume)
+  // Arena 3D disiapkan dulu sebelum kartu dikocok: memuat arena memenuhi GPU, dan bila bersamaan
+  // dengan animasi bagi kartu, animasinya patah-patah. Batas tunggu: online lebih pendek (timer server).
+  const gfx = useGfxQuality()
+  const [arenaReady, setArenaReady] = useState(false)
+  const [waited, setWaited] = useState(false)
+  useEffect(() => {
+    if (!opening) return
+    const timer = setTimeout(() => setWaited(true), arenaWait)
+    return () => clearTimeout(timer)
+    // hanya sekali saat ronde dimulai
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const stageReady = gfx === 'off' || arenaReady || waited
   useEffect(() => {
     if (resume) {
       onOpened()
@@ -136,7 +155,15 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
     // hanya saat arena pertama tampil (komponen di-remount tiap ronde)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  const onDealt = useCallback((id) => setDeal((d) => ({ ...d, counts: { ...d.counts, [id]: (d.counts[id] ?? 0) + 1 } })), [])
+  const onDealt = useCallback(
+    (ids) =>
+      setDeal((d) => {
+        const counts = { ...d.counts }
+        for (const id of ids) counts[id] = (counts[id] ?? 0) + 1
+        return { ...d, counts }
+      }),
+    [],
+  )
   const finishOpening = () => {
     setOpening(false)
     onOpened()
@@ -201,15 +228,35 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
     return ok
   }
 
+  // pusat kartu di layar (koordinat viewport)
+  const rectOf = (code) => {
+    const box = stage.current.querySelector(`[data-card="${code}"]`)?.getBoundingClientRect()
+    return box && { x: box.left + box.width / 2, y: box.top + box.height / 2, w: box.width }
+  }
+
   const throwCards = (cards, chosen, target) => {
     setChoice(null)
     const origin = stage.current.getBoundingClientRect()
     thrownRef.current = {}
     for (const card of cards) {
-      const box = stage.current.querySelector(`[data-card="${card}"]`)?.getBoundingClientRect()
-      if (box) thrownRef.current[card] = { x: box.left + box.width / 2 - origin.left, y: box.top + box.height / 2 - origin.top }
+      const box = rectOf(card)
+      if (box) thrownRef.current[card] = { x: box.x - origin.left, y: box.y - origin.top }
     }
-    command('play', { cards, color: chosen, target })
+    // sembunyikan sampai tangan berubah (online: tunggu server), supaya tidak berkedip kembali ke tangan
+    if (command('play', { cards, color: chosen, target })) setHidden({ hand: game.hand.join(), cards })
+  }
+
+  // kartu yang kembali ke tangan mulai dari posisinya di baki
+  const sendBack = (codes) => {
+    const box = handBox.current.getBoundingClientRect()
+    const baseX = box.left + box.width / 2
+    const baseY = box.bottom - (cardWidth * 1.467) / 2
+    const next = {}
+    for (const code of codes) {
+      const from = rectOf(code)
+      if (from) next[code] = { x: from.x - baseX, y: from.y - baseY, scale: from.w / cardWidth, opacity: 1, rotateY: 0 }
+    }
+    setBackFrom(next)
   }
 
   const pick = (code) => {
@@ -217,7 +264,10 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
     if (parseCard(code).kind === 'swap') return setChoice({ step: 'target', cards: [code] })
     if (parseCard(code).isWild) return setChoice({ step: 'color', cards: [code] })
     const combo = game.drawnCard ? [code] : comboFor(code, game.hand)
-    if (combo.length > 1) return setChoice({ step: 'combo', anchor: code, options: combo, cards: [code] })
+    if (combo.length > 1) {
+      setTrayFrom(new Map([[code, rectOf(code)]]))
+      return setChoice({ step: 'combo', anchor: code, options: combo, cards: [code] })
+    }
     throwCards([code])
   }
 
@@ -229,8 +279,15 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
     if (code === comboing.anchor) return
     audioManager.sfx('select')
     const others = comboing.cards.filter((c) => c !== comboing.anchor)
-    const next = others.includes(code) ? others.filter((c) => c !== code) : [...others, code]
+    const removing = others.includes(code)
+    if (removing) sendBack([code])
+    else setTrayFrom((map) => new Map(map).set(code, rectOf(code)))
+    const next = removing ? others.filter((c) => c !== code) : [...others, code]
     setChoice({ ...comboing, cards: [...next, comboing.anchor] }) // kartu yang diklik pertama tetap paling atas
+  }
+  const cancelCombo = () => {
+    sendBack(comboing.cards)
+    setChoice(null)
   }
 
   // Color Shift / Burst: gelombang warna di arena dan sorot 3D
@@ -242,15 +299,16 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
     if (!special || waveSeen.current === special) return
     waveSeen.current = special
     const start = setTimeout(() => setWave({ id: special, burst: topKind === 'burst' }), 380)
-    const stop = setTimeout(() => setWave(null), 1900)
+    const stop = setTimeout(() => setWave(null), 2300)
     return () => {
       clearTimeout(start)
       clearTimeout(stop)
     }
   }, [special, topKind])
 
-  const hand = opening || inSwap(you) ? [] : sortHand(game.hand)
   const cardWidth = narrow ? 68 : 94
+  const away = new Set([...(comboing?.cards ?? []), ...(hidden.hand === game.hand.join() ? hidden.cards : [])])
+  const hand = opening || inSwap(you) ? [] : sortHand(game.hand).filter((code) => !away.has(code))
   // sisakan ruang di kiri-kanan untuk karakter dan tombol
   const sideRoom = narrow ? 50 : 330
   const spacing = hand.length > 1 ? Math.min(cardWidth * 0.8, (width - cardWidth - sideRoom) / (hand.length - 1)) : 0
@@ -260,13 +318,18 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
     <>
     <div className="arena-row">
     <div ref={stage} data-arena={arena.id} style={arenaStyle} className={`arena fc-world ${flippy ? 'shake' : ''} ${opening || finale ? 'cinematic' : ''}`}>
-      <ArenaStage arena={arena.id} tint={color.main} colorKey={game.color} burst={wave ? wave.id : 0} />
+      <ArenaStage arena={arena.id} tint={color.main} colorKey={game.color} burst={wave ? wave.id : 0} onReady={() => setArenaReady(true)} />
       {wave && <span key={wave.id} aria-hidden="true" className={`color-wave ${wave.burst ? 'is-burst' : ''}`} style={{ '--wave': color.main }} />}
-      {wave?.burst && Array.from({ length: 26 }, (_, i) => {
-        const a = (i / 26) * Math.PI * 2
-        const d = 140 + (i % 4) * 55
-        return <i key={`${wave.id}-${i}`} aria-hidden="true" className="burst-bit" style={{ '--x': `${Math.cos(a) * d}px`, '--y': `${Math.sin(a) * d * 0.7}px`, '--c': Object.values(COLORS)[i % 4].main }} />
+      {/* partikel berekor: Shift satu warna, Burst pelangi; tiap ekor menghadap arah terbangnya */}
+      {wave && Array.from({ length: wave.burst ? 26 : 16 }, (_, i) => {
+        const n = wave.burst ? 26 : 16
+        const a = (i / n) * Math.PI * 2 + (i % 2) * 0.2
+        const d = 150 + (i % 4) * 55
+        const x = Math.cos(a) * d
+        const y = Math.sin(a) * d * 0.7
+        return <i key={`${wave.id}-${i}`} aria-hidden="true" className="burst-bit" style={{ '--x': `${x}px`, '--y': `${y}px`, '--a': `${Math.atan2(y, x)}rad`, '--w': '34px', '--h': '6px', '--c': wave.burst ? Object.values(COLORS)[i % 4].main : color.main }} />
       })}
+      <span aria-hidden="true" className="arena-atmo" style={{ '--atmo': color.main }} />
       <div aria-hidden="true" className="arena-table" />
 
       <p className="arena-chip absolute left-3 top-3 z-10 flex items-center gap-1.5">
@@ -305,7 +368,7 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
               {reactions[player.id] && <span className="reaction-bubble absolute -top-3 z-20">{reactions[player.id].text}</span>}
               {player.called && !reactions[player.id] && <span className="absolute -top-2 rounded-full bg-sakura-300 px-2 text-[11px] font-extrabold text-plum-900">FLIP!</span>}
               {!finished && !opening && player.cardCount === 1 && !player.called && (
-                <button type="button" onClick={() => { audioManager.sfx('caught'); command('catch', { target: player.id }) }} className="press absolute top-1/2 z-20 -translate-y-1/2 whitespace-nowrap rounded-full border-2 border-plum-800 bg-sakura-300 px-2 py-1 font-display text-[11px] text-plum-900 shadow-lip-sm">Tangkap!</button>
+                <button type="button" onClick={() => { audioManager.sfx('caught'); command('catch', { target: player.id }) }} className="press absolute top-1/2 z-20 -translate-y-1/2 whitespace-nowrap rounded-full border-2 border-plum-800 bg-sakura-300 px-2 py-1 font-heading text-[11px] text-plum-900 shadow-lip-sm">Tangkap!</button>
               )}
             </li>
           )
@@ -328,8 +391,9 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
             <span ref={anchor('deck')} className="relative block"><CardBack style={{ width: cardWidth }} /></span>
           </motion.button>
           <span ref={anchor('discard')} className={`relative block ${opening ? 'opacity-0' : ''}`} style={{ width: cardWidth, height: cardWidth * 1.467 }}>
+            {impact > 0 && <span key={impact} aria-hidden="true" className="pile-impact" />}
             {pile.map((code) => (
-              <span key={code} className="absolute inset-0" style={{ rotate: `${tiltOf(code)}deg` }}>
+              <span key={code} className="pile-card absolute inset-0" style={{ rotate: `${tiltOf(code)}deg` }}>
                 <Card code={code} width={cardWidth} />
               </span>
             ))}
@@ -337,15 +401,11 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
         </div>
       </div>
 
-      <div className={`absolute inset-x-0 ${narrow ? 'top-[63%]' : 'top-[60%]'} z-10 flex flex-col items-center gap-0.5 px-3 text-center ${opening ? 'invisible' : ''}`}>
+      <div className={`absolute inset-x-0 ${comboing ? (narrow ? "top-[54%]" : "top-[52%]") : narrow ? "top-[63%]" : "top-[60%]"} z-10 flex flex-col items-center gap-0.5 px-3 text-center ${opening ? 'invisible' : ''}`}>
         {comboing ? (
-          <motion.div className="combo-bar" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
-            <span className="text-sm font-extrabold">Combo: pilih kartu angka {parseCard(comboing.anchor).kind} lainnya</span>
-            <Button size="sm" variant="matcha" onClick={() => throwCards(comboing.cards)}>Lempar {comboing.cards.length}</Button>
-            <button type="button" onClick={() => setChoice(null)} className="press min-h-11 px-2 font-extrabold underline">Batal</button>
-          </motion.div>
+          <ComboTray combo={comboing} fromRects={trayFrom} width={narrow ? 40 : 54} onRemove={toggleCombo} onCancel={cancelCombo} onThrow={() => throwCards(comboing.cards)} />
         ) : (
-          <p role="status" className={`arena-chip font-display ${myTurn ? '!bg-sakura-300 text-plum-900' : ''}`}>
+          <p role="status" className={`arena-chip ${myTurn ? '!bg-sakura-300 text-plum-900' : ''}`}>
             {finished ? 'Selesai' : opening ? 'Bersiap…' : myTurn ? 'Giliranmu!' : `Giliran ${turnName}`}
           </p>
         )}
@@ -369,7 +429,7 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
         <span className="arena-chip !bg-sakura-300 !text-plum-900">{me.nickname} · {opening ? (deal?.counts[you] ?? 0) : me.cardCount}</span>
       </div>
 
-      <section aria-label="Kartumu" className="absolute inset-x-0 bottom-4 z-10 h-36 max-sm:h-28">
+      <section ref={handBox} aria-label="Kartumu" className="absolute inset-x-0 bottom-4 z-10 h-36 max-sm:h-28">
         <span ref={anchor(you)} className="absolute bottom-10 left-1/2" />
         {opening && Array.from({ length: deal?.counts[you] ?? 0 }, (_, i) => {
           const offset = i - (HAND_SIZE - 1) / 2
@@ -382,7 +442,6 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
         {hand.map((code, i) => {
           const playable = !opening && myTurn && isPlayable(code, game)
           const candidate = comboing?.options.includes(code)
-          const picked = comboing?.cards.includes(code)
           const offset = i - middle
           const lift = Math.min(offset * offset * 1.5, 24)
           return (
@@ -394,17 +453,16 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
               data-playable={playable ? 'true' : undefined}
               aria-label={cardLabel(code)}
               aria-disabled={!playable}
-              aria-pressed={comboing ? Boolean(picked) : undefined}
+              aria-pressed={comboing ? false : undefined}
               onClick={() => (comboing ? candidate && toggleCombo(code) : playable && pick(code))}
-              className={`absolute bottom-0 left-1/2 rounded-xl ${comboing ? (picked ? 'combo-picked cursor-pointer' : candidate ? 'combo-candidate cursor-pointer' : 'dimmed') : playable ? 'playable cursor-pointer' : 'cursor-default'} ${!comboing && myTurn && !playable ? 'dimmed' : ''}`}
+              className={`absolute bottom-0 left-1/2 rounded-xl ${comboing ? (candidate ? 'combo-candidate cursor-pointer' : 'combo-muted') : playable ? 'playable cursor-pointer' : 'cursor-default'} ${!comboing && myTurn && !playable ? 'dimmed' : ''}`}
               style={{ marginLeft: -cardWidth / 2, transformOrigin: '50% 120%' }}
-              initial={{ opacity: 0, y: -40, rotateY: 180 }}
-              animate={{ opacity: 1, rotateY: 0, x: offset * spacing, y: lift - (picked ? 30 : candidate ? 16 : playable ? 12 : 0), rotate: offset * Math.min(4, 34 / hand.length) }}
+              initial={backFrom[code] ?? { opacity: 0, y: -40, rotateY: 180 }}
+              animate={{ opacity: 1, scale: 1, rotateY: 0, x: offset * spacing, y: lift - (candidate ? 16 : playable ? 12 : 0), rotate: offset * Math.min(4, 34 / hand.length) }}
               whileHover={{ y: lift - 34, scale: 1.1, zIndex: 20 }}
               transition={{ type: 'spring', stiffness: 380, damping: 26 }}
             >
               <Card code={code} width={cardWidth} />
-              {picked && <span className="combo-badge">{comboing.cards.indexOf(code) + 1}</span>}
             </motion.button>
           )
         })}
@@ -413,7 +471,13 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
       <Flights flights={flights} width={cardWidth} />
       <Burst burst={burst} />
       {swapping?.spots && <JellySwap from={swapping.spots[0]} to={swapping.spots[1]} />}
-      {opening && deal && <Opening targets={deal.targets} discard={deal.discard} topCard={game.top} firstName={turnName === me.nickname ? 'Kamu' : turnName} handSize={HAND_SIZE} cardWidth={cardWidth} onDealt={onDealt} onDone={finishOpening} />}
+      {opening && !stageReady && (
+        <div className="arena-loading" role="status">
+          <span className="arena-loading-spinner" aria-hidden="true" />
+          Menyiapkan arena {arena.name}…
+        </div>
+      )}
+      {opening && deal && stageReady && <Opening targets={deal.targets} discard={deal.discard} topCard={game.top} firstName={turnName === me.nickname ? 'Kamu' : turnName} handSize={HAND_SIZE} cardWidth={cardWidth} onDealt={onDealt} onDone={finishOpening} />}
       {finale && !celebrate && <Finale name={players.find((p) => p.id === game.winner)?.nickname} variant={players.find((p) => p.id === game.winner)?.variant} at={finale} />}
       {flippy && !finished && <Flippy key={flippy.key} name={flippy.name} you={flippy.id === you} />}
 

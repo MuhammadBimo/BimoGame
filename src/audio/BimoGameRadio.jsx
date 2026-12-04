@@ -36,7 +36,7 @@ export function BimoGameRadio() {
       {open && (
         <section aria-label="BimoGame Radio" className="page-enter absolute right-0 top-1/2 z-50 mt-6 w-72 rounded-3xl border-[3px] border-plum-800 bg-cream-50 p-4 shadow-lip max-sm:fixed max-sm:inset-x-3 max-sm:top-[4.5rem] max-sm:mt-0 max-sm:w-auto">
           <div className="flex items-center justify-between gap-2">
-            <p className="font-display text-sm">BimoGame Radio</p>
+            <p className="font-heading text-sm">BimoGame Radio</p>
             <button type="button" onClick={() => setOpen(false)} aria-label="Kecilkan radio" className="press grid size-9 place-items-center rounded-full"><ChevronDown className="size-5" /></button>
           </div>
           <p className="truncate text-sm font-extrabold">{playing ? 'Memutar: ' : 'Berhenti: '}{title}</p>

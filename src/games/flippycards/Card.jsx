@@ -73,7 +73,7 @@ function Symbol({ kind, fill, edge }) {
 
 // Angka timbul: lapisan sisi (ekstrusi), badan bergradasi, lalu kilap tipis.
 function Extruded({ x, y, size, text, fill, edge }) {
-  const props = { x, y, textAnchor: 'middle', fontFamily: 'var(--font-display)', fontSize: size, strokeLinejoin: 'round' }
+  const props = { x, y, textAnchor: 'middle', fontFamily: 'var(--font-card)', fontWeight: 800, fontSize: size, strokeLinejoin: 'round' }
   return (
     <g>
       <text {...props} y={y + 6} fill="#2c1234" opacity="0.2">{text}</text>

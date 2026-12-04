@@ -115,6 +115,113 @@ function disposeTree(root) {
   })
 }
 
+/**
+ * Event Color Shift di 3D: pilar energi di tengah meja, dua gelombang kejut di permukaan meja,
+ * partikel berekor yang berputar keluar, lalu atmosfer (cahaya langit + kabut) tetap condong ke warna itu.
+ * Semua dibuat di awal dan ikut dikompilasi, jadi saat terjadi tidak ada jeda kompilasi shader.
+ */
+function createShiftFx(THREE, scene, y, radius) {
+  const group = new THREE.Group()
+  group.position.y = y + 0.02
+  scene.add(group)
+  // normal: warna tetap pekat di arena terang (additive memudar jadi putih); cincin tetap additive supaya bersinar
+  const additive = (opacity = 0, glow = false) => new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity, blending: glow ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
+
+  const rings = [0, 1].map(() => {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 64, 1), additive(0, true))
+    ring.rotation.x = -Math.PI / 2
+    group.add(ring)
+    return ring
+  })
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1, 48), additive())
+  disc.rotation.x = -Math.PI / 2
+  group.add(disc)
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.34, 2.4, 24, 1, true), additive())
+  pillar.position.y = 1.2
+  group.add(pillar)
+
+  const COUNT = 48
+  const positions = new Float32Array(COUNT * 3)
+  const seeds = Array.from({ length: COUNT }, (_, i) => ({ angle: (i / COUNT) * Math.PI * 2, speed: 0.6 + ((i * 37) % 11) / 11, lift: 0.3 + ((i * 53) % 7) / 7 }))
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  const sparkMat = new THREE.PointsMaterial({ color: '#ffffff', size: 0.07, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })
+  const sparks = new THREE.Points(geo, sparkMat)
+  group.add(sparks)
+  // ekor: titik kedua yang sedikit tertinggal
+  const trail = new THREE.Points(geo.clone(), sparkMat.clone())
+  trail.material.size = 0.045
+  group.add(trail)
+
+  const hemi = new THREE.HemisphereLight('#ffffff', '#000000', 0)
+  scene.add(hemi)
+  const fogBase = scene.fog?.color.clone()
+  const WHITE = new THREE.Color('#ffffff')
+  const color = new THREE.Color('#ffffff')
+  let age = 99
+  let mood = 0 // seberapa kuat atmosfer condong ke warna aktif (bertahan)
+
+  const place = (points, t) => {
+    const arr = points.geometry.attributes.position.array
+    seeds.forEach((p, i) => {
+      const r = Math.min(radius * 2.2, t * p.speed * radius * 1.6)
+      const a = p.angle + t * 2.2 * (i % 2 ? 1 : -1)
+      arr[i * 3] = Math.cos(a) * r
+      arr[i * 3 + 1] = Math.sin(Math.min(1, t * 1.4) * Math.PI) * p.lift * 0.9
+      arr[i * 3 + 2] = Math.sin(a) * r
+    })
+    points.geometry.attributes.position.needsUpdate = true
+  }
+
+  return {
+    fire(hex, strong) {
+      color.set(hex)
+      age = 0
+      mood = strong ? 1 : 0.8
+    },
+    setColor(hex) {
+      color.set(hex)
+    },
+    update(dt) {
+      age += dt
+      const t = age
+      const live = t < 2.2
+      group.visible = live
+      if (live) {
+        const fade = (start, len) => Math.max(0, 1 - (t - start) / len)
+        // pilar: menyala cepat lalu memudar ke atas
+        pillar.material.color.copy(color)
+        pillar.material.opacity = (t < 0.15 ? t / 0.15 : fade(0.15, 0.9)) * 0.75
+        pillar.scale.set(1 + t * 0.8, 0.4 + Math.min(1, t * 3), 1 + t * 0.8)
+        // genangan cahaya di permukaan meja
+        disc.material.color.copy(color)
+        disc.material.opacity = fade(0.2, 1.3) * 0.7
+        disc.scale.setScalar(0.3 + Math.min(1, t * 1.6) * radius * 1.3)
+        rings.forEach((ring, i) => {
+          const local = t - i * 0.22
+          ring.visible = local > 0
+          const k = Math.max(0, local)
+          ring.material.color.copy(color)
+          ring.material.opacity = Math.max(0, 1 - k / 1.2) * 0.95
+          ring.scale.setScalar(0.1 + k * radius * 2.6)
+        })
+        sparkMat.color.copy(color).lerp(WHITE, 0.35)
+        sparkMat.opacity = t < 0.1 ? 1 : fade(0.6, 1.4)
+        trail.material.color.copy(color)
+        trail.material.opacity = sparkMat.opacity * 0.6
+        place(sparks, t)
+        place(trail, Math.max(0, t - 0.07))
+      }
+      // atmosfer: lonjakan saat event, lalu menetap lembut di warna aktif
+      mood = Math.max(0.35, mood - dt * 0.45)
+      hemi.color.copy(color)
+      hemi.groundColor.copy(color).multiplyScalar(0.25)
+      hemi.intensity = (live ? Math.max(0, 1 - t / 1.6) * 2.2 : 0) + mood * 0.7
+      if (fogBase) scene.fog.color.copy(fogBase).lerp(color, mood * 0.35)
+    },
+  }
+}
+
 /** Membangun arena. Mengembalikan { render(t, dt), resize(w, h), setTint(hex, pulse, key), dispose() }. */
 export function createStage({ canvas, build, quality, dpr = 1 }) {
   const settings = SETTINGS[quality] ?? SETTINGS.lite
@@ -165,6 +272,7 @@ export function createStage({ canvas, build, quality, dpr = 1 }) {
   scene.add(accent)
   const tint = { color: new THREE.Color('#ffffff'), level: 0, pulse: 0 }
   const table = { activeColor: null }
+  const shift = createShiftFx(THREE, scene, tableY, radius)
 
   let composer = null
   let bloom = null
@@ -201,12 +309,17 @@ export function createStage({ canvas, build, quality, dpr = 1 }) {
       tint.color.set(hex)
       if (key) table.activeColor = COLOR_KEYS[key] ?? null
       tint.level = 1
-      if (pulse) tint.pulse = 1
+      shift.setColor(hex)
+      if (pulse) {
+        tint.pulse = 1
+        shift.fire(hex, key === 'x')
+      }
     },
     render(t, dt) {
       tint.pulse = Math.max(0, tint.pulse - dt * 1.4)
       accent.color.copy(tint.color)
       accent.intensity = tint.level * 2 + tint.pulse * 14
+      shift.update(dt)
       arena.update?.(dt, t, camera, table)
       if (composer) composer.render(dt)
       else renderer.render(scene, camera)

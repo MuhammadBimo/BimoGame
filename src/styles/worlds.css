@@ -1,12 +1,7 @@
 /* Tiap game punya dunia tipografi sendiri. Utility font-display Tailwind ikut berubah. */
 .fc-world {
-  --font-display: 'Bagel Fat One', 'Mochiy Pop One', sans-serif;
-  --font-body: 'M PLUS Rounded 1c', 'Nunito Variable', sans-serif;
-  --font-card: 'Lilita One', 'Bagel Fat One', sans-serif;
   font-family: var(--font-body);
-  font-weight: 500;
 }
-.fc-world strong, .fc-world .font-extrabold { font-weight: 800; }
 
 .chess-world {
   --font-display: 'Cormorant Garamond', Georgia, serif;

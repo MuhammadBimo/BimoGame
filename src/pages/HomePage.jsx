@@ -59,18 +59,24 @@ export default function HomePage() {
             </div>
           </div>
           <div className="hub-copy">
-            <h1 id="hub-title" className="hub-title" aria-label="BimoGame">
-              {['Bimo', 'Game'].map((word, w) => (
-                <span key={word} className="hub-title-line" aria-hidden="true">
-                  {[...word].map((letter, i) => <span key={i} style={{ animationDelay: `${(w * 4 + i) * 0.12}s` }}>{letter}</span>)}
-                </span>
-              ))}
+            <p className="hub-eyebrow"><span className="hub-dot" aria-hidden="true" />Ruang main bareng teman</p>
+            <h1 id="hub-title" className="hub-title">
+              Bimo<span className="hub-title-accent">Game</span>
             </h1>
-            <p className="hub-lead">Tempat nongkrong main game bareng teman. Pilih mejamu, kirim kodenya, mulai.</p>
+            <p className="hub-lead">Kartu, catur, dan tebak penyusup dalam satu tempat. Pilih mejamu, kirim kodenya, mulai.</p>
+            <div className="hub-actions">
+              <Link to="/flippycards" className="hub-cta">Main FlippyCards <ArrowRight className="size-4" aria-hidden="true" /></Link>
+              <a href="#pilih-game" className="hub-link">Lihat semua game</a>
+            </div>
+            <ul className="hub-index" aria-label="Game di BimoGame">
+              <li><b>FlippyCards</b><span className="is-live">Bisa dimainkan</span></li>
+              <li><b>Chess</b><span>Pratinjau</span></li>
+              <li><b>Undercover</b><span>Pratinjau</span></li>
+            </ul>
           </div>
         </section>
 
-        <section aria-labelledby="pilih" className="hub-games">
+        <section id="pilih-game" aria-labelledby="pilih" className="hub-games">
           <h2 id="pilih" className="sr-only">Pilih game</h2>
 
           <Link to="/flippycards" className="door door-flippy">

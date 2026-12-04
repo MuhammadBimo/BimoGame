@@ -179,6 +179,16 @@ const SOUNDS = {
     )
   },
   tick: (t) => tone(sfxBus, { freq: 880, at: t, length: 0.06, type: 'triangle', gain: 0.16 }),
+  // roulette: ketukan kayu pendek, dan denting saat berhenti
+  rollTick: (t) => {
+    noise(t, 0.018, 0.18, 3200)
+    tone(sfxBus, { freq: 1180, to: 900, at: t, length: 0.035, type: 'triangle', gain: 0.12 })
+  },
+  rollWin: (t) => {
+    tone(sfxBus, { freq: 220, to: 110, at: t, length: 0.25, gain: 0.35 })
+    arp(t + 0.02, [76, 83, 88, 91], 0.07, 'triangle', 0.2, 0.45)
+    noise(t + 0.3, 0.12, 0.25, 6000)
+  },
   tickFast: (t) => {
     tone(sfxBus, { freq: 1320, at: t, length: 0.06, type: 'square', gain: 0.09 })
     tone(sfxBus, { freq: 1320, at: t + 0.13, length: 0.06, type: 'square', gain: 0.09 })
@@ -370,7 +380,7 @@ export const audioManager = {
     if (!state.sfx || state.muted || !SOUNDS[name]) return
     // cegah suara yang sama bertumpuk
     const now = performance.now()
-    if (now - (lastPlayed.get(name) ?? 0) < 70) return
+    if (now - (lastPlayed.get(name) ?? 0) < (name === 'rollTick' ? 30 : 70)) return
     lastPlayed.set(name, now)
     SOUNDS[name](ensureContext().currentTime)
   },

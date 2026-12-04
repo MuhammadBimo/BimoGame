@@ -76,7 +76,11 @@ export function Opening({ targets, handSize, cardWidth, discard, topCard, firstN
       later(DEAL_AT, () => setPhase('deal'))
       for (let i = 0; i < total; i++) {
         later(DEAL_AT + i * stagger, () => audioManager.sfx(i === total - 1 ? 'lastDeal' : 'dealOne'))
-        later(DEAL_AT + i * stagger + 330, () => onDealt(targets[i % targets.length].id))
+      }
+      // hitungan kartu diperbarui sekali per putaran bagi (bukan per kartu): tiap pembaruan me-render ulang seluruh meja
+      const lap = targets.length
+      for (let k = 0; k < handSize; k++) {
+        later(DEAL_AT + ((k + 1) * lap - 1) * stagger + 330, () => onDealt(targets.map((t) => t.id)))
       }
       later(revealAt, () => {
         setPhase('reveal')
@@ -112,7 +116,8 @@ export function Opening({ targets, handSize, cardWidth, discard, topCard, firstN
             <motion.div
               key={i}
               className={`absolute ${shuffling ? 'opening-trail' : ''}`}
-              style={{ ...size, zIndex: phase === 'cross' && i % 3 === 0 ? GHOSTS * 2 : i, transformPerspective: 900 }}
+              // will-change: punggung kartu digambar sekali lalu hanya diputar/diskalakan GPU (tanpa raster ulang tiap frame)
+              style={{ ...size, zIndex: phase === 'cross' && i % 3 === 0 ? GHOSTS * 2 : i, transformPerspective: 900, willChange: 'transform' }}
               initial={{ x: 0, y: -260, scale: 0.4, opacity: 0, rotate: -40, rotateX: 0, rotateY: 0 }}
               animate={phase === 'deal' ? { ...pose('stack', i), scale: 1 } : pose(phase, i)}
               transition={
@@ -125,20 +130,25 @@ export function Opening({ targets, handSize, cardWidth, discard, topCard, firstN
             </motion.div>
           ))}
 
+        {/* bagi kartu: animasi CSS (berjalan di compositor, tanpa JavaScript per frame) */}
         {phase === 'deal' &&
           deals.map(({ i, x, y }) => {
             const last = i === total - 1
+            const vars = {
+              ...size,
+              zIndex: GHOSTS + i,
+              '--x': `${x}px`,
+              '--y': `${y}px`,
+              '--peak': `${Math.min(-22, y) - (last ? 130 : 55)}px`,
+              '--rot': `${(last ? 720 : 360) + ((i % 5) - 2) * 7}deg`,
+              '--s': last ? 1.7 : 1.15,
+              animationDelay: `${i * stagger}ms`,
+              animationDuration: last ? '600ms' : '400ms',
+            }
             return (
-              <motion.div
-                key={`deal-${i}`}
-                className="absolute"
-                style={{ ...size, zIndex: GHOSTS + i, transformPerspective: 900 }}
-                initial={{ x: 0, y: -22, rotate: 0, rotateY: 0, rotateX: 34, scale: 1, opacity: 0 }}
-                animate={{ x, y: [-22, Math.min(-22, y) - (last ? 130 : 55), y], rotate: (last ? 720 : 360) + ((i % 5) - 2) * 7, rotateY: [0, 55, 0], rotateX: [34, 40, 0], scale: [1, last ? 1.7 : 1.15, 0.6], opacity: [1, 1, 0] }}
-                transition={{ duration: last ? 0.6 : 0.4, delay: (i * stagger) / 1000, ease: 'easeOut', opacity: { duration: last ? 0.6 : 0.4, delay: (i * stagger) / 1000, times: [0, 0.88, 1] } }}
-              >
+              <div key={`deal-${i}`} className="absolute deal-card" style={vars}>
                 <span className={`back-lite ${last ? 'back-last' : ''}`} />
-              </motion.div>
+              </div>
             )
           })}
 
@@ -159,7 +169,7 @@ export function Opening({ targets, handSize, cardWidth, discard, topCard, firstN
           <p className="arena-chip !text-sm">{firstName} jalan duluan</p>
         </motion.div>
       ) : (
-        <p className="arena-chip absolute left-1/2 top-[70%] -translate-x-1/2 font-display">{LABELS[phase]}</p>
+        <p className="arena-chip absolute left-1/2 top-[70%] -translate-x-1/2">{LABELS[phase]}</p>
       )}
       <button type="button" className="opening-skip press" onClick={finish}>Lewati</button>
     </div>
