@@ -57,7 +57,7 @@ Rencana dan tahapan: `RENCANA_REDESIGN.md` (Tahap A-F selesai dikerjakan).
 - Enam arena 3D dari desain pemilik (flippycards-arenas), dirender di Web Worker dengan meja 3D sungguhan.
   Kualitas Otomatis/Penuh/Hemat/Mati; WebGL gagal = meja dan gradasi CSS. Diukur di Ryzen 3 3250U:
   Hemat siap 3-7 dtk, halaman 60 fps; Penuh siap 6-17 dtk.
-- Migration **20261205000000_arena_pilihan.sql belum dijalankan** (rooms.arena, set_arena dengan acak di server,
+- Migration 20261205000000_arena_pilihan.sql **sudah dijalankan** di project asli (2026-12-04) (rooms.arena, set_arena dengan acak di server,
   set_max_players). Sebelum dijalankan, room online tetap jalan dengan arena Sakura dan lobby memberi catatan.
 - Pemilih warna baru, combo dipilih langsung di tangan, gelombang Color Shift/Burst, cincin giliran,
   lencana sisa satu kartu, layar kemenangan mengikuti arena.
@@ -73,7 +73,7 @@ Rencana dan tahapan: `RENCANA_REDESIGN.md` (Tahap A-F selesai dikerjakan).
   konfirmasi, acak memakai crypto).
 - Online: roulette arena sama untuk semua pemain. Host memilih Acak -> server mengundi dan menaikkan
   `rooms.arena_roll`; semua pemain memutar roulette yang berhenti di `rooms.arena`.
-  Migration **20261206000000_arena_undian.sql belum dijalankan** (jalankan SETELAH 20261205000000).
+  Migration 20261206000000_arena_undian.sql **sudah dijalankan** dan diuji pemilik (2026-12-04).
 - Combo Tray: kartu combo pindah ke baki bernomor di atas tangan; bisa dikeluarkan, Batal mengembalikan ke tangan.
   Aturan combo tidak berubah.
 - Animasi kartu: lemparan melengkung seperti gravitasi dengan miring 3D, kartu mendarat memantul dengan riak,
@@ -88,3 +88,10 @@ Rencana dan tahapan: `RENCANA_REDESIGN.md` (Tahap A-F selesai dikerjakan).
   JavaScript ~1.600 ms -> ~710 ms (CDP, rata-rata 3 putaran).
 - Jelly Swap kembali normal di mode lawan komputer: 2 kartu di dek, tanpa jaminan di kartu awal (mode tes dimatikan).
 - Arena: tetap memakai desain pemilik (flippycards-arenas) sesuai permintaan sebelumnya; tidak dirancang ulang.
+
+## Deploy (2026-12-04)
+
+- Live: https://muhammadbimogame.vercel.app (project Vercel `bimogame`, juga bimogame-livid.vercel.app).
+- Repo: https://github.com/MuhammadBimo/BimoGame. Vercel tersambung ke GitHub: push ke `main` = deploy produksi otomatis,
+  push ke branch lain = deploy preview.
+- Environment Variables di Vercel: hanya `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` (Production + Preview).
