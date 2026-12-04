@@ -3,18 +3,19 @@ import { ArrowRight, Users } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Avatar } from '@/components/art/Avatar'
-import { Piece } from '@/games/chess/Pieces'
+import { PieceSprite } from '@/games/chess/PieceSprite'
 import { Card } from '@/games/flippycards/Card'
 import { Magnifier, Mask } from '@/games/undercover/Icons'
 import { FlipCard, Twist } from '@/hub/FlipCard'
+import '@fontsource/instrument-serif/latin-400.css'
 import './home.css'
 
 // benda melayang dari ketiga game: [jenis, isi, kiri%, atas%, lebar, miring, kedalaman]
 const ORBIT = [
   ['card', 'r:7:1', 4, 8, 92, -16, 30],
-  ['piece', 'queen', 70, 2, 86, 8, 22],
+  ['piece', 'wq', 70, 0, 96, 8, 22],
   ['card', 'x:burst:1', 78, 52, 84, 14, 40],
-  ['piece', 'king', 2, 58, 74, -6, 18],
+  ['piece', 'bk', 0, 54, 88, -6, 18],
   ['spy', 'magnifier', 40, 74, 70, -12, 26],
 ]
 
@@ -49,7 +50,7 @@ export default function HomePage() {
               <div key={i} className="hub-float" style={{ left: `${left}%`, top: `${top}%`, '--depth': depth }}>
                 <div style={{ '--tilt': `${tilt}deg`, animationDelay: `${-i * 0.9}s` }}>
                   {kind === 'card' && <FlipCard key={shift} code={cards[(cards.indexOf(what) + shift) % cards.length]} width={width} onTwist={startTwist} />}
-                  {kind === 'piece' && <Piece type={what} tone={what === 'king' ? 'dark' : 'light'} className="hub-piece" style={{ width }} />}
+                  {kind === 'piece' && <PieceSprite color={what[0]} type={what[1]} className="hub-piece hub-sprite" style={{ width }} />}
                   {kind === 'spy' && <Magnifier className="hub-piece" style={{ width }} />}
                 </div>
               </div>
@@ -98,10 +99,12 @@ export default function HomePage() {
           </Link>
 
           <Link to="/chess" className="door door-chess">
-            <span className="door-board" aria-hidden="true">
-              {Array.from({ length: 16 }, (_, i) => <i key={i} className={(i + Math.floor(i / 4)) % 2 ? 'dark' : ''} />)}
-              <Piece type="king" tone="light" className="door-king" />
-              <Piece type="knight" tone="dark" className="door-knight" />
+            <span className="chess-art" aria-hidden="true">
+              <span className="chess-mini" />
+              <PieceSprite color="b" type="q" className="chess-p p-bq" />
+              <PieceSprite color="b" type="n" className="chess-p p-bn" />
+              <PieceSprite color="w" type="p" className="chess-p p-wp" />
+              <PieceSprite color="w" type="k" className="chess-p p-wk" />
             </span>
             <span className="door-body">
               <span className="door-tag">Lawan komputer</span>
