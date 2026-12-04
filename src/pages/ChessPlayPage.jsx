@@ -1,196 +1,17 @@
 // Chess: layar permainan lawan komputer. Papan di tengah, bar lawan di atas, bar pemain di bawah, panel samping ringkas.
-import { ArrowLeft, ArrowUpDown, Box, Flag, Handshake, Maximize, Minimize, Settings, Square, Undo2, Volume2, VolumeX } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Flag, Handshake, Undo2 } from 'lucide-react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
-import { QUALITY_CHOICES, QUALITY_HINTS, QUALITY_LABELS, saveQuality, storedQuality, useGfxQuality } from '@/arenas/quality'
-import { useAudio } from '@/audio/useAudio'
-import { BOARD_THEMES, CAMERA_VIEWS, saveBoardTheme, saveCameraView, useBoardTheme, useCameraView } from '@/games/chess/boardThemes'
-import { BoardSwatch } from '@/games/chess/BoardSwatch'
+import { useGfxQuality } from '@/arenas/quality'
+import { useBoardTheme, useCameraView } from '@/games/chess/boardThemes'
+import { Captured, MoveList, PlayerBar, PromotionPicker, ResultPanel, TopBar } from '@/games/chess/GameUI'
 import { LEVELS } from '@/games/chess/levels'
 import { ChessBoard } from '@/games/chess/ChessBoard'
-import { PieceSprite } from '@/games/chess/PieceSprite'
-import { COLOR_NAMES, PROMOTIONS, PIECE_NAMES, REASONS, materialOf, movePairs, openingName, other } from '@/games/chess/rules'
+import { COLOR_NAMES, materialOf, openingName, other } from '@/games/chess/rules'
 import { clearChessGame, loadChessGame } from '@/games/chess/setup'
 import { useChessGame } from '@/games/chess/useChessGame'
+import { useChessSounds } from '@/games/chess/useChessSounds'
 import '@/games/chess/style'
-
-function formatClock(ms) {
-  const total = Math.ceil(ms / 1000)
-  if (ms < 10000) return (Math.max(0, ms) / 1000).toFixed(1)
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
-}
-
-function Captured({ pieces, color, advantage }) {
-  if (!pieces.length && advantage <= 0) return <span className="cg-muted">Belum ada</span>
-  return (
-    <span className="cg-captured">
-      {pieces.map((type, i) => <PieceSprite key={i} color={color} type={type} />)}
-      {advantage > 0 && <b>+{advantage}</b>}
-    </span>
-  )
-}
-
-function PlayerBar({ name, detail, initial, color, active, clock, timed, low, status, captured, advantage, danger }) {
-  return (
-    <div className={`cg-bar ${active ? 'is-active' : ''} ${danger ? 'is-danger' : ''}`}>
-      <span className={`cg-avatar is-${color}`} aria-hidden="true">{initial}</span>
-      <div className="cg-who">
-        <p>
-          <strong>{name}</strong>
-          <span className="cg-muted">{detail}</span>
-          {status && <span className="cg-status">{status}</span>}
-        </p>
-        {/* bidak lawan yang dimakan pemain ini */}
-        <Captured pieces={captured} color={other(color)} advantage={advantage} />
-      </div>
-      {timed && (
-        <span className={`cg-clock ${active ? 'is-running' : ''} ${low ? 'is-low' : ''}`} role="timer" aria-label={`Sisa waktu ${name}`}>
-          {formatClock(clock)}
-        </span>
-      )}
-    </div>
-  )
-}
-
-/** Layar penuh untuk elemen permainan (bila browser mendukung). */
-function useFullscreen(ref) {
-  const [on, setOn] = useState(false)
-  useEffect(() => {
-    const sync = () => setOn(document.fullscreenElement === ref.current)
-    document.addEventListener('fullscreenchange', sync)
-    return () => document.removeEventListener('fullscreenchange', sync)
-  }, [ref])
-  const supported = typeof document !== 'undefined' && document.fullscreenEnabled
-  const toggle = () => {
-    if (document.fullscreenElement) document.exitFullscreen?.()
-    else ref.current?.requestFullscreen?.().catch(() => {})
-  }
-  return { on, supported, toggle }
-}
-
-function SettingsMenu({ onClose, onFlip, theme, view }) {
-  const [quality, setQuality] = useState(storedQuality)
-  const { manager, sfx, musicOn, playing } = useAudio()
-  const ref = useRef(null)
-  useEffect(() => {
-    const away = (e) => !ref.current?.contains(e.target) && onClose()
-    const esc = (e) => e.key === 'Escape' && onClose()
-    document.addEventListener('pointerdown', away)
-    document.addEventListener('keydown', esc)
-    return () => {
-      document.removeEventListener('pointerdown', away)
-      document.removeEventListener('keydown', esc)
-    }
-  }, [onClose])
-  return (
-    <div ref={ref} className="cg-menu" role="dialog" aria-label="Pengaturan">
-      <p className="cg-menu-title">Papan</p>
-      <div className="cg-menu-group" role="radiogroup" aria-label="Tema papan">
-        {BOARD_THEMES.map((t) => (
-          <button key={t.id} type="button" role="radio" aria-checked={theme === t.id} className="cg-menu-option" onClick={() => saveBoardTheme(t.id)}>
-            <BoardSwatch theme={t.id} />
-            <span><strong>{t.name}</strong><span>{t.note}</span></span>
-          </button>
-        ))}
-      </div>
-      <p className="cg-menu-title">Kamera</p>
-      <div className="cg-menu-group cg-menu-row" role="radiogroup" aria-label="Sudut kamera">
-        {CAMERA_VIEWS.map((v) => (
-          <button key={v.id} type="button" role="radio" aria-checked={view === v.id} className="cg-menu-option" onClick={() => saveCameraView(v.id)} title={v.note}>
-            {v.id === 'top' ? <Square className="size-4 flex-none" aria-hidden="true" /> : <Box className="size-4 flex-none" aria-hidden="true" />}
-            <span><strong>{v.name}</strong></span>
-          </button>
-        ))}
-      </div>
-      <p className="cg-menu-title">Grafis</p>
-      <div className="cg-menu-group" role="radiogroup" aria-label="Kualitas grafis">
-        {QUALITY_CHOICES.map((q) => (
-          <button key={q} type="button" role="radio" aria-checked={quality === q} className="cg-menu-option" onClick={() => { setQuality(q); saveQuality(q) }}>
-            <span><strong>{QUALITY_LABELS[q]}</strong><span>{q === 'reduced' ? 'Papan 2D, tanpa render 3D.' : QUALITY_HINTS[q]}</span></span>
-          </button>
-        ))}
-      </div>
-      <p className="cg-menu-title">Suara</p>
-      <label className="cg-switch">
-        <input type="checkbox" checked={sfx} onChange={(e) => manager.set({ sfx: e.target.checked })} />
-        Efek suara
-      </label>
-      <label className="cg-switch">
-        <input type="checkbox" checked={musicOn && playing} onChange={(e) => { manager.set({ musicOn: e.target.checked }); if (e.target.checked) manager.play(); else manager.pause() }} />
-        Musik BimoGame Radio
-      </label>
-      <button type="button" className="cg-btn is-wide" onClick={() => { onFlip(); onClose() }}>
-        <ArrowUpDown className="size-4" aria-hidden="true" /> Putar papan
-      </button>
-    </div>
-  )
-}
-
-function ResultPanel({ result, playerName, botName, player, onRematch, onLobby }) {
-  const draw = result.result === 'draw'
-  const winnerName = result.result === player ? playerName : botName
-  const title = result.reason === 'checkmate' ? 'Checkmate' : draw ? 'Draw' : result.reason === 'timeout' ? 'Waktu habis' : 'Menyerah'
-  return (
-    <div className="cg-result" role="alertdialog" aria-labelledby="cg-result-title" aria-describedby="cg-result-text">
-      <h2 id="cg-result-title" className="cg-serif">{title}</h2>
-      <p id="cg-result-text">
-        {draw ? 'Permainan berakhir seri.' : <><strong>{winnerName}</strong> menang dengan bidak {COLOR_NAMES[result.result].toLowerCase()}.</>}
-        <span>{REASONS[result.reason]}</span>
-      </p>
-      <div className="cg-result-actions">
-        <button type="button" className="cg-btn is-primary" onClick={onRematch} autoFocus>Main lagi</button>
-        <button type="button" className="cg-btn" onClick={onLobby}>Kembali ke lobby</button>
-      </div>
-    </div>
-  )
-}
-
-function PromotionPicker({ color, point, onPick }) {
-  const [focus, setFocus] = useState(0)
-  const refs = useRef([])
-  useEffect(() => refs.current[focus]?.focus(), [focus])
-  const onKey = (e) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') setFocus((f) => (f + 1) % 4)
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') setFocus((f) => (f + 3) % 4)
-    else if (e.key === 'Escape') onPick(null)
-    else return
-    e.preventDefault()
-  }
-  return (
-    <div className="cg-promo" role="dialog" aria-label="Pilih promosi pion" style={{ '--x': `${point?.x ?? 0}px`, '--y': `${point?.y ?? 0}px` }} onKeyDown={onKey}>
-      <p>Promosi</p>
-      <div>
-        {PROMOTIONS.map((type, i) => (
-          <button key={type} ref={(el) => { refs.current[i] = el }} type="button" className="cg-promo-option" onClick={() => onPick(type)} aria-label={PIECE_NAMES[type]}>
-            <PieceSprite color={color} type={type} />
-            <span>{PIECE_NAMES[type]}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function MoveList({ sans }) {
-  const rows = movePairs(sans)
-  const list = useRef(null)
-  useEffect(() => {
-    list.current?.scrollTo({ top: list.current.scrollHeight })
-  }, [sans.length])
-  const lastIndex = sans.length - 1
-  return (
-    <ol ref={list} className="cg-moves" aria-label="Riwayat langkah">
-      {rows.length === 0 && <li className="cg-muted cg-moves-empty">Belum ada langkah.</li>}
-      {rows.map((row) => (
-        <li key={row.no}>
-          <span className="cg-no">{row.no}.</span>
-          <span className={(row.no - 1) * 2 === lastIndex ? 'is-current' : ''}>{row.w}</span>
-          <span className={(row.no - 1) * 2 + 1 === lastIndex ? 'is-current' : ''}>{row.b ?? ''}</span>
-        </li>
-      ))}
-    </ol>
-  )
-}
 
 function Game({ config }) {
   const navigate = useNavigate()
@@ -200,30 +21,14 @@ function Game({ config }) {
   const theme = useBoardTheme()
   const view = useCameraView()
   const rootRef = useRef(null)
-  const full = useFullscreen(rootRef)
   const [orientation, setOrientation] = useState(config.color)
-  const [menu, setMenu] = useState(false)
   const [confirmResign, setConfirmResign] = useState(false)
-  const { manager, sfx } = useAudio()
+  useChessSounds()
   const level = LEVELS.find((l) => l.id === config.level)
   const playerName = config.nickname || 'Kamu'
   const botName = `Bimo AI`
   const rows = useMemo(() => g.game.board(), [g.game])
   const fen = g.game.fen()
-
-  useEffect(() => {
-    manager.setContext('chess')
-  }, [manager])
-
-  // bunyi klik untuk semua tombol, sama seperti di bagian lain BimoGame (papan punya bunyi langkah sendiri)
-  useEffect(() => {
-    const tap = (e) => {
-      const target = e.target.closest?.('button')
-      if (target && !target.disabled && !target.closest('[data-silent]')) manager.sfx('click')
-    }
-    window.addEventListener('pointerdown', tap)
-    return () => window.removeEventListener('pointerdown', tap)
-  }, [manager])
 
   const canHover = useCallback((sq) => {
     if (!g.yourTurn || g.promotion) return false
@@ -232,7 +37,6 @@ function Game({ config }) {
   }, [g.yourTurn, g.promotion, g.game, g.player, g.marks])
 
   const lobby = () => {
-    if (document.fullscreenElement) document.exitFullscreen?.()
     clearChessGame()
     navigate('/chess')
   }
@@ -252,28 +56,7 @@ function Game({ config }) {
 
   return (
     <div ref={rootRef} className="cg-root" data-board={theme}>
-      <header className="cg-top">
-        <button type="button" onClick={lobby} className="cg-btn is-ghost" aria-label="Kembali ke lobby"><ArrowLeft className="size-4" aria-hidden="true" /> <span className="cg-hide-sm">Lobby</span></button>
-        <p className="cg-brand"><span className="cg-serif">Chess</span><small>BimoGame</small></p>
-        <div className="cg-top-actions">
-          <button type="button" className="cg-btn is-icon" aria-label={sfx ? 'Matikan efek suara' : 'Nyalakan efek suara'} onClick={() => manager.set({ sfx: !sfx })}>
-            {sfx ? <Volume2 className="size-5" aria-hidden="true" /> : <VolumeX className="size-5" aria-hidden="true" />}
-          </button>
-          <button type="button" className="cg-btn is-icon" aria-label={view === 'top' ? 'Kamera normal' : 'Kamera dari atas'} title={view === 'top' ? 'Kamera normal' : 'Kamera dari atas'} onClick={() => saveCameraView(view === 'top' ? 'normal' : 'top')}>
-            {view === 'top' ? <Box className="size-5" aria-hidden="true" /> : <Square className="size-5" aria-hidden="true" />}
-          </button>
-          <button type="button" className="cg-btn is-icon" aria-label="Putar papan" onClick={() => setOrientation(other)}><ArrowUpDown className="size-5" aria-hidden="true" /></button>
-          {full.supported && (
-            <button type="button" className="cg-btn is-icon" aria-label={full.on ? 'Keluar layar penuh' : 'Layar penuh'} aria-pressed={full.on} onClick={full.toggle}>
-              {full.on ? <Minimize className="size-5" aria-hidden="true" /> : <Maximize className="size-5" aria-hidden="true" />}
-            </button>
-          )}
-          <div className="relative">
-            <button type="button" className="cg-btn is-icon" aria-label="Pengaturan" aria-expanded={menu} onClick={() => setMenu((m) => !m)}><Settings className="size-5" aria-hidden="true" /></button>
-            {menu && <SettingsMenu theme={theme} view={view} onClose={() => setMenu(false)} onFlip={() => setOrientation(other)} />}
-          </div>
-        </div>
-      </header>
+      <TopBar rootRef={rootRef} theme={theme} view={view} onBack={lobby} onFlip={() => setOrientation(other)} />
 
       <main className="cg-main">
         <section className="cg-play" aria-label="Papan permainan">
@@ -318,7 +101,7 @@ function Game({ config }) {
               />
             </div>
             {g.over && (
-              <ResultPanel result={g.result} player={g.player} playerName={playerName} botName={botName} onRematch={rematch} onLobby={lobby} />
+              <ResultPanel result={g.result} winnerName={g.result.result === g.player ? playerName : botName} onRematch={rematch} onLobby={lobby} />
             )}
           </div>
 

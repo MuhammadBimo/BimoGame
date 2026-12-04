@@ -6,7 +6,7 @@ import { BoardSwatch } from '@/games/chess/BoardSwatch'
 import { LEVELS } from '@/games/chess/levels'
 import { PieceSprite } from '@/games/chess/PieceSprite'
 import { TIME_CONTROLS, loadChessSetup, saveChessGame, saveChessSetup, timeById } from '@/games/chess/setup'
-import { normalizeCode, saveNickname } from '@/lib/rooms'
+import { normalizeCode, rpc, saveNickname } from '@/lib/rooms'
 import '@/games/chess/style'
 
 const MODES = [
@@ -81,11 +81,12 @@ function ThemePicker() {
   )
 }
 
-function Offline({ children }) {
+function NameField({ value, onChange }) {
   return (
-    <p className="cs-notice" role="note">
-      <strong>Belum tersambung.</strong> {children}
-    </p>
+    <label className="cs-name">
+      <span>Nama</span>
+      <input maxLength={20} value={value} placeholder="Nama panggilan" onChange={(e) => onChange(e.target.value)} />
+    </label>
   )
 }
 
@@ -93,6 +94,8 @@ export default function ChessPage() {
   const navigate = useNavigate()
   const [setup, setSetup] = useState(loadChessSetup)
   const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
   const set = (patch) => setSetup((s) => ({ ...s, ...patch }))
   const level = LEVELS.find((l) => l.id === setup.level) ?? LEVELS[1]
 
@@ -103,6 +106,24 @@ export default function ChessPage() {
     saveChessSetup(setup)
     saveChessGame({ id: Date.now(), mode: 'computer', level: setup.level, color, time: timeById(setup.time), nickname: name })
     navigate('/chess/main')
+  }
+  // room online: server membuat/menerima room, lalu pindah ke halaman room
+  const online = async (action) => {
+    const name = setup.nickname.trim()
+    if (!name) return setError('Isi namamu dulu supaya lawan tahu siapa kamu.')
+    setBusy(true)
+    setError('')
+    try {
+      saveNickname(name)
+      saveChessSetup(setup)
+      const room = action === 'create'
+        ? await rpc('chess_create', { p_nickname: name, p_time: setup.time, p_color: setup.color === 'random' ? 'r' : setup.color })
+        : await rpc('chess_join', { p_code: code, p_nickname: name })
+      navigate(`/chess/room/${room}`)
+    } catch (err) {
+      setError(err.message)
+      setBusy(false)
+    }
   }
 
   return (
@@ -126,7 +147,7 @@ export default function ChessPage() {
         <Step no="01" title="Mau main bagaimana?" id="cs-mode">
           <div className="cs-modes" role="radiogroup" aria-labelledby="cs-mode">
             {MODES.map((m) => (
-              <button key={m.id} type="button" role="radio" aria-checked={setup.mode === m.id} className="cs-opt cs-mode" onClick={() => set({ mode: m.id })}>
+              <button key={m.id} type="button" role="radio" aria-checked={setup.mode === m.id} className="cs-opt cs-mode" onClick={() => { set({ mode: m.id }); setError('') }}>
                 <PieceSprite color={m.piece[0]} type={m.piece[1]} className="cs-mode-art" />
                 <span>
                   <strong>{m.title}</strong>
@@ -179,12 +200,11 @@ export default function ChessPage() {
                 <ThemePicker />
               </Step>
               <div className="cs-go-row">
-                <button type="button" className="cs-go" disabled>Buat room</button>
+                <NameField value={setup.nickname} onChange={(nickname) => set({ nickname })} />
+                <button type="button" className="cs-go" disabled={busy} onClick={() => online('create')}>{busy ? 'Membuat room…' : 'Buat room'}</button>
               </div>
-              <Offline>
-                Room online Chess belum terhubung ke server. Supaya adil, setiap langkah dan jam catur harus diperiksa di server
-                (bukan di browser), dan bagian itu belum dibuat. Kode room akan muncul di sini setelah fitur ini selesai.
-              </Offline>
+              {error && <p className="cs-error" role="alert">{error}</p>}
+              <p className="cs-mut cs-note">Setelah room dibuat, kamu mendapat kode dan link undangan. Setiap langkah dan jam catur diperiksa di server.</p>
             </>
           )}
 
@@ -203,9 +223,10 @@ export default function ChessPage() {
                 />
               </Step>
               <div className="cs-go-row">
-                <button type="button" className="cs-go" disabled>Gabung</button>
+                <NameField value={setup.nickname} onChange={(nickname) => set({ nickname })} />
+                <button type="button" className="cs-go" disabled={busy || code.length !== 6} onClick={() => online('join')}>{busy ? 'Masuk…' : 'Gabung'}</button>
               </div>
-              <Offline>Gabung room Chess belum bisa dipakai karena room online Chess belum terhubung ke server.</Offline>
+              {error && <p className="cs-error" role="alert">{error}</p>}
             </>
           )}
         </div>
