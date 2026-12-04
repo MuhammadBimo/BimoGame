@@ -1,7 +1,7 @@
 # BimoGame
 
 Tempat nongkrong main game bareng teman: buat room, kirim kodenya, mulai.
-Game utama **FlippyCards** (kartu warna-warni 2-10 pemain, online atau lawan komputer), plus pratinjau **Chess** dan **Undercover**.
+Game utama **FlippyCards** (kartu warna-warni 2-10 pemain, online atau lawan komputer), plus **Chess** 3D lawan komputer dan pratinjau **Undercover**.
 
 **Main sekarang: https://muhammadbimogame.vercel.app**
 
@@ -88,6 +88,12 @@ Pakai jendela biasa + jendela incognito, dua browser, atau dua perangkat.
   `src/games/flippycards/engine.js`. **Keduanya harus diubah bersamaan.**
 - Jelly Swap: 2 kartu di dek (`src/games/flippycards/rules.js`, sama dengan server).
 - Detail desain dan keputusan: `docs/FLIPPYCARDS.md`; status pekerjaan: `docs/STATUS.md`.
+
+## Chess
+
+- Rute: `/chess` (persiapan), `/chess/main` (lawan komputer).
+- Aturan lewat chess.js; komputer (4 level) berpikir di Web Worker; papan 3D three.js dengan cadangan 2D.
+- Room online Chess belum tersedia. Detail: `docs/CHESS.md`.
 
 ## Deploy ke Vercel
 

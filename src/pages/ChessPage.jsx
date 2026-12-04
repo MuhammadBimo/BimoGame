@@ -1,129 +1,214 @@
-// Chess: halaman setup/pratinjau. Gameplay dan room belum dibuat.
-import { useEffect, useState } from 'react'
-import { Piece } from '@/games/chess/Pieces'
-import { loadNickname } from '@/lib/rooms'
-import '@/games/chess/chess.css'
+// Chess: halaman persiapan. Tiga mode; hanya pengaturan yang relevan dengan mode terpilih yang tampil.
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { BOARD_THEMES, saveBoardTheme, useBoardTheme } from '@/games/chess/boardThemes'
+import { BoardSwatch } from '@/games/chess/BoardSwatch'
+import { LEVELS } from '@/games/chess/levels'
+import { PieceSprite } from '@/games/chess/PieceSprite'
+import { TIME_CONTROLS, loadChessSetup, saveChessGame, saveChessSetup, timeById } from '@/games/chess/setup'
+import { normalizeCode, saveNickname } from '@/lib/rooms'
+import '@/games/chess/style'
 
-const START = [
-  'rnbqkbnr',
-  'pppppppp',
-  '........',
-  '........',
-  '........',
-  '........',
-  'PPPPPPPP',
-  'RNBQKBNR',
-]
-const TYPES = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' }
-// pembukaan contoh yang diputar berulang: [dari, ke]
-const DEMO = [['e2', 'e4'], ['e7', 'e5'], ['g1', 'f3'], ['b8', 'c6'], ['f1', 'c4'], ['g8', 'f6']]
 const MODES = [
-  { id: 'rapid', name: 'Cepat', clock: '10 menit' },
-  { id: 'blitz', name: 'Kilat', clock: '3 + 2' },
-  { id: 'bullet', name: 'Peluru', clock: '1 + 0' },
-  { id: 'casual', name: 'Santai', clock: 'Tanpa jam' },
+  { id: 'computer', title: 'Lawan komputer', desc: 'Main sendiri dengan tempo yang kamu pilih.', piece: ['w', 'k'] },
+  { id: 'create', title: 'Buat room', desc: 'Buka meja dan undang teman lewat kode.', piece: ['w', 'n'] },
+  { id: 'join', title: 'Gabung room', desc: 'Punya kode dari teman? Masuk di sini.', piece: ['b', 'r'] },
 ]
-const square = (name) => [name.charCodeAt(0) - 97, 8 - Number(name[1])]
+const COLORS = [
+  { id: 'w', name: 'Putih', note: 'Jalan duluan' },
+  { id: 'b', name: 'Hitam', note: 'Menjawab' },
+  { id: 'random', name: 'Acak', note: 'Diundi' },
+]
 
-function initialPieces() {
-  const pieces = []
-  START.forEach((row, y) => [...row].forEach((c, x) => {
-    if (c !== '.') pieces.push({ id: `${c}${x}${y}`, type: TYPES[c.toLowerCase()], tone: c === c.toUpperCase() ? 'light' : 'dark', x, y })
-  }))
-  return pieces
+function Step({ no, title, children, id }) {
+  return (
+    <section className="cs-step" aria-labelledby={id}>
+      <h2 id={id} className="cs-step-title"><span className="cs-serif">{no}</span>{title}</h2>
+      {children}
+    </section>
+  )
 }
 
-function DemoBoard() {
-  const [step, setStep] = useState(0)
-  useEffect(() => {
-    const timer = setInterval(() => setStep((n) => (n + 1) % (DEMO.length + 2)), 1300)
-    return () => clearInterval(timer)
-  }, [])
-  const pieces = initialPieces()
-  DEMO.slice(0, Math.min(step, DEMO.length)).forEach(([from, to]) => {
-    const [fx, fy] = square(from)
-    const [tx, ty] = square(to)
-    const moving = pieces.find((p) => p.x === fx && p.y === fy)
-    Object.assign(moving, { x: tx, y: ty })
-  })
-  const last = step > 0 && step <= DEMO.length ? DEMO[step - 1] : null
+function Options({ label, value, onChange, items, render, columns = 4 }) {
   return (
-    <div className="chess-board" role="img" aria-label="Papan catur memperagakan pembukaan Italia">
-      {Array.from({ length: 64 }, (_, i) => {
-        const x = i % 8
-        const y = Math.floor(i / 8)
-        const name = String.fromCharCode(97 + x) + (8 - y)
-        return <i key={i} className={`${(x + y) % 2 ? 'dark' : ''} ${last?.includes(name) ? 'last' : ''}`} />
-      })}
-      {pieces.map((p) => (
-        <span key={p.id} className="chess-piece" style={{ transform: `translate(${p.x * 100}%, ${p.y * 100}%)` }}>
-          <Piece type={p.type} tone={p.tone} className="w-full" />
-        </span>
+    <div className="cs-options" role="radiogroup" aria-label={label} style={{ '--cols': columns }}>
+      {items.map((item) => (
+        <button key={item.id} type="button" role="radio" aria-checked={value === item.id} className="cs-opt" onClick={() => onChange(item.id)}>
+          {render(item)}
+        </button>
       ))}
     </div>
   )
 }
 
+function TimePicker({ value, onChange }) {
+  return (
+    <Options label="Waktu" value={value} onChange={onChange} items={TIME_CONTROLS} render={(t) => (
+      <>
+        <strong>{t.name}</strong>
+        <span className="cs-mut cs-num">{t.label}</span>
+      </>
+    )} />
+  )
+}
+
+function ColorPicker({ value, onChange }) {
+  return (
+    <Options label="Warna bidak" value={value} onChange={onChange} items={COLORS} columns={3} render={(c) => (
+      <>
+        <span className="cs-color-art" aria-hidden="true">
+          {c.id === 'random' ? <><PieceSprite color="w" type="k" /><PieceSprite color="b" type="k" /></> : <PieceSprite color={c.id} type="k" />}
+        </span>
+        <strong>{c.name}</strong>
+        <span className="cs-mut">{c.note}</span>
+      </>
+    )} />
+  )
+}
+
+function ThemePicker() {
+  const theme = useBoardTheme()
+  return (
+    <Options label="Tema papan" value={theme} onChange={saveBoardTheme} items={BOARD_THEMES} columns={2} render={(t) => (
+      <span className="cs-theme-row">
+        <BoardSwatch theme={t.id} />
+        <span>
+          <strong>{t.name}</strong>
+          <span className="cs-mut">{t.note}</span>
+        </span>
+      </span>
+    )} />
+  )
+}
+
+function Offline({ children }) {
+  return (
+    <p className="cs-notice" role="note">
+      <strong>Belum tersambung.</strong> {children}
+    </p>
+  )
+}
+
 export default function ChessPage() {
-  const [mode, setMode] = useState('rapid')
-  const [side, setSide] = useState('light')
-  const [nickname, setNickname] = useState(loadNickname)
-  const clock = MODES.find((m) => m.id === mode).clock
+  const navigate = useNavigate()
+  const [setup, setSetup] = useState(loadChessSetup)
+  const [code, setCode] = useState('')
+  const set = (patch) => setSetup((s) => ({ ...s, ...patch }))
+  const level = LEVELS.find((l) => l.id === setup.level) ?? LEVELS[1]
+
+  const start = () => {
+    const color = setup.color === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : setup.color
+    const name = setup.nickname.trim()
+    if (name) saveNickname(name)
+    saveChessSetup(setup)
+    saveChessGame({ id: Date.now(), mode: 'computer', level: setup.level, color, time: timeById(setup.time), nickname: name })
+    navigate('/chess/main')
+  }
 
   return (
-    <div className="chess-page chess-world">
-      <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 lg:grid-cols-[1.1fr_1fr]">
-        <div className="chess-stage">
-          <DemoBoard />
-        </div>
-
-        <section aria-labelledby="chess-title" className="flex flex-col gap-5">
+    <div className="cs-root">
+      <div className="cs-wrap">
+        <header className="cs-head">
           <div>
-            <p className="chess-eyebrow">Segera hadir</p>
-            <h1 id="chess-title" className="chess-title">Chess</h1>
-            <p className="max-w-md text-lg">Catur klasik satu lawan satu. Meja ini masih pratinjau: kamu bisa melihat pengaturannya, tetapi belum bisa bermain.</p>
+            <p className="cs-eyebrow">BimoGame · Permainan papan</p>
+            <h1 className="cs-title cs-serif">Chess</h1>
+            <p className="cs-lead">Siapkan pertandinganmu. Lawan komputer dengan tempomu sendiri, atau buka room dan undang teman dengan kode.</p>
           </div>
+          <div className="cs-hero" aria-hidden="true">
+            <PieceSprite color="b" type="r" className="h1" />
+            <PieceSprite color="w" type="n" className="h2" />
+            <PieceSprite color="w" type="k" className="h3" />
+            <PieceSprite color="b" type="q" className="h4" />
+            <PieceSprite color="w" type="p" className="h5" />
+          </div>
+        </header>
 
-          <fieldset>
-            <legend className="chess-label">Tempo</legend>
-            <div className="chess-options">
-              {MODES.map((m) => (
-                <button key={m.id} type="button" aria-pressed={mode === m.id} onClick={() => setMode(m.id)} className="chess-option press">
-                  <strong>{m.name}</strong>
-                  <span>{m.clock}</span>
-                </button>
-              ))}
-            </div>
-          </fieldset>
+        <Step no="01" title="Mau main bagaimana?" id="cs-mode">
+          <div className="cs-modes" role="radiogroup" aria-labelledby="cs-mode">
+            {MODES.map((m) => (
+              <button key={m.id} type="button" role="radio" aria-checked={setup.mode === m.id} className="cs-opt cs-mode" onClick={() => set({ mode: m.id })}>
+                <PieceSprite color={m.piece[0]} type={m.piece[1]} className="cs-mode-art" />
+                <span>
+                  <strong>{m.title}</strong>
+                  <span className="cs-mut">{m.desc}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </Step>
 
-          <div className="flex flex-wrap items-end gap-6">
-            <fieldset>
-              <legend className="chess-label">Main sebagai</legend>
-              <div className="flex gap-2">
-                {[['light', 'Putih'], ['dark', 'Hitam'], ['random', 'Acak']].map(([id, label]) => (
-                  <button key={id} type="button" aria-pressed={side === id} onClick={() => setSide(id)} className="chess-side press" aria-label={label}>
-                    {id === 'random' ? <span className="chess-random"><Piece type="king" tone="light" /><Piece type="king" tone="dark" /></span> : <Piece type="king" tone={id} className="size-12" />}
-                    <span>{label}</span>
-                  </button>
-                ))}
+        <div key={setup.mode} className="cs-mode-settings">
+          {setup.mode === 'computer' && (
+            <>
+              <Step no="02" title="Kekuatan komputer" id="cs-level">
+                <Options label="Kekuatan komputer" value={setup.level} onChange={(id) => set({ level: id })} items={LEVELS} render={(l) => (
+                  <>
+                    <span className="cs-serif cs-level-no">{l.id}</span>
+                    <strong>{l.name}</strong>
+                  </>
+                )} />
+                <p className="cs-mut cs-note">{level.note}</p>
+              </Step>
+              <Step no="03" title="Warna bidakmu" id="cs-color">
+                <ColorPicker value={setup.color} onChange={(id) => set({ color: id })} />
+              </Step>
+              <Step no="04" title="Waktu" id="cs-time">
+                <TimePicker value={setup.time} onChange={(id) => set({ time: id })} />
+              </Step>
+              <Step no="05" title="Tema papan" id="cs-board">
+                <ThemePicker />
+              </Step>
+              <div className="cs-go-row">
+                <label className="cs-name">
+                  <span>Nama</span>
+                  <input maxLength={20} value={setup.nickname} placeholder="Kamu" onChange={(e) => set({ nickname: e.target.value })} />
+                </label>
+                <button type="button" className="cs-go" onClick={start}>Mulai main</button>
               </div>
-            </fieldset>
-            <div className="chess-clock" aria-label={`Jam catur: ${clock}`}>
-              <span>{clock}</span>
-              <span>{clock}</span>
-            </div>
-          </div>
+            </>
+          )}
 
-          <label className="chess-label max-w-sm">
-            Nama
-            <input maxLength={20} value={nickname} onChange={(e) => setNickname(e.target.value)} className="chess-input" />
-          </label>
+          {setup.mode === 'create' && (
+            <>
+              <Step no="02" title="Pengaturan room" id="cs-room">
+                <p className="cs-sub">Waktu</p>
+                <TimePicker value={setup.time} onChange={(id) => set({ time: id })} />
+                <p className="cs-sub">Warna bidakmu</p>
+                <ColorPicker value={setup.color} onChange={(id) => set({ color: id })} />
+                <p className="cs-sub">Tema papan</p>
+                <ThemePicker />
+              </Step>
+              <div className="cs-go-row">
+                <button type="button" className="cs-go" disabled>Buat room</button>
+              </div>
+              <Offline>
+                Room online Chess belum terhubung ke server. Supaya adil, setiap langkah dan jam catur harus diperiksa di server
+                (bukan di browser), dan bagian itu belum dibuat. Kode room akan muncul di sini setelah fitur ini selesai.
+              </Offline>
+            </>
+          )}
 
-          <div className="flex flex-wrap gap-3">
-            <button type="button" disabled className="chess-button">Buat room <small>Segera</small></button>
-            <button type="button" disabled className="chess-button is-ghost">Gabung room <small>Segera</small></button>
-          </div>
-        </section>
+          {setup.mode === 'join' && (
+            <>
+              <Step no="02" title="Kode room" id="cs-join">
+                <input
+                  className="cs-code"
+                  aria-labelledby="cs-join"
+                  value={code}
+                  onChange={(e) => setCode(normalizeCode(e.target.value))}
+                  placeholder="ABC123"
+                  autoComplete="off"
+                  spellCheck="false"
+                  inputMode="text"
+                />
+              </Step>
+              <div className="cs-go-row">
+                <button type="button" className="cs-go" disabled>Gabung</button>
+              </div>
+              <Offline>Gabung room Chess belum bisa dipakai karena room online Chess belum terhubung ke server.</Offline>
+            </>
+          )}
+        </div>
       </div>
     </div>
   )

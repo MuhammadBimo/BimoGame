@@ -189,6 +189,22 @@ const SOUNDS = {
     arp(t + 0.02, [76, 83, 88, 91], 0.07, 'triangle', 0.2, 0.45)
     noise(t + 0.3, 0.12, 0.25, 6000)
   },
+  // catur: ketukan kayu yang tenang
+  chessMove: (t) => {
+    noise(t, 0.03, 0.32, 1500)
+    tone(sfxBus, { freq: 230, to: 150, at: t, length: 0.07, gain: 0.3 })
+  },
+  chessCapture: (t) => {
+    noise(t, 0.04, 0.4, 1200)
+    tone(sfxBus, { freq: 260, to: 140, at: t, length: 0.08, gain: 0.32 })
+    noise(t + 0.06, 0.03, 0.22, 1900)
+    tone(sfxBus, { freq: 190, to: 120, at: t + 0.06, length: 0.06, gain: 0.2 })
+  },
+  chessCheck: (t) => {
+    tone(sfxBus, { freq: hz(76), at: t, length: 0.22, type: 'sine', gain: 0.16 })
+    tone(sfxBus, { freq: hz(71), at: t + 0.09, length: 0.3, type: 'sine', gain: 0.13 })
+  },
+  chessEnd: (t) => arp(t, [64, 67, 71, 76], 0.11, 'sine', 0.15, 0.6),
   tickFast: (t) => {
     tone(sfxBus, { freq: 1320, at: t, length: 0.06, type: 'square', gain: 0.09 })
     tone(sfxBus, { freq: 1320, at: t + 0.13, length: 0.06, type: 'square', gain: 0.09 })

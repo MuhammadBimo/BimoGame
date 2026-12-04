@@ -15,12 +15,12 @@
 }
 
 /* kulit kerangka platform di halaman Chess dan Undercover */
-.shell-chess { background: #1d1410; color: #f3e7d3; }
-.shell-chess .shell-bar { border-color: #6b4a2f; background: #24180f; color: #f3e7d3; }
+.shell-chess { background: #f4efe6; color: #1a1816; }
+.shell-chess .shell-bar { border-color: rgb(242 236 224 / 0.1); background: #1a1816; color: #f2ece0; }
 .shell-undercover { background: #0f1015; color: #e9e4d4; }
 .shell-undercover .shell-bar { border-color: #3a3d4a; background: #14161d; color: #e9e4d4; }
 .shell-chess .shell-link.active, .shell-undercover .shell-link.active { background: rgb(255 255 255 / 0.12); }
 .shell-chess .shell-link:hover, .shell-undercover .shell-link:hover { background: rgb(255 255 255 / 0.08); }
 
-.shell-chess [aria-label='BimoGame Radio'] { border-color: #c9a36b; background: #3b2717; color: #f3e7d3; }
+.shell-chess [aria-label='BimoGame Radio'] { border-color: #c9ac74; background: #2a2724; color: #f2ece0; }
 .shell-undercover [aria-label='BimoGame Radio'] { border-color: #d8b46a; background: #1d1f28; color: #e9e4d4; }
