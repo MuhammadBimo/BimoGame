@@ -12,6 +12,7 @@ import StatusPage from '@/pages/StatusPage'
 import UndercoverPage from '@/pages/UndercoverPage'
 
 const PlayPage = lazy(() => import('@/pages/PlayPage'))
+const ChessPlayPage = lazy(() => import('@/pages/ChessPlayPage'))
 
 // tautan lama tetap berfungsi
 function Moved({ to }) {
@@ -23,6 +24,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* layar permainan Chess penuh, tanpa kerangka situs */}
+        <Route path="/chess/main" element={<Suspense fallback={<p role="status" className="chess-loading">Menyiapkan papan…</p>}><ChessPlayPage /></Suspense>} />
         <Route element={<AppShell />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/flippycards" element={<FlippyCardsPage />} />

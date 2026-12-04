@@ -19,7 +19,9 @@ export default defineConfig({
             { name: 'supabase', test: /@supabase/ },
             // three.js hanya dibutuhkan arena; jangan ikut paket awal
             { name: 'three', test: /node_modules[\\/]three[\\/]/ },
-            { name: 'vendor', test: /node_modules[\\/](?!three[\\/])/ },
+            // aturan catur hanya dibutuhkan halaman Chess
+            { name: 'chess', test: /node_modules[\\/]chess\.js[\\/]/ },
+            { name: 'vendor', test: /node_modules[\\/](?!three[\\/]|chess\.js[\\/])/ },
           ],
         },
       },

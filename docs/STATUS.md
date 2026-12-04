@@ -62,7 +62,7 @@ Rencana dan tahapan: `RENCANA_REDESIGN.md` (Tahap A-F selesai dikerjakan).
 - Pemilih warna baru, combo dipilih langsung di tangan, gelombang Color Shift/Burst, cincin giliran,
   lencana sisa satu kartu, layar kemenangan mengikuti arena.
 - Musik: tiga lagu baru (Karnaval Hantu, Gambit Senja, Berkas Rahasia), lagu mengikuti arena, daftar lagu di radio.
-- `/chess` dan `/undercover`: pratinjau pengaturan saja; Buat/Gabung nonaktif berlabel "Segera".
+- `/chess` dan `/undercover`: pratinjau pengaturan saja; Buat/Gabung nonaktif berlabel "Segera". (Chess diperbarui, lihat bawah.)
 
 ## Redesign lanjutan (2026-12-04)
 
@@ -95,3 +95,8 @@ Rencana dan tahapan: `RENCANA_REDESIGN.md` (Tahap A-F selesai dikerjakan).
 - Repo: https://github.com/MuhammadBimo/BimoGame. Vercel tersambung ke GitHub: push ke `main` = deploy produksi otomatis,
   push ke branch lain = deploy preview.
 - Environment Variables di Vercel: hanya `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` (Production + Preview).
+
+## Chess lawan komputer (2026-12-04, belum di-commit)
+- Halaman persiapan baru (`/chess`) dan layar permainan 3D (`/chess/main`). Detail: `docs/CHESS.md`.
+- Dependensi baru: `chess.js` (aturan), `@fontsource/instrument-serif`, `@fontsource-variable/manrope`.
+- Room online Chess belum dibuat (perlu validasi server); tidak ada migration baru.
