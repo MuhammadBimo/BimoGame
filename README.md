@@ -1,7 +1,38 @@
 # BimoGame
 
-Website mini game multiplayer dengan room pribadi.
-Stack: React + Vite + Tailwind CSS v4 + Supabase. Target deploy: Vercel.
+Tempat nongkrong main game bareng teman: buat room, kirim kodenya, mulai.
+Game utama **FlippyCards** (kartu warna-warni 2-10 pemain, online atau lawan komputer), plus pratinjau **Chess** dan **Undercover**.
+
+Stack: React 19 + Vite + Tailwind CSS v4 + Supabase + three.js. Deploy: Vercel.
+
+![Beranda BimoGame](docs/screenshots/beranda.png)
+
+## Tampilan
+
+| Setup FlippyCards | Roulette arena |
+|---|---|
+| ![Setup: kartu mode, karakter, arena](docs/screenshots/setup.png) | ![Roulette arena acak](docs/screenshots/roulette-arena.png) |
+| **Combo Tray** | **Color Shift di arena 3D** |
+| ![Combo Tray bernomor di atas tangan](docs/screenshots/combo-tray.png) | ![Efek Color Shift 3D](docs/screenshots/color-shift-3d.png) |
+
+<p align="center">
+  <img src="docs/screenshots/main-hp.png" alt="Main di HP" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/gabung-hp.png" alt="Gabung room di HP" width="260">
+</p>
+
+## Fitur
+
+- **Main online lewat room:** kode room enam huruf, lobby dengan karakter dan status siap, timer giliran dari server,
+  rematch, dan bisa lanjut lagi setelah refresh. Semua aturan diperiksa di database, bukan di browser.
+- **Lawan komputer:** 2-10 pemain dengan jelly komputer.
+- **Enam arena 3D:** Sakura Championship, Frozen Kingdom, Neon Cyber Arena, Royal Coliseum, Tropical Paradise,
+  Haunted Carnival. Dirender di Web Worker supaya kartu dan tombol tetap mulus.
+- **Roulette arena dan karakter:** di room online, arena acak diundi server dan sama untuk semua pemain.
+- **Kartu spesial:** Skip, Reverse, +2, Color Shift, Color Burst, dan Jelly Swap (kartu langka, tukar tangan).
+- **Combo Tray:** lempar beberapa kartu angka yang sama sekaligus.
+- **Grafik:** Otomatis / Tinggi / Performa / Efek dikurangi. Otomatis turun sendiri bila perangkat kewalahan.
+- **BimoGame Radio:** musik dan efek suara buatan sendiri (Web Audio), lagu mengikuti arena.
 
 ## Menjalankan
 
@@ -22,21 +53,25 @@ Supabase Dashboard > project BimoGame:
 - `VITE_SUPABASE_URL`: Project URL (tombol **Connect**, atau Project Settings > Data API)
 - `VITE_SUPABASE_PUBLISHABLE_KEY`: Project Settings > API Keys > **Publishable key**
 
-Jangan pernah memakai Secret key / service_role key. Semua variabel `VITE_*`
-ikut terkirim ke browser. Setelah mengubah `.env`, restart `npm run dev`.
+Jangan pernah memakai Secret key / service_role key. Semua variabel `VITE_*` ikut terkirim ke browser.
+Setelah mengubah `.env`, restart `npm run dev`.
 
 ## Setup Supabase (manual, sekali saja)
 
 1. Dashboard > project BimoGame > **SQL Editor** > **New query**.
-2. Salin seluruh isi `supabase/migrations/20261203000000_rooms_init.sql`, klik **Run**.
-3. New query lagi, salin `supabase/migrations/20261203010000_kartu_jeli.sql`, klik **Run**.
-   Lalu sekali lagi untuk `supabase/migrations/20261204000000_flippycards_online.sql` (main online).
-   Urutannya wajib. Masing-masing harus berhasil ("Success. No rows returned").
-4. **Authentication > Sign In / Providers**: aktifkan **Allow anonymous sign-ins**.
-5. Restart `npm run dev`. Panel status di beranda harus "Terhubung".
+2. Jalankan isi file di `supabase/migrations/` **satu per satu, sesuai urutan nama file**:
+   1. `20261203000000_rooms_init.sql`
+   2. `20261203010000_kartu_jeli.sql`
+   3. `20261204000000_flippycards_online.sql`
+   4. `20261205000000_arena_pilihan.sql`
+   5. `20261206000000_arena_undian.sql`
+
+   Masing-masing harus berhasil ("Success. No rows returned").
+3. **Authentication > Sign In / Providers**: aktifkan **Allow anonymous sign-ins**.
+4. Restart `npm run dev`, lalu buka halaman **Status koneksi**: harus "Terhubung".
 
 Tiap skrip dibungkus transaksi: bila gagal, tidak ada perubahan setengah jadi.
-Catatan: saat membuat room, server menghapus room yang tidak aktif lebih dari 24 jam.
+Saat membuat room, server menghapus room yang tidak aktif lebih dari 24 jam.
 
 ## Mengetes multiplayer
 
@@ -45,29 +80,34 @@ Pakai jendela biasa + jendela incognito, dua browser, atau dua perangkat.
 
 ## FlippyCards
 
-Game kartu 2-10 pemain: main online lewat room, atau lawan komputer di `/solo`. Aturan ada di `/cara-main`.
-Aturan online diperiksa fungsi database (migration 20261204000000); lawan komputer memakai
-`src/games/flippycards/engine.js`. Keduanya harus diubah bersamaan.
-
-Lawan komputer masih **mode tes Jelly Swap** (`src/games/flippycards/rules.js`); normalnya 2 kartu tanpa jaminan.
-Folder `src/games/kartu-jeli/` dan `src/pages/SoloPage.jsx` adalah sisa prototipe yang tidak dipakai.
+- Rute: `/flippycards` (setup), `/flippycards/main` (lawan komputer), `/room/<kode>` (online),
+  `/flippycards/cara-main` (aturan lengkap).
+- Aturan online ada di fungsi database (migration `20261204000000`); lawan komputer memakai
+  `src/games/flippycards/engine.js`. **Keduanya harus diubah bersamaan.**
+- Jelly Swap: 2 kartu di dek (`src/games/flippycards/rules.js`, sama dengan server).
+- Detail desain dan keputusan: `docs/FLIPPYCARDS.md`; status pekerjaan: `docs/STATUS.md`.
 
 ## Deploy ke Vercel
 
-Framework preset: Vite. Isi dua variabel `VITE_*` yang sama di
-Project Settings > Environment Variables. `vercel.json` sudah mengatur rute SPA.
+1. [vercel.com/new](https://vercel.com/new) > import repo ini. Framework preset: **Vite**.
+2. Environment Variables: isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` (sama dengan `.env`).
+3. Settings > Build and Deployment > Node.js Version: **22.x**.
+
+`vercel.json` sudah mengatur rute SPA dan header keamanan.
 
 ## Struktur
 
 ```
 src/
   app/            root aplikasi dan rute
-  pages/          halaman
-  components/     komponen; components/ui untuk komponen dasar
-  games/          registry.js + satu folder per game
-  audio/          BimoGame Radio (kerangka, belum ada file audio)
-  lib/supabase/   konfigurasi, client, tes koneksi
+  pages/          halaman (beranda, setup, room, main, chess, undercover)
+  components/     komponen bersama; components/ui untuk komponen dasar
+  games/          satu folder per game (flippycards, chess, undercover)
+  arenas/         enam arena 3D, mesin render, worker, kualitas grafis
+  audio/          BimoGame Radio: musik dan efek suara
+  lib/            Supabase, room, roulette
   styles/         token desain (theme.css) dan gaya dasar
 supabase/
-  migrations/     SQL, dijalankan manual
+  migrations/     SQL, dijalankan manual berurutan
+docs/             catatan desain, status, dan screenshot
 ```
