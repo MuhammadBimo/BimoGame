@@ -68,3 +68,49 @@ Radio: play/pause, next/previous, volume, mute, playlist, minimize/expand, linta
 
 Sudah ada di `src/audio/`: SFX dan musik loop yang disintesis lewat Web Audio (original), radio di header,
 pengaturan tersimpan. Belum: SFX timer (timer belum ada).
+
+## Jelly Swap (diimplementasikan 2026-12-04, mode lawan komputer)
+
+Referensi: `referensi/jelly-swap-design.jpg`. Aturan dari teks kartu: tukar seluruh tangan dengan satu lawan,
+lalu keduanya ambil 1. Asumsi yang belum dikonfirmasi: boleh dimainkan kapan saja pada gilirannya; target tidak
+bisa menolak; warna yang berlaku tidak berubah; bila kartu terakhir, langsung menang tanpa menukar.
+
+Kelangkaan (diseimbangkan atas permintaan): `JELLY_SWAP_COPIES = 2`, `JELLY_SWAP_STARTER = false` di
+`src/games/flippycards/rules.js`. Desain kartu disamakan dengan keluarga kartu FlippyCards.
+
+## Karakter Jelly Swap (diterapkan 2026-12-04)
+
+Satu sistem di `src/characters/jellyswap/`, dipakai di kartu, beranda, jelly keliaran, dan animasi tukar.
+Pratinjau semua ekspresi: `/pratinjau/jelly-swap`. Tawa memakai rekaman di `public/audio/jellyswap/`
+`laugh1.mp3` dan `laugh2.mp3`, bergantian (lihat `KREDIT_AUDIO.md`). `src/games/flippycards/EvilJelly.jsx` tidak dipakai lagi.
+Mode tes masih aktif di `rules.js` (normal: 2 kartu, tanpa jaminan).
+
+Belum: input nama dan karakter bot, perbaikan animasi patah-patah, efek suara dan musik, main online.
+
+## Presentasi sinematik (2026-12-04, mode lawan komputer)
+
+Pembukaan (`Opening.jsx`): deck turun, kocok berkelompok, hentakan, jeda, bagi, buka kartu pertama,
+"LET THE GAME BEGIN!". Ada tombol Lewati. Menang: sorotan pemenang (`Finale.jsx`), lalu layar perayaan
+empat tema; tema dari `themeSeed` pertandingan; musik kemenangan sementara. Suara disintesis (original).
+
+Belum: sinkron antar pemain. Main online belum menjalankan aturan FlippyCards; saat itu dibuat, hasil bagi,
+kartu pertama, pemenang, dan `themeSeed` harus datang dari server.
+
+## Arena (2026-12-04)
+
+Enam arena 3D dari desain pemilik (`D:\DOWNLOADS\flippycards-arenas`), dipasang di `src/arenas/scenes/<id>.js`
+dengan pembantunya di `src/arenas/fc/lib.js`. Kodenya dibiarkan hampir apa adanya; perubahan: impor,
+huruf tekstur (Lilita One), dan versi ringan untuk lantai cermin dan air.
+
+- Daftar arena (nama, lagu, tema kemenangan, warna cadangan): `src/arenas/index.js`.
+- Panggung: `src/arenas/engine3d.js`. Kamera selalu dari sisi pemain dan diatur otomatis supaya
+  meja 3D menempati kotak meja DOM; kursi, kartu, dan tombol tetap DOM. Meja CSS hanya tampil sebagai cadangan.
+- Arena dirender di Web Worker (`src/arenas/worker.js`, OffscreenCanvas). Browser tanpa dukungan memakai thread utama.
+- Kualitas (`src/arenas/quality.js`): Tinggi = bayangan, bloom, koreksi warna, pantulan; Performa = tanpa itu,
+  material kaca jadi standar, maksimal 3 lampu titik; Efek dikurangi = tanpa 3D dan tanpa partikel hiasan
+  (`html[data-fx=reduced]`). Otomatis memilih Performa di perangkat <= 4 inti dan turun satu tingkat bila
+  render tertahan di laju terendah > 5 dtk. Render melambat sendiri bila GPU kewalahan.
+- Pembukaan menunggu arena siap (maks 9 dtk solo, 3 dtk online karena server hanya memberi 10 dtk tambahan).
+- Color Shift 3D: `createShiftFx` di `engine3d.js`, dibuat dan dikompilasi di awal supaya tanpa jeda shader.
+- Online: host memilih lewat `set_arena` (Acak diundi server, `arena_roll` naik), semua pemain membaca
+  `rooms.arena` dan memutar roulette saat `arenaRoll` berubah.

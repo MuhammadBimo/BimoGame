@@ -1,0 +1,32 @@
+/* Gerak badan pada <svg> terluar: hanya transform, ringan. */
+.mood { transform-origin: 50% 88%; }
+.mood-idle { animation: breathe 2.6s ease-in-out infinite; }
+.mood-think { animation: sway 1.8s ease-in-out infinite; }
+.mood-happy { animation: hop 0.62s cubic-bezier(0.3, 0.7, 0.4, 1) infinite; }
+.mood-cry { animation: sob 0.5s ease-in-out infinite; }
+.mood-angry { animation: rage 0.22s linear infinite; }
+.mood-sleep { animation: breathe 3.4s ease-in-out infinite; }
+.mood-shock { animation: rage 0.16s linear infinite; }
+
+/* gerakan kecil di dalam wajah */
+.blink { animation: blink 3.8s infinite; transform-origin: 32px 37px; }
+.tear { animation: drip 0.8s ease-in infinite; }
+.vein { animation: pulse-vein 0.5s ease-in-out infinite; transform-origin: 53px 21px; }
+.bubble { animation: float-up 1.4s ease-in-out infinite; }
+
+/* Di meja pertandingan: gerakan di dalam SVG dimatikan (memaksa gambar ulang tiap frame). */
+.arena .blink, .arena .tear, .arena .vein, .arena .bubble { animation: none; }
+.ranking-side .mood, .ranking-side .blink, .ranking-side .tear, .ranking-side .vein, .ranking-side .bubble { animation: none; }
+
+@keyframes breathe { 50% { transform: scale(1.04, 0.96); } }
+@keyframes sway { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes hop {
+  0%, 100% { transform: translateY(0) scale(1.08, 0.92); }
+  50% { transform: translateY(-13%) scale(0.94, 1.07); }
+}
+@keyframes sob { 50% { transform: translateY(3%) scale(1.05, 0.94); } }
+@keyframes rage { 25% { transform: translateX(-3%) rotate(-3deg); } 75% { transform: translateX(3%) rotate(3deg); } }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes drip { from { translate: 0 0; opacity: 1; } to { translate: 0 12px; opacity: 0; } }
+@keyframes pulse-vein { 50% { scale: 1.35; } }
+@keyframes float-up { 50% { translate: 0 -4px; } }

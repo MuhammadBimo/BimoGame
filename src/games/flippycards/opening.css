@@ -1,0 +1,126 @@
+.opening { position: absolute; inset: 0; z-index: 35; overflow: clip; }
+.opening-dim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 46% 40% at 50% 48%, transparent 0%, rgb(12 2 28 / 0.55) 60%, rgb(6 0 16 / 0.88) 100%);
+}
+
+.back-lite {
+  position: absolute;
+  inset: 0;
+  border: 4px solid #fff4e0;
+  border-radius: 14%;
+  background:
+    radial-gradient(circle at 50% 34%, #c9b6f2 0 15%, transparent 16%),
+    radial-gradient(circle at 50% 68%, #a98fd6 0 15%, transparent 16%),
+    radial-gradient(circle at 18% 14%, #ffa9c3 0 6%, transparent 7%),
+    radial-gradient(circle at 82% 86%, #ffa9c3 0 6%, transparent 7%),
+    #5b3a86;
+  box-shadow: 0 2px 0 #b9966c, 0 6px 10px rgb(10 0 24 / 0.4);
+}
+
+/* jejak gerak: bayangan samar yang tertinggal */
+.opening-trail::after {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  z-index: -1;
+  border-radius: 14%;
+  background: #d9a8ff;
+  opacity: 0.35;
+  translate: 0 14px;
+  scale: 1.04;
+}
+
+.back-last { box-shadow: 0 0 0 3px #ffe66b, 0 0 26px 10px #ffc93c; }
+
+.opening-shock {
+  position: absolute;
+  left: -60px;
+  top: -60px;
+  width: 120px;
+  height: 120px;
+  border: 5px solid #ffd6f6;
+  border-radius: 50%;
+  animation: opening-shock 0.55s ease-out forwards;
+}
+@keyframes opening-shock { from { transform: scale(0.3); opacity: 1; } to { transform: scale(3.4); opacity: 0; } }
+
+.opening-mote {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffe9a8;
+  opacity: 0;
+  animation: opening-mote 0.9s ease-out infinite;
+}
+@keyframes opening-mote {
+  from { transform: rotate(var(--a)) translateX(40px); opacity: 1; }
+  to { transform: rotate(var(--a)) translateX(190px) scale(0.2); opacity: 0; }
+}
+
+.opening-glow { position: absolute; inset: -70%; opacity: 0.85; animation: opening-glow 1.2s ease-out; }
+@keyframes opening-glow { from { transform: scale(0.2); opacity: 0; } 45% { opacity: 1; } }
+
+.flip3d { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: center; }
+.flip3d-face { position: absolute; inset: 0; backface-visibility: hidden; }
+.flip3d-back { transform: rotateY(180deg); }
+
+.opening-skip {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  min-height: 40px;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 999px;
+  background: rgb(44 18 52 / 0.8);
+  padding: 0 1rem;
+  font-weight: 800;
+}
+
+/* hemat tenaga: jelly diam selama sinematik */
+.arena.cinematic .mood, .arena.cinematic .blink, .arena.cinematic .shadow-hop { animation-play-state: paused; }
+
+/* wajah jelly dan nama, tetap murni gradasi CSS */
+.back-lite {
+  container-type: inline-size;
+  background:
+    radial-gradient(circle at 43% 33%, #2c1234 0 3%, transparent 3.5%),
+    radial-gradient(circle at 57% 33%, #2c1234 0 3%, transparent 3.5%),
+    radial-gradient(circle at 43% 69%, #2c1234 0 3%, transparent 3.5%),
+    radial-gradient(circle at 57% 69%, #2c1234 0 3%, transparent 3.5%),
+    radial-gradient(circle at 50% 34%, #c9b6f2 0 19%, transparent 19.5%),
+    radial-gradient(circle at 50% 70%, #a98fd6 0 19%, transparent 19.5%),
+    radial-gradient(circle at 18% 13%, #ffa9c3 0 6%, transparent 7%),
+    radial-gradient(circle at 82% 87%, #ffa9c3 0 6%, transparent 7%),
+    #5b3a86;
+}
+
+.back-lite::after {
+  content: 'FlippyCards';
+  position: absolute;
+  inset: 45% 0 auto;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 13.5cqw;
+  color: #fff;
+  text-shadow: 0 1px 0 #2c1234;
+}
+
+/* kartu yang dibagikan: naik melengkung, berputar, lalu mengecil masuk ke pemain */
+.deal-card {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation-name: deal-card;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+@keyframes deal-card {
+  0% { opacity: 0; transform: perspective(900px) translate(0, -22px) rotateX(34deg); }
+  3% { opacity: 1; }
+  50% { transform: perspective(900px) translate(calc(var(--x) * 0.5), var(--peak)) rotate(calc(var(--rot) * 0.5)) rotateY(55deg) rotateX(40deg) scale(var(--s)); }
+  88% { opacity: 1; }
+  100% { opacity: 0; transform: perspective(900px) translate(var(--x), var(--y)) rotate(var(--rot)) scale(0.6); }
+}

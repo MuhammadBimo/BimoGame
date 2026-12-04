@@ -53,6 +53,11 @@ export async function checkSupabase() {
       return { state: 'error', detail: `Fungsi server bermasalah: ${fn.error.message}` }
     }
 
+    const online = await supabase.rpc('timeout_turn', { p_code: 'XXXXXX' }).abortSignal(AbortSignal.timeout(TIMEOUT_MS))
+    if (online.error?.code === 'PGRST202') {
+      return incomplete('Main online belum aktif: jalankan migrasi ketiga (flippycards_online.sql).')
+    }
+
     if (settings.external?.anonymous_users === false) {
       return incomplete('Aktifkan "Anonymous sign-ins" di Authentication > Sign In / Providers.')
     }

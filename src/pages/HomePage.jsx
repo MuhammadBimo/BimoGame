@@ -1,58 +1,130 @@
-import { Bot, Gamepad2, KeyRound, Plus } from 'lucide-react'
+// Beranda: pintu masuk ke semua game BimoGame.
+import { ArrowRight, Users } from 'lucide-react'
+import { useCallback, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { Petals, Skyline } from '@/components/art/Skyline'
-import { Mascot } from '@/components/Mascot'
-import { Button } from '@/components/ui/Button'
-import { HeroCards } from '@/games/flippycards/HeroCards'
+import { Avatar } from '@/components/art/Avatar'
+import { Piece } from '@/games/chess/Pieces'
+import { Card } from '@/games/flippycards/Card'
+import { Magnifier, Mask } from '@/games/undercover/Icons'
+import { FlipCard, Twist } from '@/hub/FlipCard'
+import './home.css'
 
-const steps = [
-  ['Buat room', 'Pilih nama panggilan, lalu kamu menjadi host.'],
-  ['Bagikan kodenya', 'Enam huruf atau tautan langsung, kirim ke teman.'],
-  ['Kumpul di lobby', 'Semua menekan Siap, sampai sepuluh orang.'],
+// benda melayang dari ketiga game: [jenis, isi, kiri%, atas%, lebar, miring, kedalaman]
+const ORBIT = [
+  ['card', 'r:7:1', 4, 8, 92, -16, 30],
+  ['piece', 'queen', 70, 2, 86, 8, 22],
+  ['card', 'x:burst:1', 78, 52, 84, 14, 40],
+  ['piece', 'king', 2, 58, 74, -6, 18],
+  ['spy', 'magnifier', 40, 74, 70, -12, 26],
 ]
 
-export default function HomePage() {
-  return (
-    <>
-      <section className="sky relative overflow-hidden">
-        <Petals />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-4 pt-10 md:grid-cols-[1.1fr_1fr] md:pt-16">
-          <div className="flex flex-col items-start gap-5 max-md:items-center max-md:text-center">
-            <h1 className="text-4xl sm:text-6xl">Meja main kecil untuk teman dekatmu</h1>
-            <p className="max-w-md text-lg">Room pribadi di browser. Tanpa daftar akun, cukup nama panggilan.</p>
-            <div className="mt-2 flex w-full flex-col gap-4 sm:w-auto sm:flex-row sm:flex-wrap">
-              <Button as={Link} to="/create" size="lg" icon={Plus}>Buat room</Button>
-              <Button as={Link} to="/join" size="lg" variant="peri" icon={KeyRound}>Gabung room</Button>
-              <Button as={Link} to="/solo" size="lg" variant="matcha" icon={Bot}>Coba prototipe</Button>
-            </div>
-          </div>
-          <div className="relative flex h-72 items-end justify-center sm:h-80">
-            <div className="absolute top-2">
-              <HeroCards width={118} />
-            </div>
-            <Mascot className="relative w-40 sm:w-48" />
-          </div>
-        </div>
-        <Skyline className="-mt-8 h-32 sm:h-44" />
-      </section>
+const PLAYERS = [['Mochi', 1], ['Yuzu', 3], ['Sora', 5]]
 
-      <section aria-labelledby="cara" className="mx-auto max-w-6xl px-4 py-12">
-        <h2 id="cara" className="text-2xl">Dari nol sampai kumpul</h2>
-        <ol className="mt-6 grid gap-8 sm:grid-cols-3">
-          {steps.map(([title, text], i) => (
-            <li key={title} className="flex gap-4">
-              <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-sakura-300 font-display">{i + 1}</span>
-              <div>
-                <h3 className="text-lg">{title}</h3>
-                <p>{text}</p>
+export default function HomePage() {
+  const hero = useRef(null)
+  const [twist, setTwist] = useState(null)
+  const [shift, setShift] = useState(0)
+  const startTwist = useCallback((origin) => {
+    setTimeout(() => setTwist(origin), 700)
+  }, [])
+  const endTwist = useCallback(() => {
+    setTwist(null)
+    setShift((n) => n + 1)
+  }, [])
+  // tanpa state: benda mengikuti penunjuk lewat variabel CSS
+  const follow = (event) => {
+    const box = hero.current.getBoundingClientRect()
+    hero.current.style.setProperty('--mx', ((event.clientX - box.left) / box.width - 0.5).toFixed(3))
+    hero.current.style.setProperty('--my', ((event.clientY - box.top) / box.height - 0.5).toFixed(3))
+  }
+  const cards = ORBIT.filter(([kind]) => kind === 'card').map(([, code]) => code)
+
+  return (
+    <div className="hub">
+      <div aria-hidden="true" className="hub-stars" />
+      <div className="hub-grid mx-auto max-w-7xl px-4">
+        <section ref={hero} onPointerMove={follow} aria-labelledby="hub-title" className="hub-hero">
+          <div className="hub-orbit">
+            {ORBIT.map(([kind, what, left, top, width, tilt, depth], i) => (
+              <div key={i} className="hub-float" style={{ left: `${left}%`, top: `${top}%`, '--depth': depth }}>
+                <div style={{ '--tilt': `${tilt}deg`, animationDelay: `${-i * 0.9}s` }}>
+                  {kind === 'card' && <FlipCard key={shift} code={cards[(cards.indexOf(what) + shift) % cards.length]} width={width} onTwist={startTwist} />}
+                  {kind === 'piece' && <Piece type={what} tone={what === 'king' ? 'dark' : 'light'} className="hub-piece" style={{ width }} />}
+                  {kind === 'spy' && <Magnifier className="hub-piece" style={{ width }} />}
+                </div>
               </div>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-10">
-          <Button as={Link} to="/games" variant="cream" icon={Gamepad2}>Lihat semua game</Button>
-        </div>
-      </section>
-    </>
+            ))}
+            <div className="hub-mascot">
+              <Avatar name="BimoGame" variant={0} mood="happy" className="w-full" />
+            </div>
+          </div>
+          <div className="hub-copy">
+            <p className="hub-eyebrow"><span className="hub-dot" aria-hidden="true" />Ruang main bareng teman</p>
+            <h1 id="hub-title" className="hub-title">
+              Bimo<span className="hub-title-accent">Game</span>
+            </h1>
+            <p className="hub-lead">Kartu, catur, dan tebak penyusup dalam satu tempat. Pilih mejamu, kirim kodenya, mulai.</p>
+            <div className="hub-actions">
+              <Link to="/flippycards" className="hub-cta">Main FlippyCards <ArrowRight className="size-4" aria-hidden="true" /></Link>
+              <a href="#pilih-game" className="hub-link">Lihat semua game</a>
+            </div>
+            <ul className="hub-index" aria-label="Game di BimoGame">
+              <li><b>FlippyCards</b><span className="is-live">Bisa dimainkan</span></li>
+              <li><b>Chess</b><span>Pratinjau</span></li>
+              <li><b>Undercover</b><span>Pratinjau</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="pilih-game" aria-labelledby="pilih" className="hub-games">
+          <h2 id="pilih" className="sr-only">Pilih game</h2>
+
+          <Link to="/flippycards" className="door door-flippy">
+            <span className="door-fan" aria-hidden="true">
+              {['y:skip:1', 'r:7:1', 'x:swap:1', 'g:3:1', 'b:reverse:1'].map((code, i) => (
+                <span key={code} style={{ '--i': i - 2 }}><Card code={code} width={78} /></span>
+              ))}
+            </span>
+            <span className="door-body">
+              <span className="door-tag">Bisa dimainkan</span>
+              <span className="door-name fc-name">FlippyCards</span>
+              <span className="door-text">Lempar kartu warna-warni, teriak FLIP, tukar nasib pakai Jelly Swap. Online atau lawan komputer.</span>
+              <span className="door-meta"><Users className="size-4" aria-hidden="true" />2–10 pemain · 6 arena</span>
+              <span className="door-cta">Masuk arena <ArrowRight className="size-4" aria-hidden="true" /></span>
+            </span>
+            <span className="door-crowd" aria-hidden="true">
+              {PLAYERS.map(([name, look]) => <Avatar key={name} name={name} variant={look} className="size-10" />)}
+            </span>
+          </Link>
+
+          <Link to="/chess" className="door door-chess">
+            <span className="door-board" aria-hidden="true">
+              {Array.from({ length: 16 }, (_, i) => <i key={i} className={(i + Math.floor(i / 4)) % 2 ? 'dark' : ''} />)}
+              <Piece type="king" tone="light" className="door-king" />
+              <Piece type="knight" tone="dark" className="door-knight" />
+            </span>
+            <span className="door-body">
+              <span className="door-tag">Pratinjau</span>
+              <span className="door-name chess-name">Chess</span>
+              <span className="door-text">Catur klasik satu lawan satu, dengan jam catur.</span>
+              <span className="door-cta">Lihat meja <ArrowRight className="size-4" aria-hidden="true" /></span>
+            </span>
+          </Link>
+
+          <Link to="/undercover" className="door door-spy">
+            <span className="door-spot" aria-hidden="true" />
+            <Mask className="door-mask" />
+            <span className="door-body">
+              <span className="door-tag">Pratinjau</span>
+              <span className="door-name spy-name">Undercover</span>
+              <span className="door-text">Satu kata, satu penyusup. Siapa yang kata rahasianya beda?</span>
+              <span className="door-cta">Buka berkas <ArrowRight className="size-4" aria-hidden="true" /></span>
+            </span>
+            <span className="door-stamp" aria-hidden="true">RAHASIA</span>
+          </Link>
+        </section>
+      </div>
+      {twist && <Twist origin={twist} onDone={endTwist} />}
+    </div>
   )
 }

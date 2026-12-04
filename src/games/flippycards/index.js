@@ -1,13 +1,11 @@
-// FlippyCards. Aturan belum disepakati (Stage 4).
-// id 'kartu-jeli' adalah id lama yang masih dipakai database;
-// diganti 'flippycards' lewat migration baru di Stage 4-5.
+// FlippyCards. Aturan online diperiksa server (supabase/migrations);
+// lawan komputer memakai engine.js. Keduanya harus sama.
 export const flippyCards = {
-  id: 'kartu-jeli',
+  id: 'flippycards',
   name: 'FlippyCards',
   tagline: 'Cocokkan warna, angka, dan simbol. Habiskan kartumu lebih dulu.',
   minPlayers: 2,
   maxPlayers: 10,
   status: 'active',
-  rulesReady: false,
   audioContext: 'cards',
 }

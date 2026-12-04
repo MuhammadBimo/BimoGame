@@ -56,3 +56,9 @@ Shuffle, terbang/bagi, pilih, main, satu kartu tersisa, countdown, menang, kalah
 Playful Japanese arcade; volume dan mute; tidak terulang akibat rerender.
 Kondisi sekarang: pengelola audio, radio, dan sebagian SFX sudah ada.
 Belum: shuffle, kartu dibagi satu per satu yang sinkron dengan animasi, FLIPPY!, countdown.
+
+## Pengerjaan Stage 3 (2026-12-04, menunggu review)
+
+Butir 1, 2, 3, 4, 5 dibuat versi tampilan dan dicoba lewat prototipe lawan komputer; audio terkait (shuffle, bagi,
+FLIPPY!, kembang api) ikut ditambahkan. Pembukaan sekitar 6 detik (usulan 5 detik, belum disetujui).
+Belum: sinkron antar pemain dan hasil bagi dari server (Stage 5), timer (Stage 4-5), uji di HP asli.

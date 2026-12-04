@@ -1,0 +1,55 @@
+.villain {
+  position: relative;
+  display: inline-block;
+  aspect-ratio: 200 / 184;
+}
+
+.villain svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.villain-body {
+  display: block;
+  height: 100%;
+  transform-origin: 50% 92%;
+  animation: villain-idle 2.4s ease-in-out infinite;
+}
+
+.villain-laughing .villain-body {
+  animation: villain-laugh 0.24s ease-in-out infinite;
+}
+
+.villain-shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 0;
+  height: 11%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(20 2 36 / 0.6), transparent);
+}
+
+.villain-spark {
+  animation: villain-spark 0.9s ease-in-out infinite;
+  transform-box: fill-box;
+}
+
+@keyframes villain-idle {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  30% { transform: scale(1.045, 0.955) rotate(-1.5deg); }
+  65% { transform: scale(0.965, 1.04) rotate(1.5deg); }
+}
+
+@keyframes villain-laugh {
+  0%, 100% { transform: translateY(0) scale(1.07, 0.93); }
+  50% { transform: translateY(-5%) scale(0.95, 1.07) rotate(-2deg); }
+}
+
+@keyframes villain-spark {
+  50% { opacity: 0.25; scale: 0.5; }
+}
+
+.villain-still .villain-body { animation: none; }

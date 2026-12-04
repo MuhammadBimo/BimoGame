@@ -5,8 +5,14 @@ export const COLORS = {
   g: { name: 'Hijau', main: '#86b861', deep: '#537f30' },
   b: { name: 'Biru', main: '#58ace4', deep: '#2b73ac' },
 }
-export const KINDS = { skip: 'Skip', reverse: 'Reverse', draw2: 'Draw Two', shift: 'Color Shift', burst: 'Color Burst' }
+export const KINDS = { skip: 'Skip', reverse: 'Reverse', draw2: 'Draw Two', shift: 'Color Shift', burst: 'Color Burst', swap: 'Jelly Swap' }
 export const HAND_SIZE = 7
+export const TURN_CHOICES = [15, 30, 45, 60]
+
+// Jelly Swap: kartu langka, 2 di dek (sama dengan mode online di migration).
+// Untuk uji coba: naikkan JELLY_SWAP_COPIES, atau set JELLY_SWAP_STARTER = true supaya kamu selalu mendapat 1 di kartu awal.
+export const JELLY_SWAP_COPIES = 2
+export const JELLY_SWAP_STARTER = false
 
 export function parseCard(code) {
   const [color, kind] = code.split(':')

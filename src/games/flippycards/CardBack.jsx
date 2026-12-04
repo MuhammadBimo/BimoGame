@@ -16,8 +16,9 @@ function Jelly({ x, y, color }) {
 
 export function CardBack({ className = 'w-24', style, title = true }) {
   return (
-    <svg viewBox="0 0 120 176" className={`block drop-shadow-[0_6px_6px_rgb(44_18_52/0.3)] ${className}`} style={style} aria-hidden="true">
-      <rect x="1" y="1" width="118" height="174" rx="16" fill="#fff6e8" stroke="#46234f" strokeWidth="2" />
+    <svg viewBox="0 0 120 176" className={`block rounded-[13%] shadow-[0_5px_9px_rgb(44_18_52/0.3)] ${className}`} style={style} aria-hidden="true">
+      <rect x="1" y="4" width="118" height="174" rx="16" fill="#b9966c" />
+      <rect x="1" y="1" width="118" height="174" rx="16" fill="#fff6e8" stroke="#d8bd94" strokeWidth="2" />
       <rect x="8" y="8" width="104" height="160" rx="11" fill="#5b3a86" />
       <rect x="13" y="13" width="94" height="150" rx="8" fill="none" stroke="#a98fd6" strokeWidth="1.5" />
       {FLOWERS.map(([x, y]) => (
@@ -29,8 +30,9 @@ export function CardBack({ className = 'w-24', style, title = true }) {
       <Jelly x={60} y={58} color="#c9b6f2" />
       <Jelly x={60} y={124} color="#a98fd6" />
       {title && (
-      <text x="60" y="97" textAnchor="middle" fontFamily="var(--font-display)" fontSize="15.500" fill="#fff" stroke="#2c1234" strokeWidth="3.500" paintOrder="stroke">FlippyCards</text>
+      <text x="60" y="97" textAnchor="middle" fontFamily="var(--font-card)" fontWeight="800" fontSize="15.500" fill="#fff" stroke="#2c1234" strokeWidth="3.500" paintOrder="stroke">FlippyCards</text>
       )}
+      <path d="M13 56V24c0-7 4-11 11-11h72c5 0 9 2 11 5C72 22 34 32 13 56Z" fill="#fff" opacity="0.2" />
     </svg>
   )
 }

@@ -1,0 +1,320 @@
+.flippy-word {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #fff;
+  /* satu bibir tegas + cahaya lembut; tanpa outline tebal supaya huruf tetap tajam */
+  text-shadow: 0 0.06em 0 #c93d7a, 0 0.12em 0 #46234f, 0 0 0.5em rgb(255 120 190 / 0.55);
+  line-height: 1;
+}
+
+.arena.shake {
+  animation: shake 0.55s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { translate: 0 0; }
+  15% { translate: -7px 3px; }
+  30% { translate: 6px -3px; }
+  45% { translate: -5px -2px; }
+  60% { translate: 4px 2px; }
+  80% { translate: -2px 0; }
+}
+
+.victory {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: safe center;
+  overflow: clip;
+  padding: 0.75rem;
+  color: #fff;
+  text-align: center;
+  animation: page-in 260ms var(--ease-out);
+}
+
+.victory-arcade {
+  background:
+    repeating-linear-gradient(90deg, #ffffff12 0 2px, transparent 2px 46px),
+    repeating-linear-gradient(0deg, #ffffff12 0 2px, transparent 2px 46px),
+    linear-gradient(180deg, #1d1147, #4a2480 60%, #e0558f);
+}
+
+.victory-sakura {
+  background: radial-gradient(circle at 50% 120%, #fff0d9 0 18%, transparent 45%), linear-gradient(180deg, #7d4a9c, #ee80ab 55%, #ffc9d8);
+}
+
+.victory-neon {
+  background:
+    repeating-conic-gradient(from 200deg at 50% 110%, #3df0ff30 0 4deg, transparent 4deg 18deg),
+    radial-gradient(circle at 50% 100%, #ff3dd0aa, transparent 55%),
+    #0d0620;
+}
+
+.victory-colorful {
+  background: #6a3fb5;
+}
+
+.victory-colorful::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220vmax;
+  height: 220vmax;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(#f4746b 0 12deg, #f7c444 12deg 24deg, #86b861 24deg 36deg, #58ace4 36deg 48deg, #9b7be0 48deg 60deg);
+  opacity: 0.5;
+  animation: spin-slow 30s linear infinite;
+}
+
+@keyframes spin-slow {
+  to { rotate: 360deg; }
+}
+
+.confetti {
+  position: absolute;
+  top: -6%;
+  width: 10px;
+  height: 16px;
+  border-radius: 3px;
+  animation: confetti-fall linear infinite;
+}
+
+@keyframes confetti-fall {
+  to { transform: translate3d(var(--drift), 116vh, 0) rotate3d(1, 1, 0.4, 900deg); }
+}
+
+.spark {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  opacity: 0;
+  box-shadow: 0 0 12px 3px currentColor;
+  background: currentColor;
+  animation: spark 1.7s ease-out infinite;
+}
+
+@keyframes spark {
+  0% { transform: rotate(var(--a)) translateY(0) scale(1.2); opacity: 0; }
+  10% { opacity: 1; }
+  75% { opacity: 0.9; }
+  100% { transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) scale(0.2); opacity: 0; }
+}
+
+.twinkle {
+  position: absolute;
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { transform: scale(0.3) rotate(0deg); opacity: 0.2; }
+  50% { transform: scale(1.1) rotate(90deg); opacity: 1; }
+}
+
+.game-window {
+  position: relative;
+}
+
+.window-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 45;
+  display: flex;
+  gap: 4px;
+}
+
+.window-controls button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 9px;
+  background: rgb(44 18 52 / 0.82);
+  color: #fff;
+}
+
+.window-controls button:hover {
+  background: #6a3577;
+}
+
+.window-controls button[data-close]:hover {
+  background: #d9365f;
+}
+
+.arena-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.arena-row > .arena {
+  flex: none;
+  min-width: 0;
+}
+
+.ranking-side {
+  display: none;
+}
+
+.show-ranking .ranking-side {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .arena-row {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .arena-row > .arena {
+    flex: 1;
+  }
+
+  .show-ranking .ranking-side {
+    width: 17rem;
+    flex-shrink: 0;
+    max-height: clamp(580px, 80dvh, 760px);
+    overflow-y: auto;
+  }
+}
+
+.game-window.is-max,
+.game-window:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: auto;
+  background: #2c1234;
+  padding: 0.5rem;
+}
+
+.game-window.is-max .arena,
+.game-window:fullscreen .arena {
+  height: calc(100dvh - 1rem);
+  min-height: 440px;
+  width: 100%;
+}
+
+/* peringkat hanya tampil saat tidak diperbesar / layar penuh */
+.game-window.is-max .ranking-side,
+.game-window:fullscreen .ranking-side {
+  display: none;
+}
+
+.game-window.is-max .window-controls,
+.game-window:fullscreen .window-controls {
+  top: 18px;
+  right: 18px;
+}
+
+/* tombol tetap di pojok kanan arena, bukan di atas panel peringkat */
+@media (min-width: 1024px) {
+  .game-window.show-ranking:not(.is-max):not(:fullscreen) .window-controls {
+    right: calc(17rem + 0.75rem + 12px);
+  }
+}
+
+/* layar sempit: tombol di atas arena supaya tidak menutupi pemain */
+@media (max-width: 639px) {
+  .game-window .window-controls,
+  .game-window.is-max .window-controls,
+  .game-window:fullscreen .window-controls {
+    position: static;
+    justify-content: flex-end;
+    margin-bottom: 6px;
+  }
+
+  .game-window .window-controls button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .game-window.is-max .arena,
+  .game-window:fullscreen .arena {
+    height: calc(100dvh - 3.75rem);
+  }
+}
+
+/* tinggi pas di antara header dan menu bawah */
+@media (max-width: 639px) {
+  .arena-row > .arena {
+    height: clamp(540px, calc(100dvh - 12.5rem), 720px);
+  }
+}
+
+/* semua isi layar menang diskalakan agar muat tanpa digulir */
+.victory-title { font-size: min(13vw, 9vh, 6rem); }
+.victory-face { width: min(30vw, 14vh, 8rem); height: min(30vw, 14vh, 8rem); }
+.ranking-final { width: min(100%, 20rem); }
+.ranking-final ol { gap: 0.25rem; }
+
+@media (max-width: 767px) {
+  .ranking-final { width: min(100%, 24rem); padding: 0.5rem; }
+  .ranking-final h3 { margin-bottom: 0.25rem; font-size: 0.85rem; }
+  /* dua kolom supaya sepuluh pemain tetap muat */
+  .ranking-final ol { display: grid; grid-template-columns: 1fr 1fr; }
+  .ranking-final li { gap: 0.25rem; padding: 0 0.25rem; }
+  .ranking-final li svg { width: 1.6rem; height: 1.6rem; }
+  .ranking-final li > span:last-child { font-size: 0.65rem; }
+}
+
+/* layar pendek (mis. laptop kecil atau HP rebah) */
+@media (max-height: 740px) and (min-width: 768px) {
+  .ranking-final li svg { width: 1.5rem; height: 1.5rem; }
+  .ranking-final li { padding-block: 0; }
+}
+
+@media (max-width: 767px) {
+  .victory .jelly { min-height: 2.5rem; padding-inline: 0.8rem; font-size: 0.8rem; }
+  .victory p.rounded-full { font-size: 0.75rem; }
+}
+
+@media (max-width: 767px) and (max-height: 700px) {
+  .victory-face { width: 9vh; height: 9vh; }
+  .victory-title { font-size: min(12vw, 7.5vh); }
+  .victory .victory-body { gap: 0.4rem; }
+}
+
+.victory-theme {
+  position: absolute;
+  inset: 10px 0 auto;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 6px rgb(20 6 30 / 0.5);
+}
+
+.decor { position: absolute; display: block; }
+
+/* kelopak sakura gugur */
+.decor-sakura { top: -8%; border-radius: 80% 0 80% 0; background: #ffc4d9; animation: decor-fall linear infinite; }
+@keyframes decor-fall { to { transform: translate3d(60px, 116vh, 0) rotate(520deg); } }
+
+/* lampu arcade berkedip */
+.decor-arcade { top: 3%; border-radius: 4px; background: currentColor; box-shadow: 0 0 14px 4px currentColor; scale: 0.6; animation: decor-blink 0.9s steps(2) infinite !important; }
+.decor-arcade:nth-of-type(even) { top: auto; bottom: 3%; }
+@keyframes decor-blink { 50% { opacity: 0.15; } }
+
+/* cincin holografik */
+.decor-neon { bottom: -8%; border: 3px solid currentColor; border-radius: 50%; box-shadow: 0 0 16px currentColor; animation: decor-rise ease-in infinite; }
+
+/* balon karnaval */
+.decor-colorful { bottom: -10%; border-radius: 50% 50% 48% 48%; background: radial-gradient(circle at 32% 28%, #fff 0 10%, currentColor 45%); scale: 1.4; animation: decor-rise ease-in infinite; }
+@keyframes decor-rise { to { transform: translate3d(-30px, -118vh, 0) rotate(30deg); } }
+
+/* ---------- kemenangan per arena */
+.victory-frozen { background: radial-gradient(circle at 50% 110%, #ffffff 0 10%, transparent 50%), linear-gradient(180deg, #102a58, #3b78c0 60%, #cde9ff); }
+.decor-frozen { top: -8%; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); background: #fff; filter: drop-shadow(0 0 6px #9fdcff); animation: decor-fall linear infinite; }
+.victory-royal { background: repeating-conic-gradient(from 0deg at 50% 120%, rgb(255 215 120 / 0.18) 0 5deg, transparent 5deg 15deg), linear-gradient(180deg, #2a0812, #7a1f33 55%, #c98a2c); }
+.decor-royal { top: -8%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6c9, #e2b04a 45%, #8a6420); animation: decor-fall linear infinite; }
+.victory-tropical { background: radial-gradient(circle at 50% 75%, #ffe08a 0 12%, transparent 30%), linear-gradient(180deg, #4f5fd0, #ff8f7a 50%, #ffc27a 75%, #2bb3b8 76%); }
+.decor-tropical { bottom: -10%; border-radius: 0 60% 0 60%; background: #3fae5c; animation: decor-rise ease-in infinite; }
+.victory-haunted { background: radial-gradient(circle at 80% 18%, #fff1c9 0 5%, transparent 6%), linear-gradient(180deg, #0d0420, #3a1456 60%, #7a3a6a); }
+.decor-haunted { bottom: -10%; border-radius: 50% 50% 46% 46%; background: radial-gradient(circle at 50% 60%, #ffd36b 0 18%, #ff8a1f 40%, #a8460c); box-shadow: 0 0 16px #ff8a1f; animation: decor-rise ease-in infinite; }
