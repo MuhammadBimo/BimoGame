@@ -22,20 +22,19 @@
 
 .hub-grid {
   display: grid;
-  gap: 1.5rem;
+  gap: 2rem;
   padding-block: 1.5rem 2.5rem;
 }
+@media (min-width: 1200px) { .hub-grid { gap: 2.5rem; padding-block: 2.5rem 3.5rem; } }
 
-@media (min-width: 1200px) {
-  .hub-grid { grid-template-columns: 0.95fr 1.25fr; align-items: center; padding-block: 2rem 3rem; }
+/* hero: teks di kiri, maskot & benda melayang di kanan */
+.hub-hero { display: flex; flex-direction: column; gap: 0.5rem; }
+.hub-orbit { position: relative; align-self: center; width: min(100%, 26rem); aspect-ratio: 1.25; }
+@media (min-width: 768px) {
+  .hub-hero { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 2rem; }
+  .hub-orbit { justify-self: center; width: min(100%, 31rem); }
 }
-
-.hub-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
-@media (max-width: 1199px) { .hub-hero { align-items: stretch; } .hub-orbit { align-self: center; } }
-/* tablet: teks di kiri, ilustrasi di kanan, supaya pilihan game segera terlihat */
-@media (min-width: 768px) and (max-width: 1199px) { .hub-hero { display: grid; grid-template-columns: 1fr 22rem; align-items: center; } .hub-copy { order: 0; } }
 .hub-copy { order: -1; position: relative; z-index: 2; }
-.hub-orbit { position: relative; width: min(100%, 26rem); aspect-ratio: 1.25; }
 
 .hub-mascot {
   position: absolute;
@@ -57,6 +56,7 @@
   50% { transform: translateY(-14px) rotate(calc(var(--tilt) + 6deg)); }
 }
 .hub-piece { display: block; height: auto; filter: drop-shadow(0 10px 10px rgb(44 18 52 / 0.3)); }
+.hub-sprite { aspect-ratio: 1; filter: drop-shadow(0 12px 10px rgb(44 18 52 / 0.28)); }
 
 .hub-eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 0.9rem; border: 1.5px solid rgb(70 35 79 / 0.2); border-radius: 999px; background: rgb(255 251 243 / 0.75); padding: 0.3rem 0.85rem; font-family: var(--font-heading); font-size: 0.85rem; font-weight: 700; color: var(--color-plum-800); }
 .hub-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #6cc04a; box-shadow: 0 0 0 4px rgb(108 192 74 / 0.22); }
@@ -90,21 +90,29 @@
 .hub-index span { color: #7d5a86; font-weight: 600; }
 .hub-index span.is-live { color: #4f8a2a; }
 
-/* ---------- pintu tiap game: tiga bentuk berbeda */
+/* ---------- pintu tiap game: ilustrasi di atas, teks di bawah */
 .hub-games { display: grid; gap: 1rem; }
 @media (min-width: 640px) {
-  .hub-games { grid-template-columns: 1.15fr 1fr; grid-template-rows: auto auto; }
-  .door-flippy { grid-row: span 2; }
+  .hub-games { grid-template-columns: 1fr 1fr; }
+  .door-flippy { grid-column: 1 / -1; }
+}
+@media (min-width: 1200px) {
+  .hub-games { grid-template-columns: 1.3fr 1fr 1fr; gap: 1.25rem; }
+  .door-flippy { grid-column: auto; }
 }
 
 .door {
   position: relative;
   isolation: isolate;
   display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   overflow: hidden;
   border-radius: 2rem;
+  padding: var(--art, 10rem) 1.4rem 1.4rem;
   transition: transform 260ms var(--ease-spring), box-shadow 260ms var(--ease-out);
 }
+@media (min-width: 1200px) { .door { min-height: 28rem; } }
 .door:focus-visible { outline-offset: 5px; }
 @media (hover: hover) and (pointer: fine) {
   .door:hover { transform: translateY(-6px) rotate(-0.5deg); }
@@ -119,10 +127,7 @@
 
 /* FlippyCards: panggung permen, kartu dikipas */
 .door-flippy {
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: 26rem;
-  padding: 1.5rem;
+  --art: 12.5rem;
   border: 3px solid var(--color-plum-800);
   background: radial-gradient(circle at 50% 18%, #ffd3e7, transparent 55%), linear-gradient(160deg, #7a3fa8, #c4528f 70%, #f08cb4);
   color: #fff;
@@ -144,36 +149,49 @@
 .door-crowd { position: absolute; right: 1rem; bottom: 1rem; display: flex; }
 .door-crowd > svg + svg { margin-left: -0.6rem; }
 
-/* Chess: kayu gelap dan papan miring */
+/* Chess: sama dengan permainannya — walnut hangat, lampu amber, bidak 3D di papan miring */
 .door-chess {
-  min-height: 12.5rem;
-  padding: 1.25rem 1.4rem;
-  border: 3px solid #3a2617;
-  background: linear-gradient(135deg, #3b2717, #1d140d);
-  color: #f3e7d3;
+  --art: 13rem;
+  border: 3px solid #4b2f1b;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 30%, rgb(224 168 90 / 0.3), transparent 70%),
+    repeating-linear-gradient(90deg, rgb(255 236 210 / 0.025) 0 2px, transparent 2px 9px, rgb(0 0 0 / 0.06) 9px 10px, transparent 10px 110px),
+    linear-gradient(180deg, #2a1d13, #160f0a);
+  color: #f6ead8;
   box-shadow: 0 8px 0 #120b07;
 }
-.door-chess .door-tag { background: #c9a36b; color: #1d140d; }
-.chess-name { font-family: 'Cormorant Garamond', serif; font-size: 2.6rem; font-weight: 700; font-style: italic; }
-.door-chess .door-cta { border: 1.5px solid #c9a36b; color: #f3e7d3; }
-.door-board {
+.door-chess .door-tag { background: #e0a85a; color: #2a1a0c; }
+.chess-name { font-family: 'Instrument Serif', Georgia, serif; font-size: 3rem; font-weight: 400; color: #e0a85a; }
+.door-chess .door-text { color: #e8d8c2; }
+.door-chess .door-cta { background: #e0a85a; color: #2a1a0c; box-shadow: 0 4px 0 #9a6a2e; }
+.chess-art { position: absolute; inset: 0 0 auto; height: 13.5rem; pointer-events: none; }
+.chess-mini {
   position: absolute;
-  right: -1.5rem;
+  left: 50%;
   top: 50%;
-  display: grid;
-  grid-template-columns: repeat(4, 34px);
-  transform: translateY(-50%) perspective(500px) rotateX(48deg) rotateZ(-18deg);
-  box-shadow: 0 20px 30px #0008;
+  width: 12.5rem;
+  aspect-ratio: 1;
+  border: 9px solid #4b2f1b;
+  border-radius: 6px;
+  background: conic-gradient(#ede4d3 25%, #7a5235 0 50%, #ede4d3 0 75%, #7a5235 0) 0 0 / 25% 25%;
+  box-shadow: 0 0 0 1px #c9a85a, 0 30px 30px rgb(0 0 0 / 0.5);
+  transform: translate(-50%, -50%) perspective(520px) rotateX(58deg) rotateZ(-30deg);
+  transition: transform 400ms var(--ease-spring);
 }
-.door-board i { width: 34px; height: 34px; background: #e9d6b4; }
-.door-board i.dark { background: #8a5a35; }
-.door-king { position: absolute; left: 18px; top: -46px; width: 62px; transform: rotateZ(18deg) rotateX(-48deg); transform-origin: bottom; }
-.door-knight { position: absolute; left: 80px; top: -18px; width: 54px; transform: rotateZ(18deg) rotateX(-48deg); transform-origin: bottom; }
+.chess-p { position: absolute; aspect-ratio: 1; filter: drop-shadow(0 8px 6px rgb(0 0 0 / 0.45)); transition: transform 360ms var(--ease-spring); }
+.p-bq { left: calc(50% - 4.4rem); top: 10%; width: 4rem; }
+.p-bn { left: calc(50% + 1.4rem); top: 15%; width: 3.8rem; }
+.p-wp { left: calc(50% - 6.2rem); top: 40%; width: 3.6rem; }
+.p-wk { left: calc(50% - 1.4rem); top: 34%; width: 5rem; }
+@media (hover: hover) and (pointer: fine) {
+  .door-chess:hover .p-wk { transform: translateY(-10px) rotate(-4deg); }
+  .door-chess:hover .p-bn { transform: translateY(-6px) rotate(6deg); }
+  .door-chess:hover .chess-mini { transform: translate(-50%, -50%) perspective(520px) rotateX(54deg) rotateZ(-26deg); }
+}
 
 /* Undercover: berkas noir dengan sorot lampu */
 .door-spy {
-  min-height: 12.5rem;
-  padding: 1.25rem 1.4rem;
+  --art: 10rem;
   border: 3px solid #2b2e39;
   background: #121319;
   color: #e9e4d4;
@@ -183,11 +201,11 @@
 .spy-name { font-family: 'Special Elite', monospace; font-size: 2.2rem; }
 .door-spy .door-cta { border: 1.5px dashed #d8b46a; color: #e9e4d4; }
 .door-spot { position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 78% 30%, rgb(255 236 180 / 0.35), transparent 45%); }
-.door-mask { position: absolute; right: 1.25rem; top: 1.6rem; width: 7rem; rotate: -8deg; }
+.door-mask { position: absolute; left: 50%; top: 18%; width: 9rem; translate: -50% 0; rotate: -8deg; }
 .door-stamp {
   position: absolute;
-  right: 1rem;
-  bottom: 1rem;
+  right: 1.2rem;
+  top: 1.3rem;
   border: 3px solid #c2413b;
   border-radius: 6px;
   padding: 0.1rem 0.5rem;
@@ -200,9 +218,6 @@
 
 @media (max-width: 639px) {
   .hub-orbit { width: min(100%, 19rem); }
-  .door-flippy { min-height: 23rem; }
-  .door-board { right: -2.5rem; scale: 0.8; }
-  .door-mask { width: 5rem; }
 }
 
 /* ---------- kartu yang bisa dibalik dan jebakan Jelly Swap */
@@ -242,7 +257,3 @@
   text-shadow: 0 0.05em 0 #c93d7a, 0 0.1em 0 #46234f, 0 0 0.4em rgb(255 92 240 / 0.5);
 }
 
-/* teks pintu tidak boleh tertimpa ilustrasinya */
-.door-chess .door-text { max-width: 11.5rem; }
-.door-spy .door-body { max-width: calc(100% - 7.5rem); }
-@media (max-width: 639px) { .door-spy .door-body { max-width: calc(100% - 5rem); } .door-chess .door-text { max-width: 10rem; } }
