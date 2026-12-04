@@ -21,3 +21,6 @@ dist
 .claude/settings.local.json
 *.pem
 *.key
+
+.vercel
+.env*
