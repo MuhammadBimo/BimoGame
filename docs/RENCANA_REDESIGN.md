@@ -1,6 +1,6 @@
 # Rencana redesign BimoGame (Tahap A, 2026-12-04)
 
-Status: **menunggu persetujuan**. Belum ada kode yang diubah dan belum ada dependency baru.
+Status: disetujui 2026-12-04 dan dikerjakan sampai Tahap F (lihat STATUS.md).
 
 ## 1. Audit
 

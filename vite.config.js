@@ -8,6 +8,8 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  // worker arena memuat scene secara dinamis: perlu format ES
+  worker: { format: 'es' },
   build: {
     rolldownOptions: {
       output: {
@@ -15,7 +17,9 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: 'supabase', test: /@supabase/ },
-            { name: 'vendor', test: /node_modules/ },
+            // three.js hanya dibutuhkan arena; jangan ikut paket awal
+            { name: 'three', test: /node_modules[\\/]three[\\/]/ },
+            { name: 'vendor', test: /node_modules[\\/](?!three[\\/])/ },
           ],
         },
       },

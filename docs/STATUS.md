@@ -47,3 +47,19 @@ Diminta selesai sampai Stage 6 tanpa persetujuan per tahap.
 - Juga: nama dan karakter bot, sepuluh karakter jelly dengan lima siluet, pilih karakter di lobby.
 
 Belum ada: halaman profil dan pengaturan, statistik tersimpan, chat, peran Admin, skor antar ronde.
+
+## Redesign besar (2026-12-04, belum di-commit, menunggu uji pemilik)
+
+Rencana dan tahapan: `RENCANA_REDESIGN.md` (Tahap A-F selesai dikerjakan).
+- Hub `/` mewakili tiga game; Buat/Gabung/Cara main tidak lagi di beranda. Jelly keliaran hanya di beranda.
+- `/flippycards`: setup satu layar (nama, karakter, jumlah pemain, waktu per giliran, arena + Acak, cara main,
+  lawan komputer / buat room / gabung). `/flippycards/main` = lawan komputer. Rute lama dialihkan.
+- Enam arena 3D dari desain pemilik (flippycards-arenas), dirender di Web Worker dengan meja 3D sungguhan.
+  Kualitas Otomatis/Penuh/Hemat/Mati; WebGL gagal = meja dan gradasi CSS. Diukur di Ryzen 3 3250U:
+  Hemat siap 3-7 dtk, halaman 60 fps; Penuh siap 6-17 dtk.
+- Migration **20261205000000_arena_pilihan.sql belum dijalankan** (rooms.arena, set_arena dengan acak di server,
+  set_max_players). Sebelum dijalankan, room online tetap jalan dengan arena Sakura dan lobby memberi catatan.
+- Pemilih warna baru, combo dipilih langsung di tangan, gelombang Color Shift/Burst, cincin giliran,
+  lencana sisa satu kartu, layar kemenangan mengikuti arena.
+- Musik: tiga lagu baru (Karnaval Hantu, Gambit Senja, Berkas Rahasia), lagu mengikuti arena, daftar lagu di radio.
+- `/chess` dan `/undercover`: pratinjau pengaturan saja; Buat/Gabung nonaktif berlabel "Segera".

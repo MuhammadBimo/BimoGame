@@ -26,6 +26,7 @@ function toBoard(snapshot) {
   const isHost = room.hostId === you
   return {
     you,
+    arena: room.arena,
     players,
     canCall: snapshot.canCall,
     stats: { turns: game.turns, thrown: game.thrown },

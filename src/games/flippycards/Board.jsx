@@ -1,4 +1,6 @@
 import { Megaphone, SkipForward, WifiOff } from 'lucide-react'
+import { ArenaStage } from '@/arenas/ArenaStage'
+import { getArena } from '@/arenas/index'
 import { motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { audioManager } from '@/audio/audioManager'
@@ -7,6 +9,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from './Card'
 import { CardBack } from './CardBack'
 import { Burst, Flights } from './effects'
+import { ColorPicker } from './ColorPicker'
 import { Finale, FINALE_MS } from './Finale'
 import { Flippy } from './Flippy'
 import { JellySwap, SWAP_MS } from './JellySwap'
@@ -54,6 +57,16 @@ function seatPosition(i, total, width) {
 
 export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume = false }) {
   const { you, players, game, canCall, stats } = snapshot
+  const arena = getArena(snapshot.arena)
+  useEffect(() => audioManager.prefer(arena.track), [arena.track])
+  const arenaStyle = {
+    '--arena-fallback': arena.fallback,
+    '--table-top': arena.table.top,
+    '--table-mid': arena.table.mid,
+    '--table-edge': arena.table.edge,
+    '--table-rim': arena.table.rim,
+    '--table-rim-shadow': arena.table.rimShadow,
+  }
   const [choice, setChoice] = useState(null) // { code, step: 'combo' | 'color', cards }
   const stage = useRef(null)
   const anchors = useRef(new Map())
@@ -204,13 +217,37 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
     if (parseCard(code).kind === 'swap') return setChoice({ step: 'target', cards: [code] })
     if (parseCard(code).isWild) return setChoice({ step: 'color', cards: [code] })
     const combo = game.drawnCard ? [code] : comboFor(code, game.hand)
-    if (combo.length > 1) return setChoice({ step: 'combo', cards: combo })
+    if (combo.length > 1) return setChoice({ step: 'combo', anchor: code, options: combo, cards: [code] })
     throwCards([code])
   }
 
   const myIndex = players.findIndex((p) => p.id === you)
   const opponents = [...players.slice(myIndex + 1), ...players.slice(0, myIndex)]
   const pending = choice && myTurn && choice.cards.every((c) => game.hand.includes(c)) ? choice : null
+  const comboing = pending?.step === 'combo' ? pending : null
+  const toggleCombo = (code) => {
+    if (code === comboing.anchor) return
+    audioManager.sfx('select')
+    const others = comboing.cards.filter((c) => c !== comboing.anchor)
+    const next = others.includes(code) ? others.filter((c) => c !== code) : [...others, code]
+    setChoice({ ...comboing, cards: [...next, comboing.anchor] }) // kartu yang diklik pertama tetap paling atas
+  }
+
+  // Color Shift / Burst: gelombang warna di arena dan sorot 3D
+  const topKind = parseCard(game.top).kind
+  const special = !opening && (topKind === 'shift' || topKind === 'burst') ? game.top : null
+  const [wave, setWave] = useState(null)
+  const waveSeen = useRef(special)
+  useEffect(() => {
+    if (!special || waveSeen.current === special) return
+    waveSeen.current = special
+    const start = setTimeout(() => setWave({ id: special, burst: topKind === 'burst' }), 380)
+    const stop = setTimeout(() => setWave(null), 1900)
+    return () => {
+      clearTimeout(start)
+      clearTimeout(stop)
+    }
+  }, [special, topKind])
 
   const hand = opening || inSwap(you) ? [] : sortHand(game.hand)
   const cardWidth = narrow ? 68 : 94
@@ -222,7 +259,14 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
   return (
     <>
     <div className="arena-row">
-    <div ref={stage} className={`arena ${flippy ? 'shake' : ''} ${opening || finale ? 'cinematic' : ''}`}>
+    <div ref={stage} data-arena={arena.id} style={arenaStyle} className={`arena fc-world ${flippy ? 'shake' : ''} ${opening || finale ? 'cinematic' : ''}`}>
+      <ArenaStage arena={arena.id} tint={color.main} colorKey={game.color} burst={wave ? wave.id : 0} />
+      {wave && <span key={wave.id} aria-hidden="true" className={`color-wave ${wave.burst ? 'is-burst' : ''}`} style={{ '--wave': color.main }} />}
+      {wave?.burst && Array.from({ length: 26 }, (_, i) => {
+        const a = (i / 26) * Math.PI * 2
+        const d = 140 + (i % 4) * 55
+        return <i key={`${wave.id}-${i}`} aria-hidden="true" className="burst-bit" style={{ '--x': `${Math.cos(a) * d}px`, '--y': `${Math.sin(a) * d * 0.7}px`, '--c': Object.values(COLORS)[i % 4].main }} />
+      })}
       <div aria-hidden="true" className="arena-table" />
 
       <p className="arena-chip absolute left-3 top-3 z-10 flex items-center gap-1.5">
@@ -240,7 +284,8 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
           const shown = Math.min(count, narrow || opponents.length > 4 ? 4 : 8)
           return (
             <li key={player.id} className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={seatPosition(i, opponents.length, width)}>
-              <span className={`relative rounded-full ${active ? 'bg-matcha-300 shadow-[0_0_18px_5px_rgb(182_216_138/0.8)]' : ''}`}>
+              <span className={`relative rounded-full ${active ? 'seat-turn' : ''}`}>
+                {!opening && !finished && player.cardCount === 1 && <span className="last-card">1!</span>}
                 <Avatar name={player.nickname} variant={player.variant} mood={inSwap(player.id) ? (swapping.from === player.id ? 'happy' : 'shock') : moodOf(player)} className={compact ? 'size-12' : narrow ? 'size-14' : 'size-[68px]'} />
                 {compact && (
                   <span ref={anchor(player.id)} className="absolute -right-1.5 bottom-0 grid h-6 w-5 place-items-center rounded-[5px] border-2 border-cream-50 bg-plum-800 text-[11px] font-extrabold">{count}</span>
@@ -293,9 +338,17 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
       </div>
 
       <div className={`absolute inset-x-0 ${narrow ? 'top-[63%]' : 'top-[60%]'} z-10 flex flex-col items-center gap-0.5 px-3 text-center ${opening ? 'invisible' : ''}`}>
-        <p role="status" className={`arena-chip font-display ${myTurn ? '!bg-sakura-300 text-plum-900' : ''}`}>
-          {finished ? 'Selesai' : opening ? 'Bersiap…' : myTurn ? 'Giliranmu!' : `Giliran ${turnName}`}
-        </p>
+        {comboing ? (
+          <motion.div className="combo-bar" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+            <span className="text-sm font-extrabold">Combo: pilih kartu angka {parseCard(comboing.anchor).kind} lainnya</span>
+            <Button size="sm" variant="matcha" onClick={() => throwCards(comboing.cards)}>Lempar {comboing.cards.length}</Button>
+            <button type="button" onClick={() => setChoice(null)} className="press min-h-11 px-2 font-extrabold underline">Batal</button>
+          </motion.div>
+        ) : (
+          <p role="status" className={`arena-chip font-display ${myTurn ? '!bg-sakura-300 text-plum-900' : ''}`}>
+            {finished ? 'Selesai' : opening ? 'Bersiap…' : myTurn ? 'Giliranmu!' : `Giliran ${turnName}`}
+          </p>
+        )}
         {!finished && !opening && game.deadline && <TurnTimer key={game.deadline > 0 ? game.turn : 0} deadline={game.deadline} seconds={snapshot.turnSeconds} mine={myTurn} />}
         <p className="max-w-xs text-xs font-extrabold drop-shadow-[0_1px_2px_#000]">{game.log}</p>
       </div>
@@ -328,6 +381,8 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
         })}
         {hand.map((code, i) => {
           const playable = !opening && myTurn && isPlayable(code, game)
+          const candidate = comboing?.options.includes(code)
+          const picked = comboing?.cards.includes(code)
           const offset = i - middle
           const lift = Math.min(offset * offset * 1.5, 24)
           return (
@@ -339,15 +394,17 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
               data-playable={playable ? 'true' : undefined}
               aria-label={cardLabel(code)}
               aria-disabled={!playable}
-              onClick={() => playable && pick(code)}
-              className={`absolute bottom-0 left-1/2 rounded-xl ${playable ? 'playable cursor-pointer' : 'cursor-default'} ${myTurn && !playable ? 'dimmed' : ''}`}
+              aria-pressed={comboing ? Boolean(picked) : undefined}
+              onClick={() => (comboing ? candidate && toggleCombo(code) : playable && pick(code))}
+              className={`absolute bottom-0 left-1/2 rounded-xl ${comboing ? (picked ? 'combo-picked cursor-pointer' : candidate ? 'combo-candidate cursor-pointer' : 'dimmed') : playable ? 'playable cursor-pointer' : 'cursor-default'} ${!comboing && myTurn && !playable ? 'dimmed' : ''}`}
               style={{ marginLeft: -cardWidth / 2, transformOrigin: '50% 120%' }}
               initial={{ opacity: 0, y: -40, rotateY: 180 }}
-              animate={{ opacity: 1, rotateY: 0, x: offset * spacing, y: lift - (playable ? 12 : 0), rotate: offset * Math.min(4, 34 / hand.length) }}
+              animate={{ opacity: 1, rotateY: 0, x: offset * spacing, y: lift - (picked ? 30 : candidate ? 16 : playable ? 12 : 0), rotate: offset * Math.min(4, 34 / hand.length) }}
               whileHover={{ y: lift - 34, scale: 1.1, zIndex: 20 }}
               transition={{ type: 'spring', stiffness: 380, damping: 26 }}
             >
               <Card code={code} width={cardWidth} />
+              {picked && <span className="combo-badge">{comboing.cards.indexOf(code) + 1}</span>}
             </motion.button>
           )
         })}
@@ -360,7 +417,8 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
       {finale && !celebrate && <Finale name={players.find((p) => p.id === game.winner)?.nickname} variant={players.find((p) => p.id === game.winner)?.variant} at={finale} />}
       {flippy && !finished && <Flippy key={flippy.key} name={flippy.name} you={flippy.id === you} />}
 
-      {pending && (
+      {pending?.step === 'color' && <ColorPicker card={pending.cards[0]} onPick={(key) => throwCards(pending.cards, key)} onCancel={() => setChoice(null)} />}
+      {pending?.step === 'target' && (
         <div className="absolute inset-0 z-40 grid place-items-center bg-black/50 p-4">
           <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex flex-col items-center gap-3 rounded-jelly bg-cream-50 p-5 text-plum-900">
             {pending.step === 'target' ? (
@@ -377,25 +435,7 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
                 </div>
                 <p className="max-w-56 text-center text-xs">Setelah bertukar, kalian berdua ambil 1 kartu.</p>
               </>
-            ) : pending.step === 'color' ? (
-              <>
-                <p className="font-display">Pilih warna</p>
-                <div className="grid grid-cols-2 gap-3">
-                  {Object.entries(COLORS).map(([key, value]) => (
-                    <button key={key} type="button" onClick={() => throwCards(pending.cards, key)} className="jelly size-24 !rounded-3xl text-sm" style={{ background: value.main }}>
-                      <span>{value.name}</span>
-                    </button>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="font-display">Combo angka sama!</p>
-                <div className="flex">{pending.cards.map((c) => <span key={c} className="-ml-4 first:ml-0"><Card code={c} width={56} /></span>)}</div>
-                <Button variant="matcha" onClick={() => throwCards(pending.cards)}>Lempar {pending.cards.length} kartu</Button>
-                <Button variant="cream" onClick={() => throwCards(pending.cards.slice(-1))}>Satu saja</Button>
-              </>
-            )}
+            ) : null}
             <button type="button" onClick={() => setChoice(null)} className="press px-3 py-1 font-extrabold underline">Batal</button>
           </motion.div>
         </div>
@@ -411,6 +451,7 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume 
         ranking={<Ranking ranked={ranked} you={you} winner={game.winner} moodOf={(p) => finalMood(p, ranked, game.winner)} title="Peringkat akhir" className="ranking-final" />}
         isYou={game.winner === you}
         seed={game.themeSeed}
+        theme={arena.victory}
         stats={stats}
         {...snapshot.result}
         onAgain={() => command('restart')}

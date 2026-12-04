@@ -1,4 +1,4 @@
-/* Meja malam sakura: ungu senada punggung kartu. */
+/* Arena: latar (3D atau gradasi cadangan) + meja DOM yang warnanya dari konfigurasi arena. */
 .arena {
   position: relative;
   height: clamp(580px, 80dvh, 760px);
@@ -8,27 +8,36 @@
   border-radius: 2rem;
   color: #fff;
   user-select: none;
-  background:
-    radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 51%),
-    radial-gradient(2px 2px at 78% 9%, #ffe9a8 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 44% 6%, #fff 50%, transparent 51%),
-    radial-gradient(2px 2px at 91% 41%, #fff 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 7% 55%, #ffe9a8 50%, transparent 51%),
-    linear-gradient(180deg, #2f1650 0%, #6a3b8c 55%, #b45f98 100%);
+  background: var(--arena-fallback, linear-gradient(180deg, #2f1650 0%, #6a3b8c 55%, #b45f98 100%));
+}
+
+/* gelapkan bagian bawah supaya kartu dan teks tetap terbaca di atas latar terang */
+.arena::after {
+  content: '';
+  position: absolute;
+  inset: 55% 0 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgb(20 6 30 / 0.45));
 }
 
 .arena-table {
   position: absolute;
+  z-index: 2;
   left: 50%;
   top: 22%;
   width: min(94%, 860px);
   height: 54%;
   transform: translateX(-50%);
-  border: 12px solid #ffd3e2;
+  border: 12px solid var(--table-rim, #ffd3e2);
   border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 40%, #b9a1ee, #8567c4 65%, #654a9f);
-  box-shadow: inset 0 0 0 4px #fff6, inset 0 18px 40px #2c123466, 0 16px 0 #d9789f, 0 34px 40px #1a062c88;
+  background: radial-gradient(ellipse at 50% 38%, var(--table-top, #b9a1ee), var(--table-mid, #8567c4) 62%, var(--table-edge, #654a9f));
+  box-shadow: inset 0 0 0 4px #fff6, inset 0 18px 40px #2c123466, 0 16px 0 var(--table-rim-shadow, #d9789f), 0 34px 40px #1a062c88;
 }
+
+/* semua isi permainan di atas latar dan meja */
+/* :where = spesifisitas nol, supaya z-index milik elemen sendiri (mis. .opening) tetap menang */
+:where(.arena > :not(.arena-3d, .arena-table)) { z-index: 3; }
 
 .arena-chip {
   border: 1px solid rgb(255 255 255 / 0.25);
@@ -139,3 +148,49 @@
   border-radius: 14%;
   background: rgb(30 8 50 / 0.4);
 }
+
+/* ---------- pemilih warna */
+.picker-backdrop { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: radial-gradient(circle, rgb(20 6 30 / 0.35), rgb(20 6 30 / 0.7)); }
+.picker { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; color: #fff; }
+.picker-title { font-family: var(--font-display); font-size: 1.6rem; text-shadow: 0 3px 0 #46234f; }
+.picker-wheel { position: relative; width: 19rem; height: 17rem; }
+.picker-card { position: absolute; left: 50%; top: 50%; translate: -50% -50%; border-radius: 1rem; transition: box-shadow 300ms ease; box-shadow: 0 0 40px 10px var(--glow, transparent); }
+.picker-blob {
+  position: absolute;
+  display: grid;
+  place-items: end center;
+  width: 5.6rem;
+  height: 5.2rem;
+  padding-bottom: 0.4rem;
+  border: 3px solid #fff;
+  border-radius: 48% 52% 46% 54% / 58% 56% 44% 42%;
+  background: radial-gradient(circle at 34% 28%, #fff 0 9%, transparent 10%), radial-gradient(circle at 40% 35%, var(--c), var(--d));
+  box-shadow: 0 6px 0 var(--d), 0 10px 18px rgb(0 0 0 / 0.35);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  color: #fff;
+  text-shadow: 0 2px 0 var(--d);
+  cursor: pointer;
+}
+.picker-blob:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+
+/* ---------- combo */
+.combo-candidate { box-shadow: 0 0 0 3px #fff, 0 0 18px 6px #9ef0ff; border-radius: 0.9rem; }
+.combo-picked { box-shadow: 0 0 0 4px #ffe066, 0 0 24px 8px #ffd23c; border-radius: 0.9rem; }
+.combo-badge { position: absolute; top: -0.7rem; right: -0.5rem; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 2.5px solid #46234f; border-radius: 50%; background: #ffe066; color: #46234f; font-family: var(--font-display); font-size: 0.9rem; }
+.combo-bar { display: flex; align-items: center; gap: 0.5rem; border: 3px solid #46234f; border-radius: 999px; background: #fff8ea; padding: 0.35rem 0.4rem 0.35rem 1rem; color: #46234f; box-shadow: 0 5px 0 #46234f; white-space: nowrap; }
+@media (max-width: 639px) { .combo-bar { padding-left: 0.6rem; } .combo-bar > span { white-space: normal; max-width: 9rem; font-size: 0.75rem; } }
+
+/* ---------- gelombang warna (Color Shift / Burst) */
+.color-wave { position: absolute; inset: 0; z-index: 3; /* di atas arena, di bawah kursi, kartu, dan tombol (yang datang belakangan di DOM) */ pointer-events: none; background: radial-gradient(circle at 50% 46%, var(--wave) 0 55%, color-mix(in srgb, var(--wave) 70%, transparent) 70%, transparent 80%); clip-path: circle(0% at 50% 46%); animation: wave 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+.color-wave.is-burst { animation-duration: 1.6s; background: radial-gradient(circle at 50% 46%, #fff 0 8%, var(--wave) 20% 55%, color-mix(in srgb, var(--wave) 70%, transparent) 70%, transparent 80%); }
+@keyframes wave { 0% { clip-path: circle(0% at 50% 46%); opacity: 0.95; } 55% { clip-path: circle(95% at 50% 46%); opacity: 0.85; } 100% { clip-path: circle(120% at 50% 46%); opacity: 0; } }
+.burst-bit { position: absolute; left: 50%; top: 46%; z-index: 30; width: 14px; height: 14px; border-radius: 4px; pointer-events: none; background: var(--c); animation: burst-bit 1s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
+@keyframes burst-bit { from { transform: translate(-50%, -50%) rotate(0) scale(1.3); opacity: 1; } to { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(540deg) scale(0.3); opacity: 0; } }
+
+/* ---------- penanda giliran dan sisa satu kartu */
+.seat-turn { position: relative; }
+.seat-turn::before { content: ''; position: absolute; inset: -6px; z-index: -1; border-radius: 50%; background: conic-gradient(#b6d88a, #fff 25%, #b6d88a 50%, #fff 75%, #b6d88a); animation: seat-spin 2.2s linear infinite; box-shadow: 0 0 18px 5px rgb(182 216 138 / 0.8); }
+@keyframes seat-spin { to { rotate: 360deg; } }
+.last-card { position: absolute; top: -0.4rem; left: -0.6rem; z-index: 3; border: 2px solid #fff; border-radius: 999px; background: #ff4f87; padding: 0 0.4rem; font-family: var(--font-display); font-size: 0.7rem; color: #fff; animation: last-card 0.8s ease-in-out infinite; }
+@keyframes last-card { 50% { transform: scale(1.2); box-shadow: 0 0 14px 4px #ff4f87; } }

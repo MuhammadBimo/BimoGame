@@ -30,7 +30,7 @@ function Room({ code }) {
   }
 
   return (
-    <div className={`mx-auto flex flex-col gap-4 py-5 ${playing ? 'max-w-[104rem] px-3' : 'max-w-6xl px-4'}`}>
+    <div className={`fc-world mx-auto flex flex-col gap-4 py-5 ${playing ? 'max-w-[104rem] px-3' : 'max-w-6xl px-4'}`}>
       <h1 className="sr-only">Room {code}</h1>
       {loadError && (
         <p role="alert" className="rounded-2xl bg-sakura-100 p-3 font-extrabold">
@@ -45,7 +45,7 @@ function Room({ code }) {
           {!snapshot.exists ? (
             <>
               <p className="text-xl font-extrabold">Room {code} tidak ditemukan.</p>
-              <Button as={Link} to="/join" variant="peri">Masukkan kode lain</Button>
+              <Button as={Link} to="/flippycards?mode=join" variant="peri">Masukkan kode lain</Button>
             </>
           ) : snapshot.status === 'playing' ? (
             <p className="text-xl font-extrabold">Room {code} sedang bermain.</p>

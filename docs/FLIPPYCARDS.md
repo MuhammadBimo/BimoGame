@@ -95,3 +95,17 @@ empat tema; tema dari `themeSeed` pertandingan; musik kemenangan sementara. Suar
 
 Belum: sinkron antar pemain. Main online belum menjalankan aturan FlippyCards; saat itu dibuat, hasil bagi,
 kartu pertama, pemenang, dan `themeSeed` harus datang dari server.
+
+## Arena (2026-12-04)
+
+Enam arena 3D dari desain pemilik (`D:\DOWNLOADS\flippycards-arenas`), dipasang di `src/arenas/scenes/<id>.js`
+dengan pembantunya di `src/arenas/fc/lib.js`. Kodenya dibiarkan hampir apa adanya; perubahan: impor,
+huruf tekstur (Lilita One), dan versi ringan untuk lantai cermin dan air.
+
+- Daftar arena (nama, lagu, tema kemenangan, warna cadangan): `src/arenas/index.js`.
+- Panggung: `src/arenas/engine3d.js`. Kamera selalu dari sisi pemain dan diatur otomatis supaya
+  meja 3D menempati kotak meja DOM; kursi, kartu, dan tombol tetap DOM. Meja CSS hanya tampil sebagai cadangan.
+- Arena dirender di Web Worker (`src/arenas/worker.js`, OffscreenCanvas). Browser tanpa dukungan memakai thread utama.
+- Kualitas: Penuh = bayangan, bloom, koreksi warna, pantulan; Hemat = tanpa itu, material kaca jadi standar,
+  maksimal 3 lampu titik. Otomatis memilih Hemat di perangkat <= 4 inti. Render melambat sendiri bila GPU kewalahan.
+- Online: host memilih lewat `set_arena` (Acak diundi server), semua pemain membaca `rooms.arena`.

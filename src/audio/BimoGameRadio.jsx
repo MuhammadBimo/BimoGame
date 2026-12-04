@@ -4,7 +4,8 @@ import { useLocation } from 'react-router'
 import { playlists } from './playlists'
 import { useAudio } from './useAudio'
 
-const contextFor = (path) => (path.startsWith('/solo') ? 'cards' : 'lobby')
+const contextFor = (path) =>
+  path.startsWith('/flippycards/main') || path.startsWith('/room/') ? 'cards' : path.startsWith('/chess') ? 'chess' : path.startsWith('/undercover') ? 'undercover' : 'lobby'
 const iconButton = 'press grid size-11 place-items-center rounded-full border-2 border-plum-800 bg-cream-50'
 
 export function BimoGameRadio() {
@@ -49,6 +50,17 @@ export function BimoGameRadio() {
               {muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
             </button>
           </div>
+          <ol aria-label="Daftar lagu" className="mt-3 flex max-h-40 flex-col gap-1 overflow-y-auto">
+            {playlists[context]?.map((track, i) => (
+              <li key={track.title}>
+                <button type="button" onClick={() => manager.pick(i)} aria-current={i === trackIndex ? 'true' : undefined} className={`press flex min-h-10 w-full items-center gap-2 rounded-2xl px-3 text-left text-sm font-extrabold ${i === trackIndex ? 'bg-sakura-200' : 'hover:bg-cream-100'}`}>
+                  <span className="w-4 text-xs opacity-60">{i === trackIndex && playing ? <Music className="size-4" /> : i + 1}</span>
+                  <span className="truncate">{track.title}</span>
+                  <span className="ml-auto text-xs opacity-60">{track.bpm} bpm</span>
+                </button>
+              </li>
+            ))}
+          </ol>
           <label className="mt-3 block text-xs font-extrabold">Volume musik
             <input type="range" min="0" max="1" step="0.05" value={musicVolume} onChange={(e) => manager.set({ musicVolume: Number(e.target.value) })} className="w-full accent-sakura-500" />
           </label>

@@ -255,6 +255,7 @@ function slurp(at, length) {
 const currentList = () => playlists[state.context] ?? []
 const REPEATS = 2 // tiap lagu diputar dua putaran penuh sebelum berganti
 let voice = null // { gain, track, bar, step }
+let preferred = null
 
 function makeVoice(track, fadeIn) {
   const gain = ctx.createGain()
@@ -418,8 +419,22 @@ export const audioManager = {
   },
   setContext(context) {
     if (context === state.context || !playlists[context]) return
-    setState({ context, trackIndex: 0 })
+    setState({ context, trackIndex: context === 'cards' ? Math.max(0, playlists[context].findIndex((t) => t.title === preferred)) : 0 })
     if (state.playing) startLoop()
+  },
+  // lagu yang diminta arena; dipakai juga bila konteks baru dipasang setelahnya
+  prefer(title) {
+    preferred = title
+    const index = currentList().findIndex((t) => t.title === title)
+    if (index < 0 || index === state.trackIndex) return
+    setState({ trackIndex: index })
+    if (state.playing) startLoop()
+  },
+  pick(index) {
+    if (!currentList()[index]) return
+    setState({ trackIndex: index })
+    if (state.playing) startLoop()
+    else this.play()
   },
   set(patch) {
     setState(patch)

@@ -5,6 +5,7 @@ import { Avatar } from '@/components/art/Avatar'
 import { LOOKS } from '@/components/art/looks'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
+import { ArenaPicker } from '@/games/flippycards/ArenaPicker'
 import { TURN_CHOICES } from '@/games/flippycards/rules'
 
 function useCopy() {
@@ -103,6 +104,17 @@ export function Lobby({ snapshot, game, run, busy, onLeave }) {
           </div>
         </fieldset>
 
+        <section aria-label="Arena" className="rounded-3xl border-2 border-dashed border-plum-500 p-3">
+          {room.arena === undefined ? (
+            <p className="font-extrabold">Pilihan arena aktif setelah migration 20261205000000_arena_pilihan.sql dijalankan.</p>
+          ) : (
+            <>
+              <p className="mb-2 font-extrabold">Arena{isHost ? '' : ' (dipilih host)'}</p>
+              <ArenaPicker value={room.arena} disabled={!isHost || busy} compact onChange={(arena) => run('set_arena', { p_arena: arena })} />
+            </>
+          )}
+        </section>
+
         <fieldset className="flex flex-wrap items-center justify-center gap-2">
           <legend className="mx-auto mb-2 font-extrabold">Waktu tiap giliran{isHost ? '' : ' (diatur host)'}</legend>
           {TURN_CHOICES.map((seconds) => (
@@ -126,8 +138,8 @@ export function Lobby({ snapshot, game, run, busy, onLeave }) {
             </Button>
           )}
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-            <Link to="/cara-main" target="_blank" className="inline-flex min-h-11 items-center font-extrabold underline">Cara main</Link>
-            <Link to="/solo" className="inline-flex min-h-11 items-center gap-2 font-extrabold underline"><Bot className="size-4" aria-hidden="true" />Lawan komputer</Link>
+            <Link to="/flippycards/cara-main" target="_blank" className="inline-flex min-h-11 items-center font-extrabold underline">Cara main</Link>
+            <Link to="/flippycards" className="inline-flex min-h-11 items-center gap-2 font-extrabold underline"><Bot className="size-4" aria-hidden="true" />Lawan komputer</Link>
             <button type="button" disabled={busy} onClick={() => setConfirm({ type: 'leave' })} className="press inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-extrabold hover:bg-sakura-100">
               <LogOut className="size-4" aria-hidden="true" />Keluar room
             </button>

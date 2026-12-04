@@ -1,0 +1,31 @@
+/* Tiap game punya dunia tipografi sendiri. Utility font-display Tailwind ikut berubah. */
+.fc-world {
+  --font-display: 'Bagel Fat One', 'Mochiy Pop One', sans-serif;
+  --font-body: 'M PLUS Rounded 1c', 'Nunito Variable', sans-serif;
+  --font-card: 'Lilita One', 'Bagel Fat One', sans-serif;
+  font-family: var(--font-body);
+  font-weight: 500;
+}
+.fc-world strong, .fc-world .font-extrabold { font-weight: 800; }
+
+.chess-world {
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  font-family: var(--font-body);
+}
+.chess-world h1, .chess-world h2, .chess-world h3 { font-weight: 700; letter-spacing: 0.01em; }
+
+.uc-world {
+  --font-display: 'Special Elite', 'Courier New', monospace;
+  font-family: var(--font-body);
+}
+
+/* kulit kerangka platform di halaman Chess dan Undercover */
+.shell-chess { background: #1d1410; color: #f3e7d3; }
+.shell-chess .shell-bar { border-color: #6b4a2f; background: #24180f; color: #f3e7d3; }
+.shell-undercover { background: #0f1015; color: #e9e4d4; }
+.shell-undercover .shell-bar { border-color: #3a3d4a; background: #14161d; color: #e9e4d4; }
+.shell-chess .shell-link.active, .shell-undercover .shell-link.active { background: rgb(255 255 255 / 0.12); }
+.shell-chess .shell-link:hover, .shell-undercover .shell-link:hover { background: rgb(255 255 255 / 0.08); }
+
+.shell-chess [aria-label='BimoGame Radio'] { border-color: #c9a36b; background: #3b2717; color: #f3e7d3; }
+.shell-undercover [aria-label='BimoGame Radio'] { border-color: #d8b46a; background: #1d1f28; color: #e9e4d4; }

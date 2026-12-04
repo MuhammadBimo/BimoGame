@@ -305,3 +305,13 @@
 /* balon karnaval */
 .decor-colorful { bottom: -10%; border-radius: 50% 50% 48% 48%; background: radial-gradient(circle at 32% 28%, #fff 0 10%, currentColor 45%); scale: 1.4; animation: decor-rise ease-in infinite; }
 @keyframes decor-rise { to { transform: translate3d(-30px, -118vh, 0) rotate(30deg); } }
+
+/* ---------- kemenangan per arena */
+.victory-frozen { background: radial-gradient(circle at 50% 110%, #ffffff 0 10%, transparent 50%), linear-gradient(180deg, #102a58, #3b78c0 60%, #cde9ff); }
+.decor-frozen { top: -8%; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); background: #fff; filter: drop-shadow(0 0 6px #9fdcff); animation: decor-fall linear infinite; }
+.victory-royal { background: repeating-conic-gradient(from 0deg at 50% 120%, rgb(255 215 120 / 0.18) 0 5deg, transparent 5deg 15deg), linear-gradient(180deg, #2a0812, #7a1f33 55%, #c98a2c); }
+.decor-royal { top: -8%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6c9, #e2b04a 45%, #8a6420); animation: decor-fall linear infinite; }
+.victory-tropical { background: radial-gradient(circle at 50% 75%, #ffe08a 0 12%, transparent 30%), linear-gradient(180deg, #4f5fd0, #ff8f7a 50%, #ffc27a 75%, #2bb3b8 76%); }
+.decor-tropical { bottom: -10%; border-radius: 0 60% 0 60%; background: #3fae5c; animation: decor-rise ease-in infinite; }
+.victory-haunted { background: radial-gradient(circle at 80% 18%, #fff1c9 0 5%, transparent 6%), linear-gradient(180deg, #0d0420, #3a1456 60%, #7a3a6a); }
+.decor-haunted { bottom: -10%; border-radius: 50% 50% 46% 46%; background: radial-gradient(circle at 50% 60%, #ffd36b 0 18%, #ff8a1f 40%, #a8460c); box-shadow: 0 0 16px #ff8a1f; animation: decor-rise ease-in infinite; }

@@ -10,7 +10,7 @@ export default function RulesPage() {
       <div className="rounded-jelly border-[3px] border-plum-800 bg-cream-50 p-5 shadow-lip">
         <HowToPlay />
       </div>
-      <div><Button as={Link} to="/solo" variant="matcha" icon={Bot}>Lawan komputer</Button></div>
+      <div><Button as={Link} to="/flippycards" variant="matcha" icon={Bot}>Main FlippyCards</Button></div>
     </div>
   )
 }

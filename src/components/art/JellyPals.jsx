@@ -82,7 +82,12 @@ function Pal({ name, variant, index, size, villain = false }) {
   useEffect(() => {
     const element = ref.current
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const floor = () => window.innerHeight - size - (window.innerWidth < 768 ? 66 : 4)
+    // berdiri di atas footer bila footer terlihat (ikut naik turun saat digulir), selain itu di dasar layar
+    const floor = () => {
+      const bottom = window.innerHeight - (window.innerWidth < 768 ? 66 : 4)
+      const footer = document.querySelector('footer')?.getBoundingClientRect().top ?? Infinity
+      return Math.min(bottom, footer) - size
+    }
     const ceilingless = () => window.innerWidth - size
     const state = {
       x: ((index + 0.5) / PALS.length) * ceilingless(),

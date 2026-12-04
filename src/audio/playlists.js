@@ -63,6 +63,33 @@ const tracks = {
       C: { chords: [ii, V, iii, vi], melody: bars('. . 14 17 21 . . .', '. . 19 23 26 . . .', '. . 16 19 23 . . .', '21 . . . 16 . . .') },
     },
   },
+  haunted: {
+    title: 'Karnaval Hantu', bpm: 104, root: 57, lead: 'triangle', drums: 'funk', swing: 0.22,
+    form: ['A', 'A', 'B', 'C', 'B', 'A'],
+    parts: {
+      A: { chords: [i_, iv, v_, i_], melody: bars('12 . 15 . 18 . 17 15', '17 . 20 . 24 . 20 .', '19 . 22 . 19 18 19 .', '15 . 12 . . . 11 .') },
+      B: { chords: [VI, III, iv, v_], melody: bars('20 . 24 27 . 24 20 .', '19 . 22 26 . 22 19 .', '17 20 24 . 20 . 17 .', '19 . 23 . 26 . . .') },
+      C: { chords: [i_, VI, i_, v_], melody: bars('. . 24 . . 23 . .', '. . 20 . . 19 . .', '. 15 . 18 . 15 . 12', '11 . . . . . . .') },
+    },
+  },
+  gambit: {
+    title: 'Gambit Senja', bpm: 72, root: 57, lead: 'sine', drums: 'soft', swing: 0.06,
+    form: ['A', 'B', 'A', 'C'],
+    parts: {
+      A: { chords: [vi, IV, I, V], melody: bars('21 . 24 . 28 . 26 24', '24 . . 21 . . 17 .', '19 . 24 . 28 . 31 .', '26 . . . 23 . . .') },
+      B: { chords: [ii, V, iii, vi], melody: bars('26 . . 24 . . 21 .', '23 . 26 . 31 . . .', '28 . 26 . 23 . 19 .', '21 . . . . . . .') },
+      C: { chords: [IV, iii, ii, V], melody: bars('. . 29 . 28 . 26 .', '. . 28 . 26 . 24 .', '. . 26 . 24 . 21 .', '23 . . . 19 . . .') },
+    },
+  },
+  dossier: {
+    title: 'Berkas Rahasia', bpm: 88, root: 50, lead: 'triangle', drums: 'funk', swing: 0.25,
+    form: ['A', 'A', 'B', 'A', 'C'],
+    parts: {
+      A: { chords: [i_, i_, VI, v_], melody: bars('12 . . 15 . . 14 .', '12 . . . . 11 . .', '. . 15 . 17 . 20 .', '19 . . . 14 . . .') },
+      B: { chords: [iv, iv, i_, VII], melody: bars('17 . 20 . . 17 . 15', '17 . . . . . . .', '15 . 19 . . 15 . 12', '14 . . . 10 . . .') },
+      C: { chords: [VI, VII, i_, i_], melody: bars('. . . 20 . . . 22', '. . . 24 . . 27 .', '24 . . . 19 . . .', '12 . . . . . . .') },
+    },
+  },
   victory: {
     title: 'Panggung Juara', bpm: 138, root: 62, lead: 'square', drums: 'drive', swing: 0,
     form: ['A', 'B'],
@@ -75,8 +102,9 @@ const tracks = {
 
 export const playlists = {
   lobby: [tracks.sakura, tracks.arcade, tracks.funky],
-  cards: [tracks.battle, tracks.funky, tracks.neon, tracks.arcade],
+  // semua lagu arena; lagu milik arena yang dipilih diputar lebih dulu
+  cards: [tracks.battle, tracks.funky, tracks.neon, tracks.arcade, tracks.sakura, tracks.haunted],
   victory: [tracks.victory],
-  chess: [tracks.sakura],
-  undercover: [tracks.funky],
+  chess: [tracks.gambit, tracks.sakura],
+  undercover: [tracks.dossier, tracks.haunted],
 }

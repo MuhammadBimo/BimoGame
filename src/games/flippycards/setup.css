@@ -1,0 +1,76 @@
+/* Halaman setup FlippyCards: panggung permen dengan tiga panel. */
+.fc-setup {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100dvh - 64px - 70px);
+  overflow: hidden;
+  padding: 1.25rem 1rem 2rem;
+  background:
+    radial-gradient(ellipse 50% 60% at 0% 0%, #ffb3d1 0, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 100% 100%, #b9a6ff 0, transparent 60%),
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.18) 0 14px, transparent 14px 28px),
+    linear-gradient(160deg, #ffe0ee, #efe2ff);
+}
+
+.fc-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.fc-title { margin-bottom: 0.45rem; font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.05; color: #fff; text-shadow: 0 3px 0 #c4528f, 0 6px 0 #46234f; }
+.fc-panels { display: grid; gap: 1rem; margin-top: 1rem; }
+@media (min-width: 1100px) {
+  .fc-panels { grid-template-columns: 0.9fr 1fr 1.25fr; align-items: stretch; }
+}
+@media (min-width: 760px) and (max-width: 1099px) {
+  .fc-panels { grid-template-columns: 1fr 1fr; }
+  .fc-panel-arena { grid-column: span 2; }
+}
+
+.fc-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border: 3px solid var(--color-plum-800);
+  border-radius: 1.6rem;
+  background: rgb(255 251 243 / 0.92);
+  padding: 1rem;
+  box-shadow: 0 6px 0 var(--color-plum-800);
+}
+.fc-panel h2 { font-size: 1.15rem; }
+.fc-label { font-weight: 800; font-size: 0.9rem; }
+
+.fc-looks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.25rem; }
+.fc-look { border-radius: 1rem; padding: 0.15rem; transition: background-color 160ms ease, transform 200ms var(--ease-spring); }
+.fc-look[aria-pressed='true'] { background: var(--color-sakura-300); transform: translateY(-3px); }
+
+.fc-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem; border-radius: 999px; background: var(--color-cream-200); padding: 0.25rem; }
+.fc-tab { min-height: 2.75rem; border-radius: 999px; font-weight: 800; font-size: 0.85rem; transition: background-color 160ms ease; }
+.fc-tab[aria-selected='true'] { background: #fff; box-shadow: 0 3px 0 var(--color-plum-800); }
+
+.fc-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.fc-chip { min-width: 2.75rem; min-height: 2.75rem; border: 2.5px solid var(--color-plum-800); border-radius: 999px; background: var(--color-cream-50); padding: 0 0.75rem; font-family: var(--font-display); font-size: 0.85rem; }
+.fc-chip[aria-pressed='true'] { background: var(--color-sakura-300); box-shadow: 0 3px 0 var(--color-plum-800); }
+
+.fc-bots { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+.fc-bots li { display: flex; align-items: center; gap: 0.35rem; }
+.fc-bots input { min-height: 2.5rem; font-size: 0.9rem; padding: 0 0.6rem; }
+
+/* pemilih arena */
+.arena-picker { display: flex; flex-direction: column; gap: 0.6rem; }
+.arena-shot { position: relative; display: block; overflow: hidden; border-radius: 1rem; aspect-ratio: 16 / 9; }
+.arena-shot img { width: 100%; height: 100%; object-fit: cover; animation: shot-in 400ms ease; }
+@keyframes shot-in { from { opacity: 0; transform: scale(1.04); } }
+.arena-shot.is-rolling { filter: saturate(1.4); }
+.arena-hero { position: relative; margin: 0; border: 3px solid var(--color-plum-800); border-radius: 1.3rem; overflow: hidden; }
+.arena-hero .arena-shot { border-radius: 0; }
+.arena-hero figcaption { position: absolute; inset: auto 0 0; display: flex; flex-direction: column; padding: 0.6rem 0.9rem; color: #fff; background: linear-gradient(transparent, rgb(20 6 30 / 0.8)); }
+.arena-hero strong { font-family: var(--font-display); font-size: 1.2rem; font-weight: 400; }
+.arena-hero span { font-size: 0.8rem; font-weight: 700; }
+.arena-thumbs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.35rem; }
+.arena-thumb { display: flex; flex-direction: column; gap: 0.15rem; border: 2.5px solid transparent; border-radius: 0.9rem; padding: 0.15rem; font-size: 0.7rem; font-weight: 800; }
+.arena-thumb .arena-shot { border-radius: 0.65rem; }
+.arena-thumb[aria-checked='true'] { border-color: var(--color-plum-800); background: var(--color-sakura-300); }
+.arena-thumb:disabled { cursor: default; }
+.arena-random .arena-shot { background: repeating-conic-gradient(#ffb3d1 0 25%, #c9b6ff 0 50%) 0 0 / 22px 22px; }
+.arena-picker.is-compact .arena-hero { aspect-ratio: 3.4; }
+.arena-picker.is-compact .arena-hero .arena-shot { height: 100%; aspect-ratio: auto; }
+@media (max-width: 520px) {
+  .arena-thumbs { grid-template-columns: repeat(4, 1fr); }
+}

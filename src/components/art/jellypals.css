@@ -6,6 +6,11 @@
   pointer-events: none;
 }
 
+/* layar HP terlalu sempit: jelly menutupi teks dan tombol */
+@media (max-width: 767px) {
+  .jelly-pals { display: none; }
+}
+
 /* jangan mengganggu saat sedang bertanding */
 body:has(.game-window) .jelly-pals {
   display: none;

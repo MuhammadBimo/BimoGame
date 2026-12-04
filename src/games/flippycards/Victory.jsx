@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/Button'
 import { COLORS } from './rules'
 
 const VARIANTS = ['sakura', 'arcade', 'neon', 'colorful']
-const THEMES = { sakura: 'Sakura Festival', arcade: 'Japanese Arcade', neon: 'Neon Celebration', colorful: 'Colorful Carnival' }
+const THEMES = { sakura: 'Sakura Festival', arcade: 'Japanese Arcade', neon: 'Neon Celebration', colorful: 'Colorful Carnival', frozen: 'Frozen Kingdom', royal: 'Royal Coliseum', tropical: 'Tropical Sunset', haunted: 'Haunted Carnival' }
 const DECOR = Array.from({ length: 22 }, (_, i) => ({ id: i, left: (i * 41 + 7) % 100, delay: ((i * 17) % 30) / 10, duration: 4 + ((i * 7) % 30) / 10, size: 16 + ((i * 11) % 20) }))
 const PALETTE = [...Object.values(COLORS).map((c) => c.main), '#ff9ccb', '#fff']
 // angka "acak" yang tetap
@@ -27,8 +27,9 @@ const CONFETTI = Array.from({ length: 150 }, (_, i) => ({
 const FIREWORKS = [[18, 22, 0, '#ffe066'], [80, 18, 0.6, '#7ef0ff'], [30, 70, 1.1, '#ff9ccb'], [72, 66, 0.3, '#b6ff8a'], [50, 12, 0.9, '#fff']]
 const TWINKLES = Array.from({ length: 26 }, (_, i) => ({ id: i, left: spread(i, 83, 100), top: spread(i, 47, 100), delay: spread(i, 19, 18) / 10, size: 10 + spread(i, 11, 14) }))
 
-export function Victory({ winner, variant: look, isYou, seed, stats, ranking, onAgain, onExit, againLabel = 'Main lagi', againDisabled = false, exitLabel = 'Ganti jumlah pemain' }) {
-  const variant = VARIANTS[seed % VARIANTS.length]
+export function Victory({ winner, variant: look, isYou, seed, theme, stats, ranking, onAgain, onExit, againLabel = 'Main lagi', againDisabled = false, exitLabel = 'Ganti jumlah pemain' }) {
+  // tema mengikuti arena; seed hanya cadangan
+  const variant = theme ?? VARIANTS[seed % VARIANTS.length]
   useEffect(() => {
     audioManager.sfx(isYou ? 'fanfare' : 'lose')
     audioManager.celebrate(true) // musik perayaan menggantikan musik meja
