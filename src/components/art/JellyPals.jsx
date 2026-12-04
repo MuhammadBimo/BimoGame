@@ -111,7 +111,13 @@ function Pal({ name, variant, index, size, villain = false }) {
     crowd.add(self)
     let nextScare = performance.now() + 2500
 
+    let idle
     const tick = () => {
+      // tersembunyi saat pertandingan: jangan membuang tenaga, cek lagi nanti
+      if (document.querySelector('.game-window')) {
+        idle = setTimeout(tick, 600)
+        return
+      }
       if (!state.held) {
         const ground = floor()
         state.vy += GRAVITY
@@ -149,6 +155,7 @@ function Pal({ name, variant, index, size, villain = false }) {
     return () => {
       crowd.delete(self)
       cancelAnimationFrame(frame)
+      clearTimeout(idle)
       clearTimeout(clear.current)
     }
   }, [index, size, villain])

@@ -22,7 +22,7 @@ export function useRoom(code) {
     try {
       const data = await rpc('get_room', { p_code: code })
       if (request !== latest.current) return // jawaban lama, abaikan
-      setSnapshot(data)
+      setSnapshot({ ...data, receivedAt: Date.now() }) // untuk menyelaraskan timer server
       setLoadError('')
     } catch (error) {
       if (request === latest.current) setLoadError(error.message)

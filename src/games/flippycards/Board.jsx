@@ -1,4 +1,4 @@
-import { Megaphone, SkipForward } from 'lucide-react'
+import { Megaphone, SkipForward, WifiOff } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { audioManager } from '@/audio/audioManager'
@@ -15,6 +15,7 @@ import { cardLabel, COLORS, comboFor, HAND_SIZE, isPlayable, parseCard, sortHand
 import { finalMood, rankPlayers } from './standings'
 import { Ranking } from './Ranking'
 import { useMoods } from './useMoods'
+import { TurnTimer } from './TurnTimer'
 import { useTableEffects } from './useTableEffects'
 import { Victory } from './Victory'
 import './arena.css'
@@ -51,7 +52,7 @@ function seatPosition(i, total, width) {
   return { left: `${50 + ((i % columns) - (inRow - 1) / 2) * (100 / columns)}%`, top: `${94 + row * 74}px` }
 }
 
-export default function Board({ snapshot, run, onExit, onOpened, onBusy }) {
+export default function Board({ snapshot, run, onExit, onOpened, onBusy, resume = false }) {
   const { you, players, game, canCall, stats } = snapshot
   const [choice, setChoice] = useState(null) // { code, step: 'combo' | 'color', cards }
   const stage = useRef(null)
@@ -100,8 +101,13 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy }) {
 
   // pembukaan: posisi tujuan diukur sekali setelah arena tampil
   const [deal, setDeal] = useState(null) // { targets, counts }
-  const [opening, setOpening] = useState(true)
+  // masuk lagi di tengah permainan: pembukaan tidak diulang
+  const [opening, setOpening] = useState(!resume)
   useEffect(() => {
+    if (resume) {
+      onOpened()
+      return
+    }
     const frame = requestAnimationFrame(() => {
       const origin = stage.current.getBoundingClientRect()
       const start = Math.max(0, players.findIndex((p) => p.id === game.turn))
@@ -240,7 +246,7 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy }) {
                   <span ref={anchor(player.id)} className="absolute -right-1.5 bottom-0 grid h-6 w-5 place-items-center rounded-[5px] border-2 border-cream-50 bg-plum-800 text-[11px] font-extrabold">{count}</span>
                 )}
               </span>
-              <span className={`arena-chip !px-1.5 !py-0 !text-[11px] ${compact ? 'max-w-[18vw] truncate' : ''}`}>{player.nickname}{!compact && ` · ${count}`}</span>
+              <span className={`arena-chip !px-1.5 !py-0 !text-[11px] ${compact ? 'max-w-[18vw] truncate' : ''}`}>{player.online === false && <WifiOff className="mr-1 inline size-3" aria-label="terputus" />}{player.nickname}{!compact && ` · ${count}`}</span>
               {!compact && (
                 <span ref={anchor(player.id)} className="mt-0.5 flex h-8 items-start justify-center">
                   {Array.from({ length: shown }, (_, n) => (
@@ -261,7 +267,7 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy }) {
         })}
       </ul>
 
-      <div className={`absolute left-1/2 z-[5] -translate-x-1/2 -translate-y-1/2 ${narrow ? 'top-[52%]' : 'top-[49%]'}`}>
+      <div className={`absolute left-1/2 z-[5] -translate-x-1/2 -translate-y-1/2 ${narrow ? 'top-[49%]' : 'top-[46%]'}`}>
         <div className="arena-pile flex items-center gap-6">
           <motion.button
             type="button"
@@ -286,10 +292,11 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy }) {
         </div>
       </div>
 
-      <div className={`absolute inset-x-0 ${narrow ? 'top-[66%]' : 'top-[63%]'} z-10 flex flex-col items-center gap-1 px-3 text-center ${opening ? 'invisible' : ''}`}>
+      <div className={`absolute inset-x-0 ${narrow ? 'top-[63%]' : 'top-[60%]'} z-10 flex flex-col items-center gap-0.5 px-3 text-center ${opening ? 'invisible' : ''}`}>
         <p role="status" className={`arena-chip font-display ${myTurn ? '!bg-sakura-300 text-plum-900' : ''}`}>
           {finished ? 'Selesai' : opening ? 'Bersiap…' : myTurn ? 'Giliranmu!' : `Giliran ${turnName}`}
         </p>
+        {!finished && !opening && game.deadline && <TurnTimer key={game.deadline > 0 ? game.turn : 0} deadline={game.deadline} seconds={snapshot.turnSeconds} mine={myTurn} />}
         <p className="max-w-xs text-xs font-extrabold drop-shadow-[0_1px_2px_#000]">{game.log}</p>
       </div>
 
@@ -333,7 +340,7 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy }) {
               aria-label={cardLabel(code)}
               aria-disabled={!playable}
               onClick={() => playable && pick(code)}
-              className={`absolute bottom-0 left-1/2 rounded-xl ${playable ? 'playable cursor-pointer' : 'cursor-default'} ${myTurn && !playable ? 'brightness-[0.65]' : ''}`}
+              className={`absolute bottom-0 left-1/2 rounded-xl ${playable ? 'playable cursor-pointer' : 'cursor-default'} ${myTurn && !playable ? 'dimmed' : ''}`}
               style={{ marginLeft: -cardWidth / 2, transformOrigin: '50% 120%' }}
               initial={{ opacity: 0, y: -40, rotateY: 180 }}
               animate={{ opacity: 1, rotateY: 0, x: offset * spacing, y: lift - (playable ? 12 : 0), rotate: offset * Math.min(4, 34 / hand.length) }}
@@ -405,6 +412,7 @@ export default function Board({ snapshot, run, onExit, onOpened, onBusy }) {
         isYou={game.winner === you}
         seed={game.themeSeed}
         stats={stats}
+        {...snapshot.result}
         onAgain={() => command('restart')}
         onExit={onExit}
       />

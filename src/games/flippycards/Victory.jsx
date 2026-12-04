@@ -27,7 +27,7 @@ const CONFETTI = Array.from({ length: 150 }, (_, i) => ({
 const FIREWORKS = [[18, 22, 0, '#ffe066'], [80, 18, 0.6, '#7ef0ff'], [30, 70, 1.1, '#ff9ccb'], [72, 66, 0.3, '#b6ff8a'], [50, 12, 0.9, '#fff']]
 const TWINKLES = Array.from({ length: 26 }, (_, i) => ({ id: i, left: spread(i, 83, 100), top: spread(i, 47, 100), delay: spread(i, 19, 18) / 10, size: 10 + spread(i, 11, 14) }))
 
-export function Victory({ winner, variant: look, isYou, seed, stats, ranking, onAgain, onExit }) {
+export function Victory({ winner, variant: look, isYou, seed, stats, ranking, onAgain, onExit, againLabel = 'Main lagi', againDisabled = false, exitLabel = 'Ganti jumlah pemain' }) {
   const variant = VARIANTS[seed % VARIANTS.length]
   useEffect(() => {
     audioManager.sfx(isYou ? 'fanfare' : 'lose')
@@ -83,8 +83,8 @@ export function Victory({ winner, variant: look, isYou, seed, stats, ranking, on
           {isYou ? 'Kamu menang!' : 'GAME OVER, coba lagi'} · {stats.turns} giliran · {stats.thrown} kartu
         </p>
         <div className="flex flex-wrap justify-center gap-4">
-          <Button variant="matcha" icon={RotateCcw} onClick={onAgain} autoFocus>Main lagi</Button>
-          <Button variant="cream" onClick={onExit}>Ganti jumlah pemain</Button>
+          <Button variant="matcha" icon={RotateCcw} onClick={onAgain} disabled={againDisabled} autoFocus>{againLabel}</Button>
+          <Button variant="cream" onClick={onExit}>{exitLabel}</Button>
         </div>
       </div>
       {ranking}

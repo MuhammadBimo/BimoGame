@@ -98,5 +98,3 @@
 .swap-card .pc { height: 100%; aspect-ratio: auto; }
 .pc p { margin: 0; }
 .pc-still .pc-holo { animation: none; background-position: 40% 0; }
-.playable .swap-card svg { filter: none; }
-.playable .swap-card .pc-face { box-shadow: inset 0 0 0 1cqw #b95cf0, 0 0 0 3px #fff, 0 0 18px 5px #ffe066; }

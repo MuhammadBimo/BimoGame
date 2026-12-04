@@ -106,8 +106,8 @@
 }
 
 .cast button:nth-child(odd) { margin-bottom: 1.25rem; }
-.cast button svg { width: 100%; height: auto; transition: transform 220ms var(--ease-spring); }
-@media (hover: hover) { .cast button:hover svg { transform: translateY(-12px) scale(1.12); } }
+.cast button svg { width: 100%; height: auto; transition: translate 220ms var(--ease-spring), scale 220ms var(--ease-spring); }
+@media (hover: hover) { .cast button:hover svg { translate: 0 -12px; scale: 1.12; } }
 
 .stage-floor {
   position: relative;

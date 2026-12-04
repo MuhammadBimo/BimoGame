@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { HowToPlay } from './HowToPlay'
 
-export function GameWindow({ children, onClose, onHiddenChange }) {
+export function GameWindow({ children, onClose, onHiddenChange, closeTitle = 'Tutup permainan?', closeText = 'Permainan yang sedang berjalan akan hilang.', closeLabel = 'Tutup' }) {
   const ref = useRef(null)
   const { muted, manager } = useAudio()
   const [hidden, setHidden] = useState(false)
@@ -83,11 +83,11 @@ export function GameWindow({ children, onClose, onHiddenChange }) {
         </div>
       </Modal>
 
-      <Modal open={confirming} title="Tutup permainan?" onClose={() => setConfirming(false)}>
-        <p className="mt-2">Permainan yang sedang berjalan akan hilang.</p>
+      <Modal open={confirming} title={closeTitle} onClose={() => setConfirming(false)}>
+        <p className="mt-2">{closeText}</p>
         <div className="mt-5 flex flex-wrap justify-end gap-3">
           <Button size="sm" variant="cream" onClick={() => setConfirming(false)}>Lanjut main</Button>
-          <Button size="sm" onClick={() => { if (document.fullscreenElement) document.exitFullscreen(); onClose() }}>Tutup</Button>
+          <Button size="sm" onClick={() => { if (document.fullscreenElement) document.exitFullscreen(); onClose() }}>{closeLabel}</Button>
         </div>
       </Modal>
     </div>

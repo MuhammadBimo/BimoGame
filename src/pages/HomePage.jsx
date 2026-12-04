@@ -206,7 +206,7 @@ export default function HomePage() {
         <div className="mt-14 flex flex-col items-center gap-5 rounded-jelly bg-plum-800 px-6 py-10 text-center text-cream-50">
           <CardFan count={4} className="w-20" />
           <h2 className="text-2xl sm:text-3xl">Ajak teman ke room kamu</h2>
-          <p className="max-w-md">Buat room, kirim kode enam huruf, lalu kumpul di lobby. Permainan online menyusul.</p>
+          <p className="max-w-md">Buat room, kirim kode enam huruf, lalu kumpul di lobby dan main bareng.</p>
           <Button as={Link} to="/create" size="sm" icon={Plus}>Buat room</Button>
         </div>
       </section>

@@ -1,4 +1,5 @@
 import { Crown } from 'lucide-react'
+import { lazy, Suspense } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Lobby } from '@/components/Lobby'
 import { NameForm } from '@/components/NameForm'
@@ -6,6 +7,8 @@ import { Button } from '@/components/ui/Button'
 import { getGame } from '@/games/registry'
 import { useRoom } from '@/hooks/useRoom'
 import { normalizeCode } from '@/lib/rooms'
+
+const OnlineGame = lazy(() => import('@/games/flippycards/OnlineGame'))
 
 export default function RoomPage() {
   const code = normalizeCode(useParams().code ?? '')
@@ -17,16 +20,18 @@ function Room({ code }) {
   const { snapshot, loadError, actionError, busy, run, refresh } = useRoom(code)
   const member = snapshot?.member
   const game = member ? getGame(snapshot.room.gameId) : null
-  const isHost = member && snapshot.room.hostId === snapshot.you
+  const me = member ? snapshot.players.find((p) => p.id === snapshot.you) : null
+  const playing = member && snapshot.room.status !== 'lobby' && Boolean(snapshot.game) && me?.cardCount != null
   const hostOffline = member && !snapshot.players.find((p) => p.id === snapshot.room.hostId)?.online
+  const outdated = member && snapshot.room.turnSeconds == null
 
   const leave = async () => {
     if (await run('leave_room')) navigate('/')
   }
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6">
-      <h1 className="sr-only">Lobby room {code}</h1>
+    <div className={`mx-auto flex flex-col gap-4 py-5 ${playing ? 'max-w-[104rem] px-3' : 'max-w-6xl px-4'}`}>
+      <h1 className="sr-only">Room {code}</h1>
       {loadError && (
         <p role="alert" className="rounded-2xl bg-sakura-100 p-3 font-extrabold">
           {snapshot ? 'Menyambung ulang… ' : ''}{loadError}
@@ -59,15 +64,21 @@ function Room({ code }) {
         </button>
       )}
 
-      {/* sisa room dari prototipe lama */}
-      {member && snapshot.room.status !== 'lobby' && (
-        <p className="rounded-2xl bg-cream-200 p-3 text-center font-extrabold">
-          Room ini masih menyimpan permainan lama.{' '}
-          {isHost && <button type="button" onClick={() => run('back_to_lobby')} className="underline">Kembalikan ke lobby</button>}
+      {outdated && (
+        <p role="alert" className="rounded-2xl bg-sakura-100 p-3 font-extrabold">
+          Database belum diperbarui. Jalankan supabase/migrations/20261204000000_flippycards_online.sql di SQL Editor, lalu muat ulang.
         </p>
       )}
 
-      {member && game && <Lobby snapshot={snapshot} game={game} run={run} busy={busy} onLeave={leave} />}
+      {member && game && !outdated && (
+        playing ? (
+          <Suspense fallback={<p role="status" className="py-16 text-center font-extrabold">Menyiapkan meja…</p>}>
+            <OnlineGame snapshot={snapshot} run={run} onLeave={leave} />
+          </Suspense>
+        ) : (
+          <Lobby snapshot={snapshot} game={game} run={run} busy={busy} onLeave={leave} />
+        )
+      )}
     </div>
   )
 }

@@ -21,7 +21,6 @@ let musicBus = null
 let sfxBus = null
 let timer = null
 let before = null
-let step = 0
 let nextTime = 0
 const lastPlayed = new Map()
 
@@ -44,8 +43,24 @@ function ensureContext() {
     ctx = new AudioContext()
     musicBus = ctx.createGain()
     sfxBus = ctx.createGain()
-    musicBus.connect(ctx.destination)
-    sfxBus.connect(ctx.destination)
+    const glue = ctx.createDynamicsCompressor()
+    glue.threshold.value = -14
+    glue.ratio.value = 4
+    glue.connect(ctx.destination)
+    musicBus.connect(glue)
+    sfxBus.connect(glue)
+    const echo = ctx.createDelay(0.5)
+    const feedback = ctx.createGain()
+    const soften = ctx.createBiquadFilter()
+    const wet = ctx.createGain()
+    echo.delayTime.value = 0.085
+    feedback.gain.value = 0.28
+    soften.type = 'lowpass'
+    soften.frequency.value = 3200
+    wet.gain.value = 0.22
+    sfxBus.connect(echo)
+    echo.connect(soften).connect(feedback).connect(echo)
+    soften.connect(wet).connect(glue)
     applyVolumes()
   }
   if (ctx.state === 'suspended') ctx.resume()
@@ -88,7 +103,10 @@ const arp = (t, notes, gap, type = 'triangle', gain = 0.22, length = 0.14) =>
   notes.forEach((midi, i) => tone(sfxBus, { freq: hz(midi), at: t + i * gap, length, type, gain }))
 
 const SOUNDS = {
-  click: (t) => tone(sfxBus, { freq: 660, to: 880, at: t, length: 0.07, gain: 0.18 }),
+  click: (t) => {
+    tone(sfxBus, { freq: 520, to: 780, at: t, length: 0.06, gain: 0.16 })
+    tone(sfxBus, { freq: 1560, at: t + 0.012, length: 0.035, gain: 0.05 })
+  },
   open: (t) => arp(t, [72, 79], 0.05, 'sine'),
   shuffle: (t) => {
     for (let i = 0; i < 18; i++) noise(t + i * 0.032, 0.045, 0.42, 2400 + (i % 3) * 500)
@@ -160,11 +178,29 @@ const SOUNDS = {
       [0, -12].forEach((shift) => tone(sfxBus, { freq: hz(midi + shift), at: t + at, length: i === 5 ? 0.8 : 0.18, type: 'sawtooth', gain: 0.1 })),
     )
   },
-  select: (t) => tone(sfxBus, { freq: 520, to: 700, at: t, length: 0.06, type: 'triangle', gain: 0.2 }),
-  draw: (t) => noise(t, 0.16, 0.7, 1800),
+  tick: (t) => tone(sfxBus, { freq: 880, at: t, length: 0.06, type: 'triangle', gain: 0.16 }),
+  tickFast: (t) => {
+    tone(sfxBus, { freq: 1320, at: t, length: 0.06, type: 'square', gain: 0.09 })
+    tone(sfxBus, { freq: 1320, at: t + 0.13, length: 0.06, type: 'square', gain: 0.09 })
+  },
+  timeup: (t) => {
+    arp(t, [70, 65, 58], 0.12, 'square', 0.12, 0.2)
+    tone(sfxBus, { freq: 110, to: 55, at: t + 0.36, length: 0.4, gain: 0.4 })
+  },
+  select: (t) => {
+    noise(t, 0.025, 0.22, 4200)
+    tone(sfxBus, { freq: 587, to: 880, at: t, length: 0.09, type: 'triangle', gain: 0.18 })
+  },
+  draw: (t) => {
+    noise(t, 0.09, 0.45, 1400)
+    noise(t + 0.05, 0.11, 0.35, 2800)
+    tone(sfxBus, { freq: 320, to: 480, at: t + 0.04, length: 0.08, gain: 0.1 })
+  },
   play: (t) => {
-    noise(t, 0.1, 0.8, 900)
-    tone(sfxBus, { freq: 220, to: 120, at: t + 0.04, length: 0.1, gain: 0.35 })
+    noise(t, 0.07, 0.55, 2600)
+    noise(t + 0.07, 0.06, 0.6, 800)
+    tone(sfxBus, { freq: 190, to: 95, at: t + 0.07, length: 0.13, gain: 0.4 })
+    tone(sfxBus, { freq: 720, at: t + 0.075, length: 0.05, type: 'triangle', gain: 0.07 })
   },
   deal: (t) => [0, 1, 2, 3, 4, 5].forEach((i) => noise(t + i * 0.09, 0.07, 0.5, 2200)),
   skip: (t) => arp(t, [70, 63], 0.1, 'square', 0.12),
@@ -217,33 +253,93 @@ function slurp(at, length) {
 }
 
 const currentList = () => playlists[state.context] ?? []
+const REPEATS = 2 // tiap lagu diputar dua putaran penuh sebelum berganti
+let voice = null // { gain, track, bar, step }
+
+function makeVoice(track, fadeIn) {
+  const gain = ctx.createGain()
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime)
+  gain.gain.exponentialRampToValueAtTime(1, ctx.currentTime + fadeIn)
+  gain.connect(musicBus)
+  return { gain, track, step: 0 }
+}
+
+function fadeOut(old, seconds) {
+  if (!old) return
+  const now = ctx.currentTime
+  old.gain.gain.cancelScheduledValues(now)
+  old.gain.gain.setValueAtTime(Math.max(0.0001, old.gain.gain.value), now)
+  old.gain.gain.exponentialRampToValueAtTime(0.0001, now + seconds)
+  setTimeout(() => old.gain.disconnect(), (seconds + 0.6) * 1000)
+}
+
+function hit(bus, at, kind) {
+  if (kind === 'kick') return tone(bus, { freq: 140, to: 45, at, length: 0.13, gain: 0.34 })
+  const length = kind === 'hat' ? 0.035 : 0.11
+  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * length), ctx.sampleRate)
+  const data = buffer.getChannelData(0)
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 2
+  const source = ctx.createBufferSource()
+  const filter = ctx.createBiquadFilter()
+  const level = ctx.createGain()
+  source.buffer = buffer
+  filter.type = kind === 'hat' ? 'highpass' : 'bandpass'
+  filter.frequency.value = kind === 'hat' ? 7000 : 1800
+  level.gain.value = kind === 'hat' ? 0.09 : 0.2
+  source.connect(filter).connect(level).connect(bus)
+  source.start(at)
+}
+
+// pola per delapan ketukan: k = kick, s = snare, h = hat
+const DRUMS = {
+  pop: ['kh', 'h', 'sh', 'h', 'kh', 'kh', 'sh', 'h'],
+  drive: ['kh', 'h', 'skh', 'h', 'kh', 'h', 'skh', 'kh'],
+  funk: ['kh', '', 'sh', 'kh', 'h', 'kh', 's', 'h'],
+  soft: ['k', '', 'h', '', '', '', 'h', ''],
+}
+
+function playStep(v, at) {
+  const { track, gain: out } = v
+  const eighth = 30 / track.bpm
+  const part = track.parts[track.form[Math.floor(v.step / 32) % track.form.length]]
+  const beat = v.step % 8
+  const chord = part.chords[Math.floor(v.step / 8) % part.chords.length]
+  const late = beat % 2 ? eighth * track.swing : 0
+  if (beat === 0) chord.forEach((n) => tone(out, { freq: hz(track.root + n), at, length: eighth * 7.5, type: 'triangle', gain: 0.045 }))
+  if (beat % 2 === 0) tone(out, { freq: hz(track.root - 24 + chord[beat % 4 === 0 ? 0 : 2]), at, length: eighth * 1.6, type: 'triangle', gain: 0.2 })
+  const note = part.melody[v.step % part.melody.length]
+  if (note != null) {
+    const bright = track.lead === 'square' || track.lead === 'sawtooth'
+    tone(out, { freq: hz(track.root + note), at: at + late, length: eighth * 1.5, type: track.lead, gain: bright ? 0.045 : 0.13 })
+    tone(out, { freq: hz(track.root + note + 12), at: at + late, length: eighth * 0.9, gain: 0.025 })
+  }
+  for (const letter of DRUMS[track.drums][beat]) hit(out, at + late, { k: 'kick', s: 'snare', h: 'hat' }[letter])
+}
 
 function scheduleMusic() {
-  const track = currentList()[state.trackIndex]
-  if (!track) return
-  const eighth = 30 / track.bpm
+  if (!voice) return
   while (nextTime < ctx.currentTime + 0.25) {
-    const bar = Math.floor(step / 8) % track.chords.length
-    const chord = track.chords[bar]
-    if (step % 8 === 0) {
-      chord.forEach((n) => tone(musicBus, { freq: hz(track.root + n), at: nextTime, length: eighth * 7, gain: 0.07 }))
+    const total = voice.track.form.length * 32 * REPEATS
+    if (voice.step >= total && currentList().length > 1) {
+      // lagu habis: pindah ke berikutnya, saling memudar
+      fadeOut(voice, 1.6)
+      const index = (state.trackIndex + 1) % currentList().length
+      voice = makeVoice(currentList()[index], 1.6)
+      setState({ trackIndex: index })
     }
-    if (step % 2 === 0) {
-      tone(musicBus, { freq: hz(track.root - 24 + chord[step % 4 === 0 ? 0 : 2]), at: nextTime, length: eighth * 1.5, type: 'triangle', gain: 0.22 })
-    }
-    const note = track.melody[step % track.melody.length]
-    if (note != null) {
-      tone(musicBus, { freq: hz(track.root + note), at: nextTime, length: eighth * 1.4, type: track.lead, gain: track.lead === 'square' ? 0.05 : 0.14 })
-    }
-    nextTime += eighth
-    step += 1
+    playStep(voice, nextTime)
+    nextTime += 30 / voice.track.bpm
+    voice.step += 1
   }
 }
 
 function startLoop() {
   clearInterval(timer)
-  step = 0
-  nextTime = ensureContext().currentTime + 0.05
+  ensureContext()
+  const track = currentList()[state.trackIndex]
+  fadeOut(voice, 0.5)
+  voice = track ? makeVoice(track, 0.6) : null
+  nextTime = ctx.currentTime + 0.05
   scheduleMusic()
   timer = setInterval(scheduleMusic, 60)
 }
@@ -310,6 +406,8 @@ export const audioManager = {
   },
   pause() {
     clearInterval(timer)
+    fadeOut(voice, 0.3)
+    voice = null
     setState({ playing: false, musicOn: false })
   },
   skip(direction) {

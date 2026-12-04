@@ -25,7 +25,7 @@ export function HowToPlay() {
   return (
     <div className="flex flex-col gap-6 text-left leading-relaxed">
       <p className="rounded-2xl bg-cream-200 px-4 py-2 text-sm font-extrabold">
-        Aturan ini dipakai di mode lawan komputer. Main online dengan teman segera hadir.
+        Aturan ini berlaku di lawan komputer maupun main online.
       </p>
 
       <Section title="Tujuan">
@@ -60,6 +60,22 @@ export function HowToPlay() {
           <li>Kalau kartu yang diambil cocok, boleh langsung dibuang, atau tekan <strong>Lewat</strong>. Kartu lain tidak boleh dimainkan.</li>
           <li>Kalau tidak cocok, giliran otomatis pindah.</li>
           <li>Tumpukan habis? Kartu buangan (kecuali yang teratas) dikocok lagi.</li>
+        </List>
+      </Section>
+
+      <Section title="Waktu giliran">
+        <List>
+          <li>Tiap giliran dibatasi waktu: 15, 30, 45, atau 60 detik (host yang memilih; bawaan 30).</li>
+          <li>Peringatan muncul di 10 detik dan 5 detik terakhir.</li>
+          <li>Waktu habis? Kamu otomatis mengambil 1 kartu (kalau belum mengambil) dan giliran pindah.</li>
+        </List>
+      </Section>
+
+      <Section title="Main online">
+        <List>
+          <li>Buat room, kirim kode atau tautannya, tunggu semua menekan Siap, lalu host menekan Mulai.</li>
+          <li>Refresh atau koneksi putus: buka lagi tautan room di browser yang sama, kartumu masih ada.</li>
+          <li>Jelly Swap di main online hanya ada 2 di tumpukan.</li>
         </List>
       </Section>
 
@@ -104,7 +120,7 @@ export function HowToPlay() {
         <List>
           <li>Kartumu habis, kamu menang. Kalau kartu terakhirmu kartu aksi, kamu tetap langsung menang.</li>
           <li>Peringkat diurutkan dari kartu tersisa paling sedikit. Jumlah sama berarti peringkat sama.</li>
-          <li>Belum ada skor dan batas waktu giliran.</li>
+          <li>Belum ada sistem skor antar ronde.</li>
         </List>
       </Section>
 

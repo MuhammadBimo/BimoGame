@@ -16,7 +16,7 @@ function Jelly({ x, y, color }) {
 
 export function CardBack({ className = 'w-24', style, title = true }) {
   return (
-    <svg viewBox="0 0 120 176" className={`block drop-shadow-[0_6px_6px_rgb(44_18_52/0.3)] ${className}`} style={style} aria-hidden="true">
+    <svg viewBox="0 0 120 176" className={`block rounded-[13%] shadow-[0_5px_9px_rgb(44_18_52/0.3)] ${className}`} style={style} aria-hidden="true">
       <rect x="1" y="4" width="118" height="174" rx="16" fill="#b9966c" />
       <rect x="1" y="1" width="118" height="174" rx="16" fill="#fff6e8" stroke="#d8bd94" strokeWidth="2" />
       <rect x="8" y="8" width="104" height="160" rx="11" fill="#5b3a86" />

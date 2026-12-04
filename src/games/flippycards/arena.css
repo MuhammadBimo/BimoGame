@@ -44,8 +44,8 @@
   transform: perspective(700px) rotateX(22deg);
 }
 
-.playable svg {
-  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #ffe066);
+.playable {
+  box-shadow: 0 0 0 3px #fff, 0 0 16px 5px #ffe066;
 }
 
 .my-jelly {
@@ -111,4 +111,31 @@
   45% { opacity: 0.35; }
   65% { opacity: 0.9; }
   100% { opacity: 0; }
+}
+
+.turn-timer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  background: rgb(44 18 52 / 0.82);
+  padding: 3px 10px;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.turn-timer-track { width: 90px; height: 7px; overflow: hidden; border-radius: 999px; background: rgb(255 255 255 / 0.2); }
+.turn-timer-fill { display: block; height: 100%; background: #b6d88a; transform-origin: left; transition: transform 200ms linear; }
+.turn-timer.is-warn .turn-timer-fill { background: #ffd24d; }
+.turn-timer.is-urgent .turn-timer-fill { background: #ff5c7a; }
+.turn-timer.is-urgent { animation: timer-pulse 0.5s ease-in-out infinite; }
+.turn-timer-number { min-width: 1.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+@keyframes timer-pulse { 50% { transform: scale(1.12); } }
+
+/* kartu yang tidak bisa dimainkan digelapkan dengan lapisan, lebih ringan daripada filter */
+.dimmed::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 14%;
+  background: rgb(30 8 50 / 0.4);
 }

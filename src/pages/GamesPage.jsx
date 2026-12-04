@@ -33,7 +33,7 @@ export default function GamesPage() {
           <p className="max-w-md text-lg">{featured.tagline}</p>
           <p className="inline-flex items-center gap-2 font-extrabold"><Users className="size-5" aria-hidden="true" />{playerLabel(featured)}</p>
           <Link to="/cara-main" className="inline-flex min-h-11 items-center font-extrabold underline">Cara main</Link>
-          <p className="text-sm">Lawan 1 sampai 9 komputer. Main online dengan teman menyusul.</p>
+          <p className="text-sm">Main online bareng teman, atau lawan 1 sampai 9 komputer.</p>
           <div className="flex flex-wrap gap-4 pt-2">
             <Button as={Link} to="/create" icon={Plus}>Buat room</Button>
             <Button as={Link} to="/solo" variant="matcha" icon={Bot}>Lawan komputer</Button>

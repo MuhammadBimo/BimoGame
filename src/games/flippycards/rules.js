@@ -7,8 +7,10 @@ export const COLORS = {
 }
 export const KINDS = { skip: 'Skip', reverse: 'Reverse', draw2: 'Draw Two', shift: 'Color Shift', burst: 'Color Burst', swap: 'Jelly Swap' }
 export const HAND_SIZE = 7
+export const TURN_CHOICES = [15, 30, 45, 60]
 
-// ---- MODE TES AKTIF. Normal (seimbang): JELLY_SWAP_COPIES = 2, JELLY_SWAP_STARTER = false.
+// ---- MODE TES AKTIF (hanya lawan komputer). Normal: JELLY_SWAP_COPIES = 2, JELLY_SWAP_STARTER = false.
+// ---- Mode online selalu memakai angka normal (lihat migration).
 // ---- Jelly Swap: kartu langka. Untuk uji coba, naikkan jumlahnya atau
 // set JELLY_SWAP_STARTER = true supaya kamu selalu mendapat 1 di kartu awal.
 export const JELLY_SWAP_COPIES = 8

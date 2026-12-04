@@ -1,6 +1,6 @@
 // Muka kartu 3D mengikuti arah design sheet: tebal, glossy, timbul, pastel.
 // Ikon di sudut selalu sama dengan di tengah.
-import { useId } from 'react'
+import { memo, useId } from 'react'
 import { cardLabel, COLORS, parseCard } from './rules'
 import { SwapCardFace } from '@/characters/jellyswap/SwapCardFace'
 
@@ -84,9 +84,9 @@ function Extruded({ x, y, size, text, fill, edge }) {
   )
 }
 
-export function Card(props) {
+export const Card = memo(function Card(props) {
   return parseCard(props.code).kind === 'swap' ? <SwapCardFace {...props} /> : <PlainCard {...props} />
-}
+})
 
 function PlainCard({ code, width = 90, className = '' }) {
   const id = useId()
@@ -106,7 +106,7 @@ function PlainCard({ code, width = 90, className = '' }) {
   )
 
   return (
-    <svg viewBox="0 0 120 180" width={width} height={width * 1.5} className={`block overflow-visible drop-shadow-[0_6px_6px_rgb(30_8_50/0.38)] ${className}`} role="img" aria-label={cardLabel(code)}>
+    <svg viewBox="0 0 120 180" width={width} height={width * 1.5} className={`block overflow-visible rounded-[14%] shadow-[0_6px_10px_rgb(30_8_50/0.34)] ${className}`} role="img" aria-label={cardLabel(code)}>
       <defs>
         <linearGradient id={`${id}rim`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#ffffff" />

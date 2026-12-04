@@ -44,6 +44,14 @@ function shade(hex, amount) {
   return `rgb(${parts.join(',')})`
 }
 
+const SHAPES = [
+  'M32 7C17 7 6 26 6 41c0 12 11 17 26 17s26-5 26-17C58 26 47 7 32 7Z', // tetes
+  'M32 8C15 8 5 20 5 36c0 14 11 22 27 22s27-8 27-22C59 20 49 8 32 8Z', // bulat
+  'M21 9h22c10 0 14 7 15 18l1 18c0 10-9 13-27 13S5 55 5 45l1-18C7 16 11 9 21 9Z', // mochi kotak
+  'M32 7C21 7 17 17 15 29 13 40 4 43 6 50c2 6 12 8 26 8s24-2 26-8c2-7-7-10-9-21C47 17 43 7 32 7Z', // lonceng
+  'M29 8C18 8 12 15 11 24 5 28 3 37 7 44c3 11 12 14 26 14s26-5 26-17c0-8-3-11-7-15C50 15 41 8 29 8Z', // gumpal
+]
+
 function Face({ mood, seed }) {
   if (mood === 'shock') {
     return (
@@ -123,9 +131,9 @@ export function Avatar({ name, mood, variant, className = 'size-12' }) {
   const seed = avatarSeed(name)
   const base = COLORS[(variant ?? seed) % COLORS.length]
   const color = mood === 'angry' ? '#ff6b6b' : base
-  const body = 'M32 7C17 7 6 26 6 41c0 12 11 17 26 17s26-5 26-17C58 26 47 7 32 7Z'
+  const body = SHAPES[(variant ?? seed) % SHAPES.length]
   return (
-    <svg viewBox="-8 -17 80 80" className={`shrink-0 overflow-visible ${className}`} aria-hidden="true" data-mood={mood}>
+    <svg viewBox="-8 -17 80 80" className={`shrink-0 overflow-visible ${mood ? `mood mood-${mood}` : ''} ${className}`} aria-hidden="true" data-mood={mood}>
       <defs>
         <radialGradient id={`${id}b`} cx="0.34" cy="0.26" r="0.85">
           <stop offset="0" stopColor={shade(color, 0.7)} />
@@ -138,8 +146,8 @@ export function Avatar({ name, mood, variant, className = 'size-12' }) {
           <stop offset="1" stopColor="#14041f" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <ellipse className={mood === 'happy' ? 'shadow-hop' : undefined} cx="32" cy="58" rx="27" ry="5" fill={`url(#${id}s)`} />
-      <g className={mood ? `mood mood-${mood}` : undefined}>
+      <ellipse cx="32" cy="58" rx="27" ry="5" fill={`url(#${id}s)`} />
+      <g>
         <path d={body} fill={`url(#${id}b)`} stroke={shade(color, -0.6)} strokeWidth="2.4" />
         {/* pantulan cahaya dari bawah */}
         <path d="M13 49c6 7 32 9 40-1" fill="none" stroke={shade(color, 0.55)} strokeWidth="3" strokeLinecap="round" opacity="0.7" />

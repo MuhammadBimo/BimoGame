@@ -30,6 +30,7 @@ ikut terkirim ke browser. Setelah mengubah `.env`, restart `npm run dev`.
 1. Dashboard > project BimoGame > **SQL Editor** > **New query**.
 2. Salin seluruh isi `supabase/migrations/20261203000000_rooms_init.sql`, klik **Run**.
 3. New query lagi, salin `supabase/migrations/20261203010000_kartu_jeli.sql`, klik **Run**.
+   Lalu sekali lagi untuk `supabase/migrations/20261204000000_flippycards_online.sql` (main online).
    Urutannya wajib. Masing-masing harus berhasil ("Success. No rows returned").
 4. **Authentication > Sign In / Providers**: aktifkan **Allow anonymous sign-ins**.
 5. Restart `npm run dev`. Panel status di beranda harus "Terhubung".
@@ -44,9 +45,12 @@ Pakai jendela biasa + jendela incognito, dua browser, atau dua perangkat.
 
 ## FlippyCards
 
-Game kartu utama BimoGame (2-10 pemain). Lihat `docs/FLIPPYCARDS.md` dan `docs/AUDIT_FLIPPYCARDS.md`.
-Aturannya belum disepakati. `/solo` adalah mode lawan komputer (2-10 pemain); main online belum aktif.
-Folder `src/games/kartu-jeli/` dan `src/pages/SoloPage.jsx` adalah prototipe lama yang sudah tidak dipakai aplikasi.
+Game kartu 2-10 pemain: main online lewat room, atau lawan komputer di `/solo`. Aturan ada di `/cara-main`.
+Aturan online diperiksa fungsi database (migration 20261204000000); lawan komputer memakai
+`src/games/flippycards/engine.js`. Keduanya harus diubah bersamaan.
+
+Lawan komputer masih **mode tes Jelly Swap** (`src/games/flippycards/rules.js`); normalnya 2 kartu tanpa jaminan.
+Folder `src/games/kartu-jeli/` dan `src/pages/SoloPage.jsx` adalah sisa prototipe yang tidak dipakai.
 
 ## Deploy ke Vercel
 

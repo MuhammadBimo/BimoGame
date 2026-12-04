@@ -1,4 +1,5 @@
-// Mesin aturan mode lawan komputer (berjalan di browser). Mode online belum memakai aturan ini.
+// Mesin aturan mode lawan komputer (berjalan di browser).
+// Mode online memakai aturan yang sama di supabase/migrations: ubah keduanya bersamaan.
 import { comboFor, HAND_SIZE, isPlayable, JELLY_SWAP_COPIES, JELLY_SWAP_STARTER, parseCard } from './rules.js'
 
 const COLOR_KEYS = ['r', 'y', 'g', 'b']
@@ -179,6 +180,16 @@ const actions = {
     if (!s.drawnCard) throw new Error('Ambil kartu dulu.')
     s.drawnCard = null
     s.log = `${nameOf(s, id)} lewat.`
+    s.turn = nextPlayer(s, id)
+  },
+
+  // waktu habis: ambil 1 (bila belum mengambil), lalu giliran pindah
+  timeout(s, id) {
+    requireTurn(s, id)
+    if (!s.drawnCard) draw(s, id, 1)
+    s.drawnCard = null
+    s.turns += 1
+    s.log = `Waktu habis! Giliran ${nameOf(s, id)} lewat.`
     s.turn = nextPlayer(s, id)
   },
 
