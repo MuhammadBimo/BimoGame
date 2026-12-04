@@ -3,7 +3,7 @@
 Tempat nongkrong main game bareng teman: buat room, kirim kodenya, mulai.
 Game utama **FlippyCards** (kartu warna-warni 2-10 pemain, online atau lawan komputer), plus pratinjau **Chess** dan **Undercover**.
 
-**Main sekarang: https://bimogame-livid.vercel.app**
+**Main sekarang: https://muhammadbimogame.vercel.app**
 
 Stack: React 19 + Vite + Tailwind CSS v4 + Supabase + three.js. Deploy: Vercel.
 
