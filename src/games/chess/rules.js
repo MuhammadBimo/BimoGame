@@ -16,6 +16,13 @@ export function replay(sans) {
   return game
 }
 
+/** Main ulang langkah UCI (e2e4, e7e8q) dari server room online. */
+export function replayUci(list) {
+  const game = new Chess()
+  for (const m of list) game.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] })
+  return game
+}
+
 /** Langkah legal dari satu petak, sudah dikelompokkan per petak tujuan. */
 export function movesFrom(game, square) {
   const moves = game.moves({ square, verbose: true })
@@ -60,6 +67,7 @@ export const REASONS = {
   timeout: 'Waktu habis',
   resign: 'Menyerah',
   agreement: 'Sepakat remis',
+  abandon: 'Lawan keluar atau terputus',
 }
 
 /** Bidak yang sudah dimakan, per warna pemilik bidak, urut dari nilai terbesar. */

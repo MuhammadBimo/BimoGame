@@ -7,6 +7,7 @@ Acuan visual: paket referensi desain (render per state, sprite bidak, generator 
 ## Rute
 - `/chess` — persiapan: Lawan komputer / Buat room / Gabung room. Hanya pengaturan mode terpilih yang tampil.
 - `/chess/main` — layar permainan lawan komputer (layar penuh, tanpa kerangka situs, dimuat lazy).
+- `/chess/room/:code` — room online 2 pemain: formulir gabung (link undangan), lobby, dan permainan (dimuat lazy).
 
 ## Sudah berfungsi (lawan komputer)
 - Aturan lengkap lewat **chess.js 1.4** (BSD-2): langkah legal, skak, skakmat, pat, rokade, en passant,
@@ -40,8 +41,22 @@ Acuan visual: paket referensi desain (render per state, sprite bidak, generator 
 - Tinggi: bayangan PCF 2048, clearcoat. Performa: tanpa shadow map, material standar, pixel ratio ≤ 1,25.
 - chess.js punya chunk sendiri; beranda & FlippyCards tidak memuatnya.
 
+## Room online
+- Migration `supabase/migrations/20261207000000_chess_online.sql` (hanya menambah; FlippyCards tidak diubah).
+  Tabel `private.chess_games` tidak bisa dibaca/ditulis klien; semua lewat fungsi `chess_*` (SECURITY DEFINER).
+- **Server memeriksa setiap langkah** dengan aturan catur lengkap di PL/pgSQL (`private.cg_*`): langkah legal, skak, skakmat,
+  pat, rokade, en passant, promosi, bahan tidak cukup, pengulangan tiga kali, 50 langkah. Langkah disimpan sebagai UCI.
+- Diuji silang dengan chess.js di Postgres lokal (PGlite): 24.400 posisi acak + posisi jebakan (pin en passant, rokade
+  melewati petak diserang, promosi) = 0 beda; 25 permainan acak penuh lewat RPC = hasil akhir sama; 45 uji keamanan/alur.
+- Jam catur di server (`turn_started` + sisa ms, increment); klien menghitung mundur dengan koreksi selisih jam server.
+  Saat jam tampil 0 klien memanggil `chess_claim_timeout`; server yang memutuskan.
+- Fungsi: `chess_create`, `chess_join`, `chess_settings` (host: waktu & warna host w/b/acak), `chess_start` (main lagi:
+  warna ditukar), `chess_move`, `chess_resign`, `chess_offer_draw`, `chess_answer_draw`, `chess_claim_timeout`,
+  `chess_claim_abandon` (lawan terputus > 60 dtk), `chess_leave` (keluar saat main = kalah), `chess_get`.
+- Klien: `useOnlineChess` — Realtime pada `rooms.version` + polling cadangan; langkah sendiri tampil seketika lalu
+  dicocokkan dengan server. Komponen layar dipakai bersama dengan mode komputer (`GameUI.jsx`).
+- Belum: penonton, chat, daftar "room saya", rating.
+
 ## Belum (jujur)
-- **Room online (Buat/Gabung)**: belum terhubung. Langkah dan jam harus divalidasi di server supaya tidak bisa dicurangi;
-  butuh tabel/fungsi baru (migration aditif) — belum dibuat. Tombolnya nonaktif dengan penjelasan.
 - Kunjungan pertama ke papan 3D di laptop lambat: ±1,5 dtk inisialisasi (parse three.js + kompilasi shader dingin).
   Bisa dipindah ke OffscreenCanvas worker seperti arena FlippyCards bila perlu.

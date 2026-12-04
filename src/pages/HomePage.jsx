@@ -71,7 +71,7 @@ export default function HomePage() {
             </div>
             <ul className="hub-index" aria-label="Game di BimoGame">
               <li><b>FlippyCards</b><span className="is-live">Bisa dimainkan</span></li>
-              <li><b>Chess</b><span className="is-live">Lawan komputer</span></li>
+              <li><b>Chess</b><span className="is-live">Online & komputer</span></li>
               <li><b>Undercover</b><span>Pratinjau</span></li>
             </ul>
           </div>
@@ -107,9 +107,9 @@ export default function HomePage() {
               <PieceSprite color="w" type="k" className="chess-p p-wk" />
             </span>
             <span className="door-body">
-              <span className="door-tag">Lawan komputer</span>
+              <span className="door-tag">Online & komputer</span>
               <span className="door-name chess-name">Chess</span>
-              <span className="door-text">Catur 3D dengan jam catur dan empat tingkat komputer. Room online menyusul.</span>
+              <span className="door-text">Catur 3D dengan jam catur. Lawan teman lewat kode room, atau empat tingkat komputer.</span>
               <span className="door-cta">Main catur <ArrowRight className="size-4" aria-hidden="true" /></span>
             </span>
           </Link>

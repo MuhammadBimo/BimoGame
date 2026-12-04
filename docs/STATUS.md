@@ -99,4 +99,12 @@ Rencana dan tahapan: `RENCANA_REDESIGN.md` (Tahap A-F selesai dikerjakan).
 ## Chess lawan komputer (2026-12-04, belum di-commit)
 - Halaman persiapan baru (`/chess`) dan layar permainan 3D (`/chess/main`). Detail: `docs/CHESS.md`.
 - Dependensi baru: `chess.js` (aturan), `@fontsource/instrument-serif`, `@fontsource-variable/manrope`.
-- Room online Chess belum dibuat (perlu validasi server); tidak ada migration baru.
+- Room online Chess: lihat bagian di bawah.
+
+## Chess online (2026-12-04)
+- Migration `20261207000000_chess_online.sql` **sudah dijalankan** di project asli (2026-12-04).
+- Diuji di Supabase asli dengan 2 browser: buat room, gabung lewat link, Realtime tersambung, skakmat di kedua layar,
+  room terhapus setelah kedua pemain keluar. Langkah sampai di layar lawan ±1–1,5 dtk.
+- Diuji di Postgres lokal (PGlite, semua migration berurutan), backend tiruan + 2 browser: buat, gabung lewat link,
+  room penuh, langkah tersinkron, refresh, remis, skakmat, main lagi (warna ditukar), waktu habis, keluar. Detail: `docs/CHESS.md`.
+- Belum: uji di HP asli, jaringan lambat.
