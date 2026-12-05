@@ -66,8 +66,8 @@ export function Twist({ origin, onDone }) {
       <div className="twist-jump" style={{ '--from-x': `${origin.x}px`, '--from-y': `${origin.y}px` }}>
         <JellyVillain expression={face} mouthLevel={level} bouncing={laughing} followCursor={face !== 'laugh'} className="twist-jelly" />
       </div>
-      <p className="flippy-text">KETIPU!</p>
-      <p className="font-display text-xl">Kartu-kartumu kutukar, hehehe~</p>
+      {/* tanpa tulisan di layar: cukup jelly yang tertawa (teks hanya untuk pembaca layar) */}
+      <p className="sr-only">Ketipu! Jelly Swap tertawa.</p>
     </div>
   )
 }
