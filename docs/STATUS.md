@@ -3,6 +3,17 @@
 Diperbarui: 2026-12-03 (Stage 1 selesai; game kartu diganti menjadi FlippyCards).
 Hasil uji di bawah berasal dari prototipe lama; yang masih berlaku adalah fondasi room.
 
+## Revisi mobile, akun, dan karakter baru (2026-12-05)
+
+- **Mobile/iPhone:** audio dibangunkan lagi setelah layar dikunci & tetap bunyi saat mode senyap; papan Chess resolusi tinggi;
+  layar penuh pengganti di iPhone; peringkat akhir FlippyCards & kartu Jelly Swap di cara main tidak terpotong lagi.
+- **Chess:** suara bidak kayu, 3 tema papan baru (Marmer Malam, Sakura Senja, Samudra), panduan cara main.
+- **Nama tampilan:** GamabonteGame (kode tetap BimoGame).
+- **Akun:** masuk, daftar, lupa password, panel admin. Main online wajib akun (trigger server). Lihat `docs/AKUN.md`.
+- **FlippyCards:** karakter Tai, Bebek, Ayam, Jerapah (look 10–13).
+- Migration 20261208, 20261209, 20261210 **sudah dijalankan** dan diverifikasi di project asli (17/17 cek RPC).
+  Pengaturan Auth: signup menyala, Confirm email mati (sementara), Site URL & Redirect URL ke Vercel.
+
 ## Sudah diuji di project Supabase asli (2 pemain)
 
 - Akses tanpa login ditolak; login anonim aktif

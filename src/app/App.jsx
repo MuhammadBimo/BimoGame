@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
+import { AccountPage, LoginPage, ResetPasswordPage, SignupPage } from '@/pages/account/AccountPages'
 import ChessPage from '@/pages/ChessPage'
 import FlippyCardsPage from '@/pages/FlippyCardsPage'
 import HomePage from '@/pages/HomePage'
@@ -14,6 +15,7 @@ import UndercoverPage from '@/pages/UndercoverPage'
 const PlayPage = lazy(() => import('@/pages/PlayPage'))
 const ChessPlayPage = lazy(() => import('@/pages/ChessPlayPage'))
 const ChessRoomPage = lazy(() => import('@/pages/ChessRoomPage'))
+const AdminPage = lazy(() => import('@/pages/account/AdminPage'))
 
 // tautan lama tetap berfungsi
 function Moved({ to }) {
@@ -38,6 +40,11 @@ export default function App() {
           <Route path="/room/:code" element={<RoomPage />} />
           <Route path="/pratinjau/jelly-swap" element={<JellyPreviewPage />} />
           <Route path="/status" element={<StatusPage />} />
+          <Route path="/masuk" element={<LoginPage />} />
+          <Route path="/daftar" element={<SignupPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/akun" element={<AccountPage />} />
+          <Route path="/admin" element={<Suspense fallback={<p role="status" className="py-16 text-center font-extrabold">Memuat panel admin…</p>}><AdminPage /></Suspense>} />
           <Route path="/games" element={<Moved to="/" />} />
           <Route path="/create" element={<Moved to="/flippycards" />} />
           <Route path="/join" element={<Moved to="/flippycards?mode=join" />} />

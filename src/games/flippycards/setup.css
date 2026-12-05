@@ -36,7 +36,7 @@
 .fc-panel h2 { font-size: 1.15rem; }
 .fc-label { font-weight: 800; font-size: 0.9rem; }
 
-.fc-looks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.25rem; }
+.fc-looks { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.25rem; }
 .fc-look { border-radius: 1rem; padding: 0.15rem; transition: background-color 160ms ease, transform 200ms var(--ease-spring); }
 .fc-look.is-lit { background: var(--color-sakura-300); transform: translateY(-3px); }
 .fc-look:disabled { opacity: 1; cursor: default; }

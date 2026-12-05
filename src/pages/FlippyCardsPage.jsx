@@ -13,7 +13,9 @@ import { ArenaPicker } from '@/games/flippycards/ArenaPicker'
 import { HowToPlay } from '@/games/flippycards/HowToPlay'
 import { TURN_CHOICES } from '@/games/flippycards/rules'
 import { BOT_NAMES, loadSetup, rollBots, saveSetup, saveSolo } from '@/games/flippycards/setup'
+import { NeedAccount } from '@/components/NeedAccount'
 import { normalizeCode, rpc, saveNickname } from '@/lib/rooms'
+import { useAccount } from '@/lib/supabase/account'
 import { fairPick, spin } from '@/lib/roulette'
 import '@/games/flippycards/setup.css'
 
@@ -66,7 +68,8 @@ export default function FlippyCardsPage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const [setup, setSetup] = useState(loadSetup)
-  const [mode, setMode] = useState(params.get('mode') === 'join' ? 'join' : 'solo')
+  const [mode, setMode] = useState(() => (['join', 'create'].includes(params.get('mode')) ? params.get('mode') : 'solo'))
+  const account = useAccount()
   const [code, setCode] = useState(normalizeCode(params.get('code') ?? ''))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -251,9 +254,13 @@ export default function FlippyCardsPage() {
             </div>
 
             <div className="mt-auto flex flex-col items-stretch gap-2 pt-2">
-              <Button size="lg" variant="matcha" icon={action[1]} disabled={busy || (mode === 'join' && code.length < 6)} onClick={begin}>
-                {busy ? 'Menghubungkan…' : action[0]}
-              </Button>
+              {mode !== 'solo' && account.ready && !account.member ? (
+                <NeedAccount compact next={`/flippycards?mode=${mode}${mode === 'join' && code ? `&code=${code}` : ''}`} />
+              ) : (
+                <Button size="lg" variant="matcha" icon={action[1]} disabled={busy || (mode !== 'solo' && !account.ready) || (mode === 'join' && code.length < 6)} onClick={begin}>
+                  {busy ? 'Menghubungkan…' : action[0]}
+                </Button>
+              )}
               {error && <p role="alert" className="rounded-2xl bg-sakura-100 p-2 text-sm font-extrabold">{error}</p>}
             </div>
           </section>

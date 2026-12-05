@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Avatar } from '@/components/art/Avatar'
 import { Button } from '@/components/ui/Button'
+import { NeedAccount } from '@/components/NeedAccount'
 import { loadNickname, normalizeCode, rpc, saveNickname } from '@/lib/rooms'
+import { useAccount } from '@/lib/supabase/account'
 
 // mode 'create' atau 'join'. fixedCode: datang dari tautan room (kode tidak perlu diisi).
 export function NameForm({ mode, fixedCode, initialCode = '', onDone }) {
@@ -9,6 +11,8 @@ export function NameForm({ mode, fixedCode, initialCode = '', onDone }) {
   const [code, setCode] = useState(fixedCode ?? initialCode)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const account = useAccount()
+  if (account.ready && !account.member) return <div className="w-full max-w-sm"><NeedAccount /></div>
 
   const submit = async (event) => {
     event.preventDefault()

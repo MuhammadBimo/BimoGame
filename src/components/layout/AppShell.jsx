@@ -1,4 +1,4 @@
-import { Crown, Home, Layers, Search } from 'lucide-react'
+import { Crown, Home, Layers, Search, ShieldCheck, UserRound } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useReducedFx } from '@/arenas/quality'
@@ -6,6 +6,7 @@ import { BimoGameRadio } from '@/audio/BimoGameRadio'
 import { Avatar } from '@/components/art/Avatar'
 import { JellyPals } from '@/components/art/JellyPals'
 import { Logo } from '@/components/art/Logo'
+import { useAccount } from '@/lib/supabase/account'
 
 const links = [
   { to: '/', label: 'Beranda', icon: Home, end: true },
@@ -21,7 +22,20 @@ export function Wordmark({ plain = false }) {
   return (
     <Link to="/" className="inline-flex min-h-11 items-center gap-2 font-display text-xl">
       {plain ? <Logo /> : <Avatar name="BimoGame" variant={0} className="size-9" />}
-      BimoGame
+      GamabonteGame
+    </Link>
+  )
+}
+
+// Masuk / akun. Tamu melihat "Masuk"; yang sudah masuk melihat akunnya (perisai bila admin).
+function AccountLink() {
+  const { member, isAdmin, email } = useAccount()
+  const Icon = isAdmin ? ShieldCheck : UserRound
+  const label = member ? `Akun: ${email}` : 'Masuk'
+  return (
+    <Link to={member ? '/akun' : '/masuk'} aria-label={label} title={label} className={`press flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border-[3px] border-plum-800 px-3 text-sm font-extrabold ${isAdmin ? 'bg-peri-300' : member ? 'bg-matcha-300' : 'bg-cream-50'}`}>
+      <Icon className="size-5 shrink-0" aria-hidden="true" />
+      <span className="max-sm:hidden">{member ? (isAdmin ? 'Admin' : 'Akun') : 'Masuk'}</span>
     </Link>
   )
 }
@@ -41,7 +55,10 @@ export function AppShell() {
       <header className="shell-bar border-b-[3px] border-plum-800 bg-cream-50">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4">
           <Wordmark plain={Boolean(world)} />
-          <BimoGameRadio />
+          <div className="ml-auto flex items-center gap-2 md:order-last">
+            <BimoGameRadio />
+            <AccountLink />
+          </div>
           <nav aria-label="Utama" className="flex gap-0.5 max-md:hidden">
             {links.map(({ to, label, end }) => (
               <NavLink key={to} to={to} end={end} className={navClass}>{label}</NavLink>

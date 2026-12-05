@@ -1,12 +1,15 @@
 // Chess: halaman persiapan. Tiga mode; hanya pengaturan yang relevan dengan mode terpilih yang tampil.
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { BOARD_THEMES, saveBoardTheme, useBoardTheme } from '@/games/chess/boardThemes'
 import { BoardSwatch } from '@/games/chess/BoardSwatch'
+import { ChessNeedAccount } from '@/games/chess/ChessNeedAccount'
+import { HowToPlayChess } from '@/games/chess/HowToPlayChess'
 import { LEVELS } from '@/games/chess/levels'
 import { PieceSprite } from '@/games/chess/PieceSprite'
 import { TIME_CONTROLS, loadChessSetup, saveChessGame, saveChessSetup, timeById } from '@/games/chess/setup'
 import { normalizeCode, rpc, saveNickname } from '@/lib/rooms'
+import { useAccount } from '@/lib/supabase/account'
 import '@/games/chess/style'
 
 const MODES = [
@@ -92,8 +95,16 @@ function NameField({ value, onChange }) {
 
 export default function ChessPage() {
   const navigate = useNavigate()
-  const [setup, setSetup] = useState(loadChessSetup)
-  const [code, setCode] = useState('')
+  const [params] = useSearchParams()
+  // ?mode=create|join: kembali ke mode yang sama setelah masuk/daftar
+  const [setup, setSetup] = useState(() => {
+    const saved = loadChessSetup()
+    const wanted = params.get('mode')
+    return wanted === 'create' || wanted === 'join' ? { ...saved, mode: wanted } : saved
+  })
+  const [code, setCode] = useState(() => normalizeCode(params.get('code') ?? ''))
+  const account = useAccount()
+  const needAccount = account.ready && !account.member
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const set = (patch) => setSetup((s) => ({ ...s, ...patch }))
@@ -131,9 +142,10 @@ export default function ChessPage() {
       <div className="cs-wrap">
         <header className="cs-head">
           <div>
-            <p className="cs-eyebrow">BimoGame · Permainan papan</p>
+            <p className="cs-eyebrow">GamabonteGame · Permainan papan</p>
             <h1 className="cs-title cs-serif">Chess</h1>
             <p className="cs-lead">Siapkan pertandinganmu. Lawan komputer dengan tempomu sendiri, atau buka room dan undang teman dengan kode.</p>
+            <a href="#cs-howto" className="cs-howto-link" onClick={() => { document.getElementById('cs-howto')?.setAttribute('open', '') }}>Cara main Chess</a>
           </div>
           <div className="cs-hero" aria-hidden="true">
             <PieceSprite color="b" type="r" className="h1" />
@@ -199,10 +211,14 @@ export default function ChessPage() {
                 <p className="cs-sub">Tema papan</p>
                 <ThemePicker />
               </Step>
-              <div className="cs-go-row">
-                <NameField value={setup.nickname} onChange={(nickname) => set({ nickname })} />
-                <button type="button" className="cs-go" disabled={busy} onClick={() => online('create')}>{busy ? 'Membuat room…' : 'Buat room'}</button>
-              </div>
+              {needAccount ? (
+                <ChessNeedAccount next="/chess?mode=create" />
+              ) : (
+                <div className="cs-go-row">
+                  <NameField value={setup.nickname} onChange={(nickname) => set({ nickname })} />
+                  <button type="button" className="cs-go" disabled={busy || !account.ready} onClick={() => online('create')}>{busy ? 'Membuat room…' : 'Buat room'}</button>
+                </div>
+              )}
               {error && <p className="cs-error" role="alert">{error}</p>}
               <p className="cs-mut cs-note">Setelah room dibuat, kamu mendapat kode dan link undangan. Setiap langkah dan jam catur diperiksa di server.</p>
             </>
@@ -222,14 +238,23 @@ export default function ChessPage() {
                   inputMode="text"
                 />
               </Step>
-              <div className="cs-go-row">
-                <NameField value={setup.nickname} onChange={(nickname) => set({ nickname })} />
-                <button type="button" className="cs-go" disabled={busy || code.length !== 6} onClick={() => online('join')}>{busy ? 'Masuk…' : 'Gabung'}</button>
-              </div>
+              {needAccount ? (
+                <ChessNeedAccount next={`/chess?mode=join${code ? `&code=${code}` : ''}`} />
+              ) : (
+                <div className="cs-go-row">
+                  <NameField value={setup.nickname} onChange={(nickname) => set({ nickname })} />
+                  <button type="button" className="cs-go" disabled={busy || !account.ready || code.length !== 6} onClick={() => online('join')}>{busy ? 'Masuk…' : 'Gabung'}</button>
+                </div>
+              )}
               {error && <p className="cs-error" role="alert">{error}</p>}
             </>
           )}
         </div>
+
+        <details id="cs-howto" className="cs-howto">
+          <summary><span className="cs-serif">?</span> Cara main Chess</summary>
+          <HowToPlayChess />
+        </details>
       </div>
     </div>
   )

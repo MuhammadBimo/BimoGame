@@ -38,8 +38,29 @@ function setState(patch) {
   listeners.forEach((listener) => listener())
 }
 
+// iPhone: tanpa ini Web Audio ikut bisu saat tombol senyap aktif (Safari 16.4+).
+function preferPlayback() {
+  try {
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'
+  } catch {
+    /* browser lama: abaikan */
+  }
+}
+
+// Safari iPhone baru mengizinkan suara saat jari DIANGKAT (touchend/pointerup/click), bukan saat menyentuh,
+// dan menjeda audio setelah HP dikunci atau pindah aplikasi. Bangunkan lagi pada setiap ketukan.
+function wake() {
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {})
+}
+const WAKE_EVENTS = ['pointerup', 'touchend', 'click', 'keydown']
+if (typeof window !== 'undefined') {
+  WAKE_EVENTS.forEach((type) => window.addEventListener(type, wake, { capture: true, passive: true }))
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && wake())
+}
+
 function ensureContext() {
   if (!ctx) {
+    preferPlayback()
     ctx = new AudioContext()
     musicBus = ctx.createGain()
     sfxBus = ctx.createGain()
@@ -63,11 +84,19 @@ function ensureContext() {
     soften.connect(wet).connect(glue)
     applyVolumes()
   }
-  if (ctx.state === 'suspended') ctx.resume()
+  if (ctx.state !== 'running') ctx.resume().catch(() => {})
   return ctx
 }
 
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12)
+
+/** Ketukan bidak kayu. pitch: tinggi-rendah, power: keras-pelan. Sedikit acak supaya tidak terdengar sama persis. */
+function placePiece(at, pitch = 1, power = 1) {
+  const vary = pitch * (0.96 + Math.random() * 0.08)
+  noise(at, 0.016, 0.55 * power, 2600 * vary) // klik permukaan
+  tone(sfxBus, { freq: 150 * vary, to: 92 * vary, at, length: 0.1, gain: 0.42 * power }) // dentum
+  tone(sfxBus, { freq: 540 * vary, to: 430 * vary, at, length: 0.05, type: 'triangle', gain: 0.07 * power }) // badan kayu
+}
 
 function tone(bus, { freq, at, length, type = 'sine', gain = 0.2, to }) {
   const osc = ctx.createOscillator()
@@ -190,15 +219,12 @@ const SOUNDS = {
     noise(t + 0.3, 0.12, 0.25, 6000)
   },
   // catur: ketukan kayu yang tenang
-  chessMove: (t) => {
-    noise(t, 0.03, 0.32, 1500)
-    tone(sfxBus, { freq: 230, to: 150, at: t, length: 0.07, gain: 0.3 })
-  },
+  // bidak kayu diletakkan di papan: "tok" (klik kayu + dentum rendah + gema badan papan)
+  chessMove: (t) => placePiece(t, 1),
+  // memakan: bidak lawan tersenggol dulu, lalu bidak sendiri diletakkan lebih mantap
   chessCapture: (t) => {
-    noise(t, 0.04, 0.4, 1200)
-    tone(sfxBus, { freq: 260, to: 140, at: t, length: 0.08, gain: 0.32 })
-    noise(t + 0.06, 0.03, 0.22, 1900)
-    tone(sfxBus, { freq: 190, to: 120, at: t + 0.06, length: 0.06, gain: 0.2 })
+    placePiece(t, 1.25, 0.55)
+    placePiece(t + 0.075, 0.92, 1.15)
   },
   chessCheck: (t) => {
     tone(sfxBus, { freq: hz(76), at: t, length: 0.22, type: 'sine', gain: 0.16 })
@@ -374,7 +400,7 @@ function startLoop() {
 export const audioManager = {
   // Browser baru mengizinkan suara setelah ada klik/tombol; mulai pada kesempatan pertama.
   autoStart() {
-    const events = ['pointerdown', 'keydown']
+    const events = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']
     const begin = () => {
       events.forEach((type) => window.removeEventListener(type, begin, true))
       if (!state.musicOn || state.playing) return

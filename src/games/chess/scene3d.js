@@ -4,7 +4,7 @@
 //  - render hanya saat ada perubahan atau animasi berjalan (tidak ada loop terus-menerus)
 //  - highlight petak = mesh tipis di atas papan, tekstur papan tidak diunggah ulang
 //  - tekstur kayu dibuat dari tile kecil (bukan noise per piksel 2048²)
-//  - kualitas 'lite': tanpa shadow map, material standar, pixel ratio rendah
+//  - kualitas 'lite': tanpa shadow map, material standar
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -227,7 +227,8 @@ export function createChessScene(canvas, { quality = 'lite', orientation = 'w', 
   let theme = boardTheme(themeId)
   const full = quality === 'full'
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: full ? 'high-performance' : 'default' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, full ? 2 : 1.25))
+  // papan hanya digambar ulang saat ada gerakan, jadi resolusi tinggi murah; layar HP (2–3×) tetap tajam
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, full ? 2.5 : 2))
   renderer.toneMapping = THREE.NeutralToneMapping
   renderer.toneMappingExposure = 0.88
   renderer.outputColorSpace = THREE.SRGBColorSpace

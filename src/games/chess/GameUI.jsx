@@ -47,19 +47,34 @@ export function PlayerBar({ name, detail, initial, color, active, clock, timed, 
 }
 
 /** Layar penuh untuk elemen permainan (bila browser mendukung). */
+// iPhone (Safari) tidak punya Fullscreen API untuk halaman. Di sana "layar penuh" berarti papan menutupi
+// seluruh layar browser (tanpa header, tanpa gulir halaman); bilah Safari sendiri tidak bisa disembunyikan.
 function useFullscreen(ref) {
+  const native = typeof document !== 'undefined' && Boolean(document.fullscreenEnabled)
   const [on, setOn] = useState(false)
   useEffect(() => {
+    if (!native) return undefined
     const sync = () => setOn(document.fullscreenElement === ref.current)
     document.addEventListener('fullscreenchange', sync)
     return () => document.removeEventListener('fullscreenchange', sync)
-  }, [ref])
-  const supported = typeof document !== 'undefined' && document.fullscreenEnabled
+  }, [ref, native])
+  useEffect(() => {
+    if (native) return undefined
+    const root = ref.current
+    root?.classList.toggle('is-pseudo-full', on)
+    document.documentElement.classList.toggle('cg-lock-scroll', on)
+    if (on) window.scrollTo(0, 0)
+    return () => {
+      root?.classList.remove('is-pseudo-full')
+      document.documentElement.classList.remove('cg-lock-scroll')
+    }
+  }, [on, native, ref])
   const toggle = () => {
+    if (!native) return setOn((v) => !v)
     if (document.fullscreenElement) document.exitFullscreen?.()
     else ref.current?.requestFullscreen?.().catch(() => {})
   }
-  return { on, supported, toggle }
+  return { on, supported: true, toggle }
 }
 
 function SettingsMenu({ onClose, onFlip, theme, view }) {
@@ -186,7 +201,7 @@ export function MoveList({ sans }) {
   )
 }
 
-export function TopBar({ rootRef, theme, view, onBack, onFlip, subtitle = 'BimoGame' }) {
+export function TopBar({ rootRef, theme, view, onBack, onFlip, subtitle = 'GamabonteGame' }) {
   const full = useFullscreen(rootRef)
   const [menu, setMenu] = useState(false)
   const { manager, sfx } = useAudio()
