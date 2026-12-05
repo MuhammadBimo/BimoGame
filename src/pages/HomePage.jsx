@@ -1,6 +1,6 @@
 // Beranda: pintu masuk ke semua game BimoGame.
 import { ArrowRight, Users } from 'lucide-react'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Avatar } from '@/components/art/Avatar'
 import { PieceSprite } from '@/games/chess/PieceSprite'
@@ -10,19 +10,31 @@ import { FlipCard, Twist } from '@/hub/FlipCard'
 import '@fontsource/instrument-serif/latin-400.css'
 import './home.css'
 
-// benda melayang dari ketiga game: [jenis, isi, kiri%, atas%, lebar, miring, kedalaman]
+// benda melayang dari ketiga game: [jenis, isi, kiri%, atas%, lebar% (dari lebar area), miring, kedalaman]
+// Ditata melingkari jelly (tengah: kiri 30–70%, atas 22–72%) tanpa saling tumpuk di ukuran layar mana pun.
 const ORBIT = [
-  ['card', 'r:7:1', 4, 8, 92, -16, 30],
-  ['piece', 'wq', 70, 0, 96, 8, 22],
-  ['card', 'x:burst:1', 78, 52, 84, 14, 40],
-  ['piece', 'bk', 0, 54, 88, -6, 18],
-  ['spy', 'magnifier', 40, 74, 70, -12, 26],
+  ['card', 'r:7:1', 2, 3, 19, -14, 30],
+  ['piece', 'wq', 77, 0, 19, 8, 22],
+  ['card', 'x:burst:1', 78, 50, 18, 12, 40],
+  ['piece', 'bk', 4, 56, 17, -6, 18],
+  ['spy', 'magnifier', 42, 77, 15, -12, 26],
 ]
 
 const PLAYERS = [['Mochi', 1], ['Yuzu', 3], ['Sora', 5]]
 
 export default function HomePage() {
   const hero = useRef(null)
+  // lebar area hiasan, supaya kartu & bidak mengecil bersama layar (kartu butuh lebar dalam piksel)
+  const orbit = useRef(null)
+  const [orbitWidth, setOrbitWidth] = useState(400)
+  useEffect(() => {
+    const el = orbit.current
+    if (!el) return undefined
+    const watch = new ResizeObserver(([entry]) => setOrbitWidth(entry.contentRect.width))
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
+  const px = (percent) => Math.round((percent / 100) * orbitWidth)
   const [twist, setTwist] = useState(null)
   const [shift, setShift] = useState(0)
   const startTwist = useCallback((origin) => {
@@ -45,13 +57,13 @@ export default function HomePage() {
       <div aria-hidden="true" className="hub-stars" />
       <div className="hub-grid mx-auto max-w-7xl px-4">
         <section ref={hero} onPointerMove={follow} aria-labelledby="hub-title" className="hub-hero">
-          <div className="hub-orbit">
+          <div ref={orbit} className="hub-orbit">
             {ORBIT.map(([kind, what, left, top, width, tilt, depth], i) => (
               <div key={i} className="hub-float" style={{ left: `${left}%`, top: `${top}%`, '--depth': depth }}>
                 <div style={{ '--tilt': `${tilt}deg`, animationDelay: `${-i * 0.9}s` }}>
-                  {kind === 'card' && <FlipCard key={shift} code={cards[(cards.indexOf(what) + shift) % cards.length]} width={width} onTwist={startTwist} />}
-                  {kind === 'piece' && <PieceSprite color={what[0]} type={what[1]} className="hub-piece hub-sprite" style={{ width }} />}
-                  {kind === 'spy' && <Magnifier className="hub-piece" style={{ width }} />}
+                  {kind === 'card' && <FlipCard key={shift} code={cards[(cards.indexOf(what) + shift) % cards.length]} width={px(width)} onTwist={startTwist} />}
+                  {kind === 'piece' && <PieceSprite color={what[0]} type={what[1]} className="hub-piece hub-sprite" style={{ width: px(width) }} />}
+                  {kind === 'spy' && <Magnifier className="hub-piece" style={{ width: px(width) }} />}
                 </div>
               </div>
             ))}
