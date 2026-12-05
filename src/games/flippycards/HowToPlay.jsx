@@ -15,8 +15,9 @@ const List = ({ children }) => <ul className="list-disc space-y-1 pl-5">{childre
 function Special({ code, name, children }) {
   return (
     <li className="flex items-start gap-3">
-      <Card code={code} width={48} />
-      <p><strong>{name}.</strong> {children}</p>
+      {/* kartu tidak boleh menyusut walau teksnya panjang (Jelly Swap sempat gepeng) */}
+      <span className="shrink-0"><Card code={code} width={48} /></span>
+      <p className="min-w-0"><strong>{name}.</strong> {children}</p>
     </li>
   )
 }
@@ -73,6 +74,7 @@ export function HowToPlay() {
 
       <Section title="Main online">
         <List>
+          <li>Main online perlu akun: semua pemain harus masuk atau daftar dulu. Lawan komputer tetap bisa tanpa akun.</li>
           <li>Buat room, kirim kode atau tautannya, tunggu semua menekan Siap, lalu host menekan Mulai.</li>
           <li>Refresh atau koneksi putus: buka lagi tautan room di browser yang sama, kartumu masih ada.</li>
           <li>Jelly Swap di main online hanya ada 2 di tumpukan.</li>

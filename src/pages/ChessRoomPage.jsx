@@ -1,6 +1,8 @@
 // Chess online: lobby room dan permainannya dalam satu halaman. Semua keadaan berasal dari server.
 import { Check, Copy, Flag, Handshake, Link2, LogOut, WifiOff } from 'lucide-react'
 import { useCallback, useMemo, useRef, useState } from 'react'
+import { ChessNeedAccount } from '@/games/chess/ChessNeedAccount'
+import { useAccount } from '@/lib/supabase/account'
 import { useNavigate, useParams } from 'react-router'
 import { useGfxQuality } from '@/arenas/quality'
 import { useBoardTheme, useCameraView } from '@/games/chess/boardThemes'
@@ -41,6 +43,7 @@ function Panel({ children, wide = false }) {
 }
 
 function JoinForm({ code, full, status, onJoined }) {
+  const account = useAccount()
   const [name, setName] = useState(loadNickname)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -65,6 +68,15 @@ function JoinForm({ code, full, status, onJoined }) {
         <p className="cg-heading">Room {code}</p>
         <h1 className="cg-card-title cg-serif">{status === 'playing' ? 'Sedang bermain' : 'Room penuh'}</h1>
         <p className="cg-muted">{status === 'playing' ? 'Pertandingan di room ini sudah dimulai.' : 'Room ini sudah berisi dua pemain.'} Buat room sendiri dan undang temanmu.</p>
+      </>
+    )
+  }
+  if (account.ready && !account.member) {
+    return (
+      <>
+        <p className="cg-heading">Undangan main catur</p>
+        <h1 className="cg-card-title cg-serif">Room {code}</h1>
+        <ChessNeedAccount variant="room" next={`/chess/room/${code}`} />
       </>
     )
   }
@@ -98,7 +110,7 @@ function Seat({ player, color, you, host }) {
       </span>
       <span>
         <strong>{player.nickname}{player.id === you ? ' (kamu)' : ''}</strong>
-        <span className="cg-muted">{host ? 'Host' : 'Tamu'} · {color === 'r' ? 'Warna diundi' : COLOR_NAMES[color]}{player.online ? '' : ' · terputus'}</span>
+        <span className="cg-muted">{host ? 'Host' : 'Lawan'} · {color === 'r' ? 'Warna diundi' : COLOR_NAMES[color]}{player.online ? '' : ' · terputus'}</span>
       </span>
     </div>
   )

@@ -63,13 +63,15 @@
 .hub-title {
   margin-bottom: 1rem;
   font-family: var(--font-display);
-  font-size: clamp(3.4rem, 8.5vw, 6.2rem);
+  /* nama tampilan panjang (13 huruf): skala ikut lebar layar supaya tidak terpotong */
+  font-size: min(11vw, 5.2rem);
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.05em;
   color: var(--color-plum-900);
   text-wrap: nowrap;
 }
+@media (min-width: 768px) { .hub-title { font-size: min(5.6vw, 5.2rem); } }
 .hub-title-accent {
   background: linear-gradient(100deg, #ee6f98 10%, #b05ad6 60%, #6f78f0);
   -webkit-background-clip: text;

@@ -21,6 +21,92 @@ const ACCESSORIES = [
 ]
 const INK = '#2c1234'
 
+// Karakter khusus (look 10+): bentuk badan, warna, dan hiasan sendiri.
+//   back  = digambar di belakang badan (telinga, tanduk, sayap)
+//   skin  = motif di atas badan, dipotong mengikuti badan (bintik jerapah, lipatan)
+//   front = di atas wajah (paruh, jengger)
+const SPECIES = {
+  // jelly tai: tiga susun, ujung melintir, ditemani lalat kecil
+  10: {
+    color: '#a86a3d',
+    body: 'M33 3c3 4 2 8-2 10 9 0 15 5 15 12 9 2 14 8 14 16 5 3 6 8 4 12-3 5-14 7-32 7S3 58 0 53c-2-4 0-9 4-12 0-8 5-14 14-16 0-7 6-11 13-12-2-3-1-7 2-10Z',
+    skin: (dark) => (
+      <g fill="none" stroke={dark} strokeWidth="2.4" strokeLinecap="round" opacity="0.55">
+        <path d="M19 25q13 7 26 0" />
+        <path d="M5 41q4 4 10 5M59 41q-4 4-10 5" />
+      </g>
+    ),
+    front: (
+      <g className="bubble">
+        <path d="M48 2q3-3 0-6t0-6M54 6q3-3 0-6t0-6" fill="none" stroke="#9ed66b" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+        <ellipse cx="58" cy="-6" rx="3" ry="2" fill="#d8f1ff" stroke={INK} strokeWidth="1.2" transform="rotate(-25 58 -6)" />
+        <ellipse cx="62" cy="-5" rx="3" ry="2" fill="#d8f1ff" stroke={INK} strokeWidth="1.2" transform="rotate(25 62 -5)" />
+        <circle cx="60" cy="-2.5" r="2.4" fill={INK} />
+      </g>
+    ),
+  },
+  // jelly bebek: kuning, jambul, sayap kecil, paruh pipih
+  11: {
+    color: '#ffdf4f',
+    body: 'M32 8C15 8 5 20 5 36c0 14 11 22 27 22s27-8 27-22C59 20 49 8 32 8Z',
+    back: (
+      <g fill="#ffcf2e" stroke="#46234f" strokeWidth="2.4" strokeLinejoin="round">
+        <path d="M7 38c-8 1-11 8-7 13 4 1 8-2 9-6Z" />
+        <path d="M57 38c8 1 11 8 7 13-4 1-8-2-9-6Z" />
+      </g>
+    ),
+    front: (
+      <g stroke="#46234f" strokeWidth="2.2" strokeLinejoin="round">
+        <path d="M31 9c-3-6 0-11 5-11-1 3 0 5 2 7-3 0-5 2-7 4Z" fill="#ffcf2e" />
+        <path d="M22 45c0-4 5-5 10-5s10 1 10 5-5 6-10 6-10-2-10-6Z" fill="#ff9b37" />
+        <path d="M24 46q8 3 16 0" fill="none" />
+      </g>
+    ),
+  },
+  // jelly ayam: putih, jengger dan pial merah, paruh segitiga
+  12: {
+    color: '#fbf5ea',
+    body: 'M32 7C17 7 6 26 6 41c0 12 11 17 26 17s26-5 26-17C58 26 47 7 32 7Z',
+    back: (
+      <g fill="#f1e6d2" stroke="#46234f" strokeWidth="2.4" strokeLinejoin="round">
+        <path d="M8 40c-7-1-11 4-8 10 4 2 8 0 9-4Z" />
+        <path d="M56 40c7-1 11 4 8 10-4 2-8 0-9-4Z" />
+      </g>
+    ),
+    front: (
+      <g stroke="#46234f" strokeWidth="2.2" strokeLinejoin="round">
+        <path d="M23 11c-4-6 0-11 5-7 1-7 9-7 9 0 4-5 10-1 6 7Z" fill="#ee4057" />
+        <path d="M27 42h10l-5 7Z" fill="#ffb238" />
+        <path d="M32 49c-3 2-4 7 0 8 4-1 3-6 0-8Z" fill="#ee4057" />
+      </g>
+    ),
+  },
+  // jelly jerapah: kuning keemasan berbintik, dua tanduk kecil, telinga
+  13: {
+    color: '#f6c552',
+    body: 'M32 7C17 7 6 26 6 41c0 12 11 17 26 17s26-5 26-17C58 26 47 7 32 7Z',
+    back: (
+      <g stroke="#46234f" strokeWidth="2.4" strokeLinejoin="round">
+        <path d="M24 12 22-1M40 12l2-13" fill="none" strokeLinecap="round" />
+        <circle cx="22" cy="-3" r="4" fill="#9b5a2a" />
+        <circle cx="42" cy="-3" r="4" fill="#9b5a2a" />
+        <path d="M14 20C4 16-1 20 2 25c4 2 9 0 12-3Z" fill="#f6c552" />
+        <path d="M50 20c10-4 15 0 12 5-4 2-9 0-12-3Z" fill="#f6c552" />
+      </g>
+    ),
+    skin: () => (
+      <g fill="#b8732f" opacity="0.85">
+        <path d="M27 13c4-2 9 0 9 4s-5 6-9 4-3-6 0-8Z" />
+        <path d="M10 28c4-1 7 2 6 6s-6 4-8 1 0-6 2-7Z" />
+        <path d="M48 25c4-1 8 2 7 6s-6 4-8 1-2-6 1-7Z" />
+        <path d="M6 50c3-1 6 1 5 4s-5 3-6 1Z" />
+        <path d="M52 51c3-2 7 0 6 3s-5 4-7 2Z" />
+        <path d="M37 54c3-1 6 0 5 3s-5 2-6 0Z" />
+      </g>
+    ),
+  },
+}
+
 const avatarSeed = (name) => [...(name || '?')].reduce((sum, ch) => (sum * 31 + ch.codePointAt(0)) % 100003, 7)
 
 const line = { stroke: INK, strokeWidth: 3, fill: 'none', strokeLinecap: 'round' }
@@ -130,9 +216,10 @@ function Face({ mood, seed }) {
 export const Avatar = memo(function Avatar({ name, mood, variant, className = 'size-12' }) {
   const id = useId()
   const seed = avatarSeed(name)
-  const base = COLORS[(variant ?? seed) % COLORS.length]
+  const species = SPECIES[variant]
+  const base = species?.color ?? COLORS[(variant ?? seed) % COLORS.length]
   const color = mood === 'angry' ? '#ff6b6b' : base
-  const body = SHAPES[(variant ?? seed) % SHAPES.length]
+  const body = species?.body ?? SHAPES[(variant ?? seed) % SHAPES.length]
   return (
     <svg viewBox="-8 -17 80 80" className={`shrink-0 overflow-visible ${mood ? `mood mood-${mood}` : ''} ${className}`} aria-hidden="true" data-mood={mood}>
       <defs>
@@ -142,6 +229,7 @@ export const Avatar = memo(function Avatar({ name, mood, variant, className = 's
           <stop offset="0.72" stopColor={color} />
           <stop offset="1" stopColor={shade(color, -0.42)} />
         </radialGradient>
+        {species?.skin && <clipPath id={`${id}c`}><path d={body} /></clipPath>}
         <radialGradient id={`${id}s`}>
           <stop offset="0" stopColor="#14041f" stopOpacity="0.45" />
           <stop offset="1" stopColor="#14041f" stopOpacity="0" />
@@ -149,7 +237,9 @@ export const Avatar = memo(function Avatar({ name, mood, variant, className = 's
       </defs>
       <ellipse cx="32" cy="58" rx="27" ry="5" fill={`url(#${id}s)`} />
       <g>
+        {species?.back}
         <path d={body} fill={`url(#${id}b)`} stroke={shade(color, -0.6)} strokeWidth="2.4" />
+        {species?.skin && <g clipPath={`url(#${id}c)`}>{species.skin(shade(color, -0.45))}</g>}
         {/* pantulan cahaya dari bawah */}
         <path d="M13 49c6 7 32 9 40-1" fill="none" stroke={shade(color, 0.55)} strokeWidth="3" strokeLinecap="round" opacity="0.7" />
         {/* kilap jelly */}
@@ -158,7 +248,7 @@ export const Avatar = memo(function Avatar({ name, mood, variant, className = 's
         <ellipse cx="16" cy="45" rx="5" ry="3" fill="#ff5c8d" opacity="0.32" />
         <ellipse cx="48" cy="45" rx="5" ry="3" fill="#ff5c8d" opacity="0.32" />
         <Face mood={mood} seed={seed} />
-        {variant != null && ACCESSORIES[variant % ACCESSORIES.length]}
+        {species ? species.front : variant != null && ACCESSORIES[variant % ACCESSORIES.length]}
       </g>
     </svg>
   )

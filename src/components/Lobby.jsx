@@ -95,7 +95,7 @@ export function Lobby({ snapshot, game, run, busy, onLeave }) {
 
         <fieldset className="rounded-3xl border-2 border-dashed border-plum-500 p-3">
           <legend className="px-2 font-extrabold">Karakter jelly-mu: {LOOKS[me.look]?.name} ({LOOKS[me.look]?.trait})</legend>
-          <div className="grid grid-cols-5 gap-1 sm:grid-cols-10">
+          <div className="grid grid-cols-7 gap-1">
             {LOOKS.map((look, i) => (
               <button key={look.name} type="button" disabled={busy || taken.has(i)} aria-pressed={me.look === i} aria-label={`Karakter ${look.name}`} onClick={() => run('set_look', { p_look: i })} className={`press rounded-2xl p-0.5 disabled:cursor-not-allowed disabled:opacity-25 ${me.look === i ? 'bg-sakura-300' : ''}`}>
                 <Avatar name={look.name} variant={i} className="mx-auto size-12" />

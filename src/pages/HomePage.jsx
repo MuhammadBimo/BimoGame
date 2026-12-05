@@ -62,14 +62,14 @@ export default function HomePage() {
           <div className="hub-copy">
             <p className="hub-eyebrow"><span className="hub-dot" aria-hidden="true" />Ruang main bareng teman</p>
             <h1 id="hub-title" className="hub-title">
-              Bimo<span className="hub-title-accent">Game</span>
+              Gamabonte<span className="hub-title-accent">Game</span>
             </h1>
             <p className="hub-lead">Kartu, catur, dan tebak penyusup dalam satu tempat. Pilih mejamu, kirim kodenya, mulai.</p>
             <div className="hub-actions">
               <Link to="/flippycards" className="hub-cta">Main FlippyCards <ArrowRight className="size-4" aria-hidden="true" /></Link>
               <a href="#pilih-game" className="hub-link">Lihat semua game</a>
             </div>
-            <ul className="hub-index" aria-label="Game di BimoGame">
+            <ul className="hub-index" aria-label="Game di GamabonteGame">
               <li><b>FlippyCards</b><span className="is-live">Bisa dimainkan</span></li>
               <li><b>Chess</b><span className="is-live">Online & komputer</span></li>
               <li><b>Undercover</b><span>Pratinjau</span></li>
