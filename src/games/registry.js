@@ -1,9 +1,10 @@
 import { chess } from './chess'
 import { flippyCards } from './flippycards'
 import { undercover } from './undercover'
+import { voidbound } from './voidbound'
 
 // Satu-satunya daftar game.
-export const games = [flippyCards, chess, undercover]
+export const games = [flippyCards, chess, undercover, voidbound]
 
 // id lama dari sebelum migration online
 const ALIASES = { 'kartu-jeli': 'flippycards' }
