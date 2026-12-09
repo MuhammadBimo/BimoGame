@@ -63,15 +63,13 @@
 .hub-title {
   margin-bottom: 1rem;
   font-family: var(--font-display);
-  /* nama tampilan panjang (13 huruf): skala ikut lebar layar supaya tidak terpotong */
-  font-size: min(11vw, 5.2rem);
+  font-size: clamp(3.4rem, 8.5vw, 6.2rem);
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.05em;
   color: var(--color-plum-900);
   text-wrap: nowrap;
 }
-@media (min-width: 768px) { .hub-title { font-size: min(5.6vw, 5.2rem); } }
 .hub-title-accent {
   background: linear-gradient(100deg, #ee6f98 10%, #b05ad6 60%, #6f78f0);
   -webkit-background-clip: text;
@@ -259,3 +257,87 @@
   text-shadow: 0 0.05em 0 #c93d7a, 0 0.1em 0 #46234f, 0 0 0.4em rgb(255 92 240 / 0.5);
 }
 
+
+/* VOIDBOUND: kuil gelap, lubang hitam ungu, mata monster di kegelapan. Pintu lebar di baris sendiri. */
+@media (min-width: 640px) { .door-void { grid-column: 1 / -1; } }
+.door-void {
+  --art: 13rem;
+  border: 3px solid #2a1848;
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 28%, rgb(155 107 255 / 0.35), transparent 70%),
+    radial-gradient(circle at 15% 90%, rgb(232 121 249 / 0.18), transparent 40%),
+    linear-gradient(180deg, #160c2b, #07040d);
+  color: #ece4ff;
+  box-shadow: 0 8px 0 #05030a;
+}
+.door-void .door-tag { background: #9b6bff; color: #12081f; }
+.void-name {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: clamp(2.6rem, 5vw, 3.6rem);
+  letter-spacing: 0.12em;
+  background: linear-gradient(180deg, #fff, #c9a6ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgb(155 107 255 / 0.6));
+}
+.door-void .door-text { color: #cdbff0; }
+.door-void .door-meta { color: #a99cc9; }
+.door-void .door-cta { background: #9b6bff; color: #12081f; box-shadow: 0 4px 0 #4c1d95, 0 0 24px rgb(155 107 255 / 0.45); }
+.void-art { position: absolute; inset: 0 0 auto; height: 13.5rem; pointer-events: none; }
+.void-rune, .void-disc, .void-hole { position: absolute; left: 50%; top: 50%; border-radius: 50%; translate: -50% -50%; }
+.void-rune {
+  top: 68%;
+  width: 15rem;
+  height: 6.5rem;
+  border: 2px solid rgb(155 107 255 / 0.45);
+  box-shadow: 0 0 18px rgb(155 107 255 / 0.35), inset 0 0 18px rgb(155 107 255 / 0.25);
+}
+.void-disc {
+  width: 10rem;
+  aspect-ratio: 1;
+  background: conic-gradient(from 0deg, #f0abfc, #7c3aed, #1e0b3a, #c084fc, #f0abfc);
+  -webkit-mask: radial-gradient(circle, transparent 38%, #000 40%, #000 52%, transparent 70%);
+  mask: radial-gradient(circle, transparent 38%, #000 40%, #000 52%, transparent 70%);
+  transform: scaleY(0.42);
+  filter: drop-shadow(0 0 16px #a855f7);
+}
+.void-disc { animation: void-spin 6s linear infinite; }
+.void-hole { width: 3.6rem; aspect-ratio: 1; background: #000; box-shadow: 0 0 0 3px rgb(240 171 252 / 0.7), 0 0 30px 8px rgb(168 85 247 / 0.8); transition: box-shadow 300ms ease; }
+.void-eye {
+  position: absolute;
+  width: calc(2.4rem * var(--s));
+  height: calc(1.5rem * var(--s));
+  border-radius: 50%;
+  background: radial-gradient(circle, #12081f 22%, #f0abfc 24%, #a855f7 45%, #2a1848 62%, transparent 66%);
+  filter: drop-shadow(0 0 6px rgb(232 121 249 / 0.7));
+  animation: void-blink 4.2s ease-in-out infinite;
+}
+.void-spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #e9d5ff;
+  box-shadow: 0 0 8px #c084fc;
+  animation: void-pull 2.8s ease-in infinite;
+}
+@keyframes void-spin { from { transform: scaleY(0.42) rotate(0deg); } to { transform: scaleY(0.42) rotate(360deg); } }
+@keyframes void-blink { 0%, 44%, 52%, 100% { scale: 1 1; } 48% { scale: 1 0.1; } }
+@keyframes void-pull { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; left: 50%; top: 50%; } }
+@media (hover: hover) and (pointer: fine) {
+  .door-void:hover .void-disc { animation-duration: 2.4s; }
+  .door-void:hover .void-hole { box-shadow: 0 0 0 3px rgb(240 171 252 / 0.9), 0 0 44px 14px rgb(168 85 247 / 0.9); }
+}
+/* layar lebar: teks di kiri, ilustrasi di kanan */
+@media (min-width: 900px) {
+  .door-void { --art: 1.4rem; min-height: 17rem; justify-content: center; }
+  .door-void .door-text { max-width: 30rem; }
+  .void-art { inset: 0 0 0 auto; width: 50%; height: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .void-disc, .void-eye, .void-spark { animation: none; }
+}
+html[data-fx='reduced'] .void-disc,
+html[data-fx='reduced'] .void-eye,
+html[data-fx='reduced'] .void-spark { animation: none; }

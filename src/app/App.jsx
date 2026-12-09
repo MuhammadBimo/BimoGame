@@ -16,6 +16,7 @@ const PlayPage = lazy(() => import('@/pages/PlayPage'))
 const ChessPlayPage = lazy(() => import('@/pages/ChessPlayPage'))
 const ChessRoomPage = lazy(() => import('@/pages/ChessRoomPage'))
 const AdminPage = lazy(() => import('@/pages/account/AdminPage'))
+const VoidboundPage = lazy(() => import('@/pages/VoidboundPage'))
 
 // tautan lama tetap berfungsi
 function Moved({ to }) {
@@ -30,6 +31,8 @@ export default function App() {
         {/* layar permainan Chess penuh, tanpa kerangka situs */}
         <Route path="/chess/main" element={<Suspense fallback={<p role="status" className="chess-loading">Menyiapkan papan…</p>}><ChessPlayPage /></Suspense>} />
         <Route path="/chess/room/:code" element={<Suspense fallback={<p role="status" className="chess-loading">Membuka room…</p>}><ChessRoomPage /></Suspense>} />
+        {/* VOIDBOUND: layar penuh sendiri (masih dikembangkan, belum ditautkan dari beranda) */}
+        <Route path="/voidbound" element={<Suspense fallback={<p role="status" style={{ position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', margin: 0, background: '#07040d', color: '#a99cc9' }}>Opening the void…</p>}><VoidboundPage /></Suspense>} />
         <Route element={<AppShell />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/flippycards" element={<FlippyCardsPage />} />

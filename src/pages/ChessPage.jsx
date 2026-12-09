@@ -142,7 +142,7 @@ export default function ChessPage() {
       <div className="cs-wrap">
         <header className="cs-head">
           <div>
-            <p className="cs-eyebrow">GamabonteGame · Permainan papan</p>
+            <p className="cs-eyebrow">BimoGame · Permainan papan</p>
             <h1 className="cs-title cs-serif">Chess</h1>
             <p className="cs-lead">Siapkan pertandinganmu. Lawan komputer dengan tempomu sendiri, atau buka room dan undang teman dengan kode.</p>
             <a href="#cs-howto" className="cs-howto-link" onClick={() => { document.getElementById('cs-howto')?.setAttribute('open', '') }}>Cara main Chess</a>

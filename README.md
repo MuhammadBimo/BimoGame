@@ -1,15 +1,13 @@
-# GamabonteGame
+# BimoGame
 
 Tempat nongkrong main game bareng teman: buat room, kirim kodenya, mulai.
 Game utama **FlippyCards** (kartu warna-warni 2-10 pemain, online atau lawan komputer), **Chess** 3D (online 2 pemain atau lawan komputer), dan pratinjau **Undercover**.
-
-> Nama tampilan sementara **GamabonteGame**. Nama kode, repo, dan kunci penyimpanan tetap `BimoGame`.
 
 **Main sekarang: https://muhammadbimogame.vercel.app**
 
 Stack: React 19 + Vite + Tailwind CSS v4 + Supabase + three.js. Deploy: Vercel.
 
-![Beranda GamabonteGame](docs/screenshots/beranda.png)
+![Beranda BimoGame](docs/screenshots/beranda.png)
 
 ## Tampilan
 

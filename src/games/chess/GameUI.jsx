@@ -201,7 +201,7 @@ export function MoveList({ sans }) {
   )
 }
 
-export function TopBar({ rootRef, theme, view, onBack, onFlip, subtitle = 'GamabonteGame' }) {
+export function TopBar({ rootRef, theme, view, onBack, onFlip, subtitle = 'BimoGame' }) {
   const full = useFullscreen(rootRef)
   const [menu, setMenu] = useState(false)
   const { manager, sfx } = useAudio()

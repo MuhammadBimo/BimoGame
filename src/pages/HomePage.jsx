@@ -22,6 +22,10 @@ const ORBIT = [
 
 const PLAYERS = [['Mochi', 1], ['Yuzu', 3], ['Sora', 5]]
 
+// hiasan pintu VOIDBOUND: mata monster [kiri%, atas%, skala] & percikan yang tersedot ke lubang hitam
+const VOID_EYES = [[12, 30, 1], [80, 22, 0.8], [70, 62, 1.1], [24, 70, 0.75]]
+const VOID_SPARKS = [[30, 18], [66, 12], [86, 46], [14, 52], [44, 78], [60, 84]]
+
 export default function HomePage() {
   const hero = useRef(null)
   // lebar area hiasan, supaya kartu & bidak mengecil bersama layar (kartu butuh lebar dalam piksel)
@@ -74,17 +78,18 @@ export default function HomePage() {
           <div className="hub-copy">
             <p className="hub-eyebrow"><span className="hub-dot" aria-hidden="true" />Ruang main bareng teman</p>
             <h1 id="hub-title" className="hub-title">
-              Gamabonte<span className="hub-title-accent">Game</span>
+              Bimo<span className="hub-title-accent">Game</span>
             </h1>
-            <p className="hub-lead">Kartu, catur, dan tebak penyusup dalam satu tempat. Pilih mejamu, kirim kodenya, mulai.</p>
+            <p className="hub-lead">Kartu, catur, tebak penyusup, dan survival melawan monster dalam satu tempat. Pilih mejamu, kirim kodenya, mulai.</p>
             <div className="hub-actions">
               <Link to="/flippycards" className="hub-cta">Main FlippyCards <ArrowRight className="size-4" aria-hidden="true" /></Link>
               <a href="#pilih-game" className="hub-link">Lihat semua game</a>
             </div>
-            <ul className="hub-index" aria-label="Game di GamabonteGame">
+            <ul className="hub-index" aria-label="Game di BimoGame">
               <li><b>FlippyCards</b><span className="is-live">Bisa dimainkan</span></li>
               <li><b>Chess</b><span className="is-live">Online & komputer</span></li>
               <li><b>Undercover</b><span>Pratinjau</span></li>
+              <li><b>VOIDBOUND</b><span className="is-live">Akses awal</span></li>
             </ul>
           </div>
         </section>
@@ -136,6 +141,27 @@ export default function HomePage() {
               <span className="door-cta">Buka berkas <ArrowRight className="size-4" aria-hidden="true" /></span>
             </span>
             <span className="door-stamp" aria-hidden="true">RAHASIA</span>
+          </Link>
+
+          <Link to="/voidbound" className="door door-void">
+            <span className="void-art" aria-hidden="true">
+              <span className="void-rune" />
+              <span className="void-disc" />
+              <span className="void-hole" />
+              {VOID_EYES.map(([left, top, size], i) => (
+                <span key={i} className="void-eye" style={{ left: `${left}%`, top: `${top}%`, '--s': size, animationDelay: `${-i * 0.7}s` }} />
+              ))}
+              {VOID_SPARKS.map(([left, top], i) => (
+                <span key={i} className="void-spark" style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${-i * 0.45}s` }} />
+              ))}
+            </span>
+            <span className="door-body">
+              <span className="door-tag">Akses awal · main sendiri</span>
+              <span className="door-name void-name">VOIDBOUND</span>
+              <span className="door-text">Bertahan dari gelombang monster di Abyssal Shrine. Kumpulkan EXP, pilih upgrade, panggil Black Hole, kalahkan Abyssal Warden.</span>
+              <span className="door-meta"><Users className="size-4" aria-hidden="true" />1 pemain · keyboard atau layar sentuh</span>
+              <span className="door-cta">Masuki void <ArrowRight className="size-4" aria-hidden="true" /></span>
+            </span>
           </Link>
         </section>
       </div>

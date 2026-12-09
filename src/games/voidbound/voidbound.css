@@ -1,0 +1,438 @@
+/* VOIDBOUND: semua gaya terkunci di bawah .vb-world (dan html.vb-lock), tidak memengaruhi game lain.
+   Hanya animasi transform/opacity agar ringan di GPU terintegrasi. */
+
+html.vb-lock,
+html.vb-lock body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #07040d;
+}
+
+.vb-world {
+  --vb-ink: #ece6ff;
+  --vb-dim: #a99cc9;
+  --vb-violet: #9b6bff;
+  --vb-violet-hot: #c9a6ff;
+  --vb-line: rgb(201 166 255 / 0.22);
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  /* clip, bukan hidden: wadah hidden masih bisa tergulir saat tombol mendapat fokus,
+     sehingga seluruh menu bergeser keluar layar */
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 38%, rgb(88 44 160 / 0.45), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 110%, rgb(120 40 140 / 0.35), transparent 70%),
+    #07040d;
+  color: var(--vb-ink);
+  font-family: var(--font-heading);
+  /* ruang aman poni/home bar iPhone */
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- latar: kabut yang bergeser pelan */
+.vb-backdrop { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+.vb-fog {
+  position: absolute;
+  width: 120vmax;
+  height: 60vmax;
+  left: 50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(155 107 255 / 0.16), transparent);
+  will-change: transform;
+}
+.vb-fog-a { top: 10%; animation: vb-drift 26s ease-in-out infinite alternate; }
+.vb-fog-b { bottom: -20%; background: radial-gradient(closest-side, rgb(200 80 190 / 0.12), transparent); animation: vb-drift 34s ease-in-out infinite alternate-reverse; }
+@keyframes vb-drift {
+  from { transform: translateX(-60%) scale(1); }
+  to { transform: translateX(-40%) scale(1.12); }
+}
+
+/* hormati pilihan "kurangi gerak" & mode Efek dikurangi BimoGame */
+@media (prefers-reduced-motion: reduce) {
+  .vb-world *, .vb-world *::before { animation: none !important; transition: none !important; }
+}
+html[data-fx='reduced'] .vb-world * { animation: none !important; }
+
+/* =====================================================================================
+   Layar main + HUD. Elemen di tepi layar supaya arena tetap terlihat.
+   ===================================================================================== */
+.vb-loading { margin: 0; color: var(--vb-dim); letter-spacing: 0.2em; }
+
+.vb-game {
+  --vb-edge: max(0.75rem, env(safe-area-inset-left));
+  --vb-edge-r: max(0.75rem, env(safe-area-inset-right));
+  --vb-top: max(0.6rem, env(safe-area-inset-top));
+  --vb-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  --vb-danger: #ff4d79;
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  background: #0b0714;
+  /* tidak ada scroll, zoom ketuk-ganda, atau seleksi teks di area main */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  font-family: var(--font-body);
+}
+.vb-canvas-host { position: absolute; inset: 0; }
+.vb-canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 400ms ease; }
+.vb-game[data-live] .vb-canvas { opacity: 1; }
+.vb-game button { font: inherit; cursor: pointer; }
+
+/* kilat merah di tepi layar saat Nyx terkena */
+.vb-hurt { position: absolute; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 120px 30px rgb(255 40 90 / 0.55); }
+.vb-game[data-hurt] .vb-hurt { animation: vb-hurt 420ms ease-out; }
+@keyframes vb-hurt { from { opacity: 1; } to { opacity: 0; } }
+
+.vb-hud-game { position: absolute; inset: 0; pointer-events: none; color: var(--vb-ink); }
+.vb-hud-game button { pointer-events: auto; }
+
+/* EXP: garis tipis penuh di atas + lencana level */
+.vb-exp {
+  --fill: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0.4rem;
+  background: linear-gradient(90deg, #7c3aed, #c084fc 70%, #f0abfc) 0 0 / calc(var(--fill) * 100%) 100% no-repeat, rgb(20 10 40 / 0.75);
+  box-shadow: 0 0 12px rgb(155 107 255 / 0.5);
+  transition: background-size 120ms linear;
+}
+.vb-exp-lv {
+  position: absolute;
+  top: calc(var(--vb-top) + 0.35rem);
+  left: var(--vb-edge);
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--vb-violet);
+  border-radius: 0.45rem;
+  background: rgb(20 10 40 / 0.85);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+.vb-exp-lv b { font-size: 1rem; }
+
+/* HP */
+.vb-vitals { position: absolute; top: calc(var(--vb-top) + 0.35rem); left: calc(var(--vb-edge) + 5.2rem); display: flex; align-items: center; gap: 0.6rem; }
+.vb-hp {
+  --fill: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: clamp(9rem, 22vw, 15rem);
+  height: 1.6rem;
+  padding: 0 0.6rem;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 0.45rem;
+  background: linear-gradient(90deg, #be185d, #f43f5e) 0 0 / calc(var(--fill) * 100%) 100% no-repeat, rgb(20 10 30 / 0.85);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.8);
+  transition: background-size 160ms ease;
+}
+.vb-hp.is-low { animation: vb-low 0.9s ease-in-out infinite; }
+@keyframes vb-low { 50% { box-shadow: 0 0 16px rgb(255 60 100 / 0.8); } }
+
+/* waktu & kill di tengah atas */
+.vb-clock { position: absolute; top: calc(var(--vb-top) + 0.2rem); left: 0; right: 0; width: fit-content; margin-inline: auto; text-align: center; }
+.vb-time { margin: 0; font: 700 clamp(1.5rem, 3.2vw, 2.1rem) / 1 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.08em; text-shadow: 0 0 18px rgb(155 107 255 / 0.7); }
+.vb-kills { margin: 0.15rem 0 0; color: var(--vb-dim); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; }
+.vb-kills-label { font-size: 0.6rem; }
+
+/* HP boss: di bawah waktu, tidak menutupi tengah arena */
+.vb-boss { position: absolute; top: calc(var(--vb-top) + 3.6rem); left: 50%; width: min(32rem, 56vw); transform: translateX(-50%); opacity: 0; transition: opacity 300ms ease; }
+.vb-boss.is-on { opacity: 1; }
+.vb-boss-name { display: flex; justify-content: space-between; margin: 0 0 0.25rem; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.2em; text-shadow: 0 1px 3px #000; }
+.vb-boss-phase { color: #f9a8d4; }
+.vb-boss-bar {
+  --fill: 1;
+  height: 0.6rem;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9333ea, #f43f5e) 0 0 / calc(var(--fill) * 100%) 100% no-repeat, rgb(20 10 30 / 0.85);
+  box-shadow: 0 0 14px rgb(244 63 94 / 0.45);
+  transition: background-size 150ms linear;
+}
+
+.vb-pause {
+  position: absolute;
+  top: calc(var(--vb-top) + 0.2rem);
+  right: var(--vb-edge-r);
+  width: 2.9rem;
+  height: 2.9rem;
+  border: 1px solid var(--vb-line);
+  border-radius: 50%;
+  background: rgb(10 5 20 / 0.75);
+  color: var(--vb-ink);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+.vb-pause:focus-visible { outline: 2px solid var(--vb-violet-hot); outline-offset: 2px; }
+
+/* skill di tengah bawah */
+.vb-skills { position: absolute; bottom: var(--vb-bottom); left: 0; right: 0; width: fit-content; margin-inline: auto; display: flex; gap: 0.5rem; }
+.vb-skill {
+  --ready: 1;
+  position: relative;
+  min-width: 8.6rem;
+  padding: 0.4rem 0.65rem 0.45rem 0.65rem;
+  border: 1px solid var(--vb-line);
+  border-radius: 0.6rem;
+  background: rgb(12 6 24 / 0.8);
+}
+.vb-skill-name { margin: 0; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.12em; white-space: nowrap; }
+.vb-skill-name b { color: var(--vb-violet-hot); }
+.vb-skill-name kbd { padding: 0 0.3rem; border: 1px solid var(--vb-line); border-radius: 0.25rem; font: inherit; }
+.vb-skill-info { margin: 0.15rem 0 0; color: var(--vb-dim); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; }
+.vb-skill-ring { position: absolute; inset: auto 0 0 0; height: 3px; border-radius: 0 0 0.6rem 0.6rem; background: linear-gradient(90deg, var(--vb-violet) calc(var(--ready) * 100%), transparent 0); }
+.vb-skill.is-ready, .vb-skill.is-active { border-color: var(--vb-violet); }
+.vb-skill-orb.is-evolved { border-color: #f0abfc; box-shadow: 0 0 14px rgb(240 171 252 / 0.4); }
+.vb-skill-ult.is-ready { border-color: #f0abfc; box-shadow: 0 0 18px rgb(192 132 252 / 0.75); animation: vb-ready 1.2s ease-in-out infinite; }
+.vb-skill-ult.is-ready .vb-skill-info { color: #f5d0fe; }
+@keyframes vb-ready { 50% { box-shadow: 0 0 28px rgb(232 121 249 / 0.9); } }
+
+/* tombol aksi (kanan bawah): DASH & ULT, besar untuk jempol */
+.vb-actions { position: absolute; right: var(--vb-edge-r); bottom: var(--vb-bottom); display: flex; align-items: flex-end; gap: 0.6rem; }
+.vb-act {
+  --vb-ready: 1;
+  --ready: 0;
+  width: 4.4rem;
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 50%;
+  color: var(--vb-dim);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  touch-action: none;
+  transition: color 120ms ease, box-shadow 160ms ease, transform 80ms ease;
+}
+.vb-act:active { transform: scale(0.94); }
+.vb-act:focus-visible { outline: 2px solid var(--vb-violet-hot); outline-offset: 3px; }
+.vb-dash {
+  background:
+    radial-gradient(circle, rgb(40 18 72 / 0.95) 58%, transparent 60%),
+    conic-gradient(var(--vb-violet) calc(var(--vb-ready) * 360deg), rgb(255 255 255 / 0.12) 0);
+}
+.vb-dash.is-ready { color: var(--vb-ink); box-shadow: 0 0 22px rgb(155 107 255 / 0.55); }
+.vb-act-ult {
+  width: 3.8rem;
+  margin-bottom: 3.2rem;
+  background:
+    radial-gradient(circle, rgb(14 4 24 / 0.95) 58%, transparent 60%),
+    conic-gradient(#e879f9 calc(var(--ready) * 360deg), rgb(255 255 255 / 0.1) 0);
+}
+.vb-act-ult.is-ready { color: #fff; box-shadow: 0 0 26px rgb(232 121 249 / 0.85); animation: vb-ready 1.2s ease-in-out infinite; }
+
+/* banner area & pengumuman (boss, fase, evolusi). Disembunyikan oleh timer JS, bukan animasi,
+   supaya tetap terbaca saat animasi dimatikan (reduced motion). */
+.vb-zone, .vb-announce {
+  position: absolute;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms ease;
+}
+.vb-zone { top: 24%; color: var(--vb-ink); font-size: clamp(1.1rem, 3vw, 1.8rem); letter-spacing: 0.22em; text-shadow: 0 0 24px rgb(155 107 255 / 0.8), 0 2px 6px rgb(0 0 0 / 0.8); }
+.vb-announce { top: 32%; color: #fdf4ff; font-size: clamp(1.4rem, 4.4vw, 2.6rem); letter-spacing: 0.16em; text-shadow: 0 0 28px rgb(232 121 249 / 0.9), 0 2px 8px rgb(0 0 0 / 0.9); }
+.vb-zone.is-show, .vb-announce.is-show { opacity: 1; transition-duration: 200ms; }
+
+/* info pengembangan (F3) */
+.vb-dev {
+  position: absolute;
+  left: var(--vb-edge);
+  bottom: calc(var(--vb-bottom) + 4rem);
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--vb-line);
+  border-radius: 0.6rem;
+  background: rgb(10 5 20 / 0.8);
+  color: var(--vb-dim);
+  font-size: 0.7rem;
+}
+.vb-dev[hidden] { display: none; }
+.vb-dev-stats { margin: 0; font: 600 0.66rem/1.45 ui-monospace, 'Cascadia Mono', Consolas, monospace; color: var(--vb-ink); white-space: pre; }
+/* pilihan level-up / peti */
+.vb-choice, .vb-over {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  overflow-y: auto;
+  background: radial-gradient(ellipse at center, rgb(30 12 60 / 0.72), rgb(5 2 10 / 0.9));
+  backdrop-filter: blur(2px);
+  touch-action: pan-y;
+}
+.vb-choice-panel, .vb-over-panel { width: min(58rem, 100%); text-align: center; }
+.vb-choice-eyebrow { margin: 0; color: var(--vb-dim); font-size: 0.85rem; }
+.vb-choice-title, .vb-over-title {
+  margin: 0.2rem 0 1rem;
+  font: 700 clamp(2rem, 6vw, 3.4rem) / 1 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: 0.12em;
+  background: linear-gradient(180deg, #fff, #c9a6ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.vb-choice.is-chest .vb-choice-title { background-image: linear-gradient(180deg, #fff7d6, #f0abfc); }
+.vb-choice-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.8rem; }
+.vb-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-height: 11rem;
+  padding: 1rem 1rem 1.1rem;
+  border: 1px solid var(--vb-line);
+  border-radius: 0.9rem;
+  background: linear-gradient(180deg, rgb(40 20 80 / 0.9), rgb(14 7 28 / 0.95));
+  color: var(--vb-ink);
+  text-align: left;
+  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease, opacity 200ms ease;
+}
+.vb-card:disabled { opacity: 0.55; cursor: default; }
+.vb-card:not(:disabled):hover, .vb-card:focus-visible { transform: translateY(-3px); border-color: var(--vb-violet-hot); box-shadow: 0 0 24px rgb(155 107 255 / 0.5); outline: none; }
+.vb-card.is-evolution { border-color: #f0abfc; box-shadow: 0 0 22px rgb(240 171 252 / 0.45); }
+.vb-card.is-reward { border-color: #fcd34d66; }
+.vb-card-key { position: absolute; top: 0.7rem; right: 0.8rem; width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border: 1px solid var(--vb-line); border-radius: 0.35rem; color: var(--vb-dim); font-size: 0.75rem; font-weight: 800; }
+.vb-card-kind { color: var(--vb-violet-hot); font-size: 0.65rem; font-weight: 800; letter-spacing: 0.2em; }
+.vb-card.is-evolution .vb-card-kind { color: #f0abfc; }
+.vb-card.is-reward .vb-card-kind { color: #fcd34d; }
+.vb-card-name { font: 700 1.45rem/1.1 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.04em; }
+.vb-card-rank { color: var(--vb-dim); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; }
+.vb-card-desc { color: #d8ccf3; font-size: 0.86rem; line-height: 1.5; }
+
+/* game over & pause */
+.vb-over-panel { width: min(36rem, 100%); padding: 1.4rem; border: 1px solid var(--vb-line); border-radius: 1rem; background: rgb(12 6 24 / 0.92); }
+.vb-over-best { margin: -0.4rem 0 0.8rem; color: #fcd34d; font-weight: 800; letter-spacing: 0.24em; font-size: 0.8rem; }
+.vb-over-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 0 0 0.9rem; }
+.vb-over-stats div { padding: 0.55rem; border: 1px solid var(--vb-line); border-radius: 0.6rem; background: rgb(255 255 255 / 0.03); }
+.vb-over-stats dt { color: var(--vb-dim); font-size: 0.58rem; font-weight: 800; letter-spacing: 0.14em; }
+.vb-over-stats dd { margin: 0.15rem 0 0; color: var(--vb-ink); font: 700 1.35rem/1.1 'Cormorant Garamond', Georgia, serif; }
+.vb-over-skills { display: grid; gap: 0.25rem; margin: 0 0 0.6rem; padding: 0; list-style: none; }
+.vb-over-skills li { display: grid; grid-template-columns: 1fr 4rem 4.5rem; padding: 0.3rem 0.6rem; border-radius: 0.4rem; background: rgb(255 255 255 / 0.03); color: #d8ccf3; font-size: 0.8rem; text-align: left; }
+.vb-over-skills li span:not(:first-child) { color: var(--vb-dim); text-align: right; font-weight: 700; }
+.vb-over-bestline { margin: 0 0 0.9rem; color: var(--vb-dim); font-size: 0.8rem; }
+.vb-over-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.vb-btn { min-height: 2.9rem; padding: 0 1.4rem; border: 1px solid var(--vb-line); border-radius: 999px; background: rgb(255 255 255 / 0.04); color: var(--vb-ink); font-weight: 800; letter-spacing: 0.16em; }
+.vb-btn.is-primary { border-color: var(--vb-violet); background: rgb(155 107 255 / 0.28); }
+.vb-btn:hover, .vb-btn:focus-visible { border-color: var(--vb-violet-hot); box-shadow: 0 0 18px rgb(155 107 255 / 0.45); outline: none; }
+.vb-paused .vb-over-panel { width: min(24rem, 100%); }
+.vb-pause-hint { margin: 0.9rem 0 0; color: var(--vb-dim); font-size: 0.78rem; }
+
+/* joystick: hanya di layar sentuh, separuh kiri layar */
+.vb-stick-zone { display: none; }
+.vb-stick {
+  position: fixed;
+  width: 7.5rem;
+  height: 7.5rem;
+  margin: -3.75rem 0 0 -3.75rem;
+  border: 2px solid rgb(201 166 255 / 0.35);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(155 107 255 / 0.18), rgb(20 10 40 / 0.35));
+  opacity: 0;
+  transition: opacity 120ms ease;
+  pointer-events: none;
+}
+.vb-stick.is-on { opacity: 1; }
+.vb-stick-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3.2rem;
+  height: 3.2rem;
+  margin: -1.6rem 0 0 -1.6rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e9d8ff, var(--vb-violet) 60%, #4c1d95);
+  box-shadow: 0 0 18px rgb(155 107 255 / 0.7);
+}
+
+/* saran putar layar: hanya HP portrait */
+.vb-rotate { display: none; }
+
+.vb-fail { position: absolute; inset: 0; display: grid; place-content: center; gap: 1rem; padding: 2rem; background: rgb(7 4 13 / 0.92); text-align: center; }
+.vb-fail p { max-width: 28rem; margin: 0; color: var(--vb-ink); line-height: 1.6; }
+.vb-fail button, .vb-rotate button {
+  justify-self: center;
+  min-height: 2.75rem;
+  padding: 0 1.4rem;
+  border: 1px solid var(--vb-violet);
+  border-radius: 999px;
+  background: rgb(155 107 255 / 0.2);
+  color: var(--vb-ink);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+/* layar sentuh: joystick kiri, tombol besar, info skill diringkas */
+@media (hover: none) and (pointer: coarse) {
+  .vb-stick-zone { position: absolute; inset: 22% 50% 0 0; display: block; touch-action: none; }
+  .vb-act { width: 5.4rem; font-size: 0.78rem; }
+  .vb-act-ult { width: 4.6rem; margin-bottom: 4rem; }
+  .vb-skills { left: auto; right: calc(var(--vb-edge-r) + 12.5rem * var(--vb-btn, 1)); margin: 0; transform-origin: bottom right; }
+  .vb-skill { min-width: 0; padding: 0.3rem 0.5rem 0.35rem; }
+  .vb-skill-orb .vb-skill-info { display: none; }
+  .vb-skill-name kbd { display: none; }
+  .vb-pause { width: 3.2rem; height: 3.2rem; }
+}
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) {
+  .vb-rotate {
+    position: absolute;
+    inset: auto 1rem max(9rem, calc(env(safe-area-inset-bottom) + 8rem));
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--vb-line);
+    border-radius: 1rem;
+    background: rgb(12 6 24 / 0.92);
+    text-align: center;
+  }
+  .vb-rotate p { margin: 0; color: var(--vb-ink); font-size: 0.9rem; line-height: 1.5; }
+  .vb-stick-zone { inset: 35% 40% 0 0; }
+  .vb-vitals { left: var(--vb-edge); top: calc(var(--vb-top) + 2.6rem); }
+  .vb-skills { top: calc(var(--vb-top) + 9.4rem); bottom: auto; left: var(--vb-edge); right: auto; flex-direction: column; transform-origin: top left; }
+  .vb-clock { left: auto; right: calc(var(--vb-edge-r) + 3.6rem); margin: 0; text-align: right; transform-origin: top right; }
+}
+/* layar pendek (HP landscape) */
+@media (max-height: 480px) {
+  .vb-time { font-size: 1.4rem; }
+  .vb-boss { top: calc(var(--vb-top) + 2.9rem); }
+  .vb-zone { top: 20%; }
+  .vb-announce { top: 28%; }
+  .vb-choice-list { grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+  .vb-card { min-height: 0; padding: 0.7rem; }
+  .vb-card-name { font-size: 1.15rem; }
+  .vb-card-desc { font-size: 0.76rem; line-height: 1.4; }
+  .vb-choice-title, .vb-over-title { margin-bottom: 0.5rem; font-size: 1.8rem; }
+  .vb-over-panel { padding: 0.9rem; }
+  .vb-over-stats dd { font-size: 1.1rem; }
+  .vb-over-skills { display: none; }
+}
+
+/* ---------- Black Hole: tepi layar menggelap, lalu kilatan saat meledak */
+.vb-ultfx { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 260ms ease-out;
+  background: radial-gradient(ellipse at center, transparent 34%, rgb(30 4 62 / 0.55) 68%, rgb(4 0 10 / 0.92) 100%); }
+.vb-game[data-ult='gather'] .vb-ultfx { opacity: 0.75; transition-duration: 700ms; }
+.vb-game[data-ult='pull'] .vb-ultfx { opacity: 1; animation: vb-ult-beat 900ms ease-in-out infinite; }
+.vb-game[data-ult='boom'] .vb-ultfx { background: radial-gradient(ellipse at center, #fff 0%, #e9b8ff 28%, rgb(147 51 234 / 0.55) 62%, transparent 100%); animation: vb-ult-flash 520ms ease-out forwards; }
+@keyframes vb-ult-beat { 50% { opacity: 0.7; } }
+@keyframes vb-ult-flash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .vb-game[data-ult='pull'] .vb-ultfx { animation: none; }
+  .vb-game[data-ult='boom'] .vb-ultfx { animation: none; opacity: 0.25; }
+}

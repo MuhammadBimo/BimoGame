@@ -1,4 +1,4 @@
-import { Crown, Home, Layers, Search, ShieldCheck, UserRound } from 'lucide-react'
+import { Crown, Home, Layers, Orbit, Search, ShieldCheck, UserRound } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useReducedFx } from '@/arenas/quality'
@@ -13,6 +13,7 @@ const links = [
   { to: '/flippycards', label: 'FlippyCards', icon: Layers },
   { to: '/chess', label: 'Chess', icon: Crown },
   { to: '/undercover', label: 'Undercover', icon: Search },
+  { to: '/voidbound', label: 'Voidbound', icon: Orbit },
 ]
 
 // dunia tanpa jelly
@@ -22,7 +23,7 @@ export function Wordmark({ plain = false }) {
   return (
     <Link to="/" className="inline-flex min-h-11 items-center gap-2 font-display text-xl">
       {plain ? <Logo /> : <Avatar name="BimoGame" variant={0} className="size-9" />}
-      GamabonteGame
+      BimoGame
     </Link>
   )
 }
@@ -78,7 +79,7 @@ export function AppShell() {
       {/* jelly keliaran hanya di beranda */}
       {pathname === '/' && <JellyPals />}
 
-      <nav aria-label="Utama (ponsel)" className="shell-bar fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t-[3px] border-plum-800 bg-cream-50 pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav aria-label="Utama (ponsel)" className="shell-bar fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t-[3px] border-plum-800 bg-cream-50 pb-[env(safe-area-inset-bottom)] md:hidden">
         {links.map(({ to, label, icon: Icon, end }) => (
           <NavLink key={to} to={to} end={end} className={({ isActive }) => `shell-link press flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs font-extrabold ${isActive ? 'active bg-sakura-100' : ''}`}>
             <Icon className="size-5" aria-hidden="true" />
